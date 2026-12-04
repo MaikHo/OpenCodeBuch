@@ -1,0 +1,35 @@
+# OpenCodeBuch: Nachprüfung der Modernisierung
+
+**Einziger Schreib-Branch:** `dot/modernisierung` · [PR #1](https://github.com/MaikHo/OpenCodeBuch/pull/1) · Merge bleibt beim Maintainer.
+
+**Vergleichsstände:** `main` zum Auditbeginn `4350e6f370383551d1faf61fc902e8fcce98a698`; erster Modernisierungsstand `2a23187f45bdc9ed538a6800a787d8586f87a6cb`. Laufzeitziel zunächst weiterhin [OpenCode v2.4.4](https://github.com/anomalyco/opencode/releases/tag/v2.4.4): Ein Versionswechsel kommt erst nach belegtem Nutzen und einem erneuten Lauf der zugehörigen Prüfungen.
+
+## Reihenfolge und Abhängigkeiten
+
+| Ticket | Arbeit und Abhängigkeit | Abschlussbeleg |
+|---|---|---|
+| [#2](https://github.com/MaikHo/OpenCodeBuch/issues/2) Navigation | Unabhängig als Einstieg verbessern; bei späteren Änderungen zusammen mit dem Template nachführen. | Beide README-Dateien stimmen mit dem Dateibaum überein; Links geprüft. |
+| [#3](https://github.com/MaikHo/OpenCodeBuch/issues/3) Rollen | Vollständiger Alt-Neu-Audit vor Änderungen. Rollenentscheidung mit #6, #7 und #10/#11 zusammenführen. | Jede alte Rolle zugeordnet; Rechte- und Kontextvorteil praktischer Spezialrollen geprüft. |
+| [#6](https://github.com/MaikHo/OpenCodeBuch/issues/6) Commands | Jede alte Bedienoberfläche einzeln vergleichen. Wiederherstellung setzt geklärten Zustandsvertrag #4/#9 und Grenzen #10 voraus. | Zweck, Eingaben, Seiteneffekte, Ersatz sowie registrierte und tatsächlich aufgerufene Commands. |
+| [#7](https://github.com/MaikHo/OpenCodeBuch/issues/7) Skills | Eigenständige Wissensinventur; dann mit #3/#6 zusammenführen. | Jedes alte Skill-Wissen zugeordnet, Fachregeln mit Beispielen und geladenem Skill belegt. |
+| [#10](https://github.com/MaikHo/OpenCodeBuch/issues/10) Governance | Vor Freigabe mutierender neuer Funktionen. Mit #11 Ausgangsverhalten reproduzieren; Prompt und technische Grenze unterscheiden. | Echte negative und positive, isolierte Versuche mit Nachweis für Scope und Neustart. |
+| [#11](https://github.com/MaikHo/OpenCodeBuch/issues/11) Reviewer | Eigenständiger Laufzeittest des vorhandenen Pfads; endgültige Rollenpolitik mit #3/#10 abgleichen. | Tatsächlicher Aufruf, Agent und Ergebnis, sichere Artefakte, negative Schreib-/Delegationstests. |
+| [#4](https://github.com/MaikHo/OpenCodeBuch/issues/4) Tasks | Mit #9 Zustands-/Quellenvertrag festlegen. Prototyp und 20-Task-Szenario vor Integration in #5/#6. | Nachgewiesene Übergänge und Wiederanlauf; kein Übergang ohne Freigabe. |
+| [#9](https://github.com/MaikHo/OpenCodeBuch/issues/9) Kontext | Kleines und großes Beispiel unabhängig modellieren; mit #4 Schnittstelle zu aktiver Arbeit festlegen. | Tatsächlich geladene Dateien oder Kontextgröße vergleichen; Herkunft, Migration und Neustart. |
+| [#5](https://github.com/MaikHo/OpenCodeBuch/issues/5) Tickets | Baut auf #4 (führender Status), #7 (optionaler Skill) und #10 (externe Schreibfreigabe) auf. | Trockenlauf, Dublettenerkennung und Verknüpfung ohne Statusspiegelung. |
+| [#13](https://github.com/MaikHo/OpenCodeBuch/issues/13) Qualität und CI | Frühe Testbasis parallel zu #10/#11; endgültige Regressionstests nach neuen Verträgen. | Verhaltensverträge statt starrer Dateizahl; gepinnte, gering privilegierte CI und echte Run-Ergebnisse. |
+| [#12](https://github.com/MaikHo/OpenCodeBuch/issues/12) Modelllabor | Fixture und Testmatrix früh festlegen. Reale Modellläufe erst sinnvoll, wenn #4/#9/#10/#11 einen überprüfbaren Ablauf liefern. | Provider-, Modell- und Umgebungsbeleg je Lauf oder ausdrücklich nicht ausgeführt. |
+| [#8](https://github.com/MaikHo/OpenCodeBuch/issues/8) Buch | Kapitel-Audit jetzt; endgültige Korrektur und DE/EN-Abnahme gegen die tatsächlich verifizierten Verträge. | Kapitelweise nachvollziehbare Belege, tiefe Beispiele und semantischer DE/EN-Abgleich. |
+
+## Entscheidungsregel
+
+Pro Fähigkeit zuerst den Vertrag benennen: Auslöser, Eingabe, Kontext, Rechte, Seiteneffekte, Ergebnis und Abnahme. Eine natürliche Integration kann einen alten Mechanismus ersetzen, aber nur wenn sie dieselbe benötigte Funktion nachvollziehbar erfüllt. Spezialwissen kann als optionaler Skill statt in einem zweiten Agenten leben; eine eigene Rolle ist sinnvoll, wenn sie einen messbaren Kontext-, Modell- oder Rechtevorteil liefert. Keine Zielzahl für Dateien.
+
+## Wiederaufnahme
+
+1. PR und offene Issues auf neue Maintainer-Entscheidungen prüfen.
+2. Tatsächlichen HEAD des Modernisierungsbranches und Referenzstände oben prüfen. Ungeprüfte Audit-Empfehlungen nicht als bereits umgesetzte Architektur behandeln.
+3. Je Ticket eine nachvollziehbare Prüfliste führen. Befunde, Änderungen, Quellen und echte Ergebnisse als Kommentar im jeweiligen Issue festhalten. Nur schließen, wenn alle dortigen Akzeptanzkriterien erfüllt sind.
+4. Vor Merge immer getrennt lesen: statische Belege, Laufzeit-Fixture, interaktive menschliche Freigabe, echter Anbieter bzw. echtes Modell. Keine davon ersetzt die andere.
+
+**Nächster freier Arbeitsschritt:** Audit-Befunde für Rollen, Commands und Skills zusammenführen. Das Review-/Governance-Verhalten danach als technische Ausgangsbasis prüfen, bevor dauerhafte Zustands- oder Rollenentscheidungen implementiert werden. Die Hauptnavigation dokumentiert bis dahin die tatsächlich vorhandene Version, nicht geplante Fähigkeiten.

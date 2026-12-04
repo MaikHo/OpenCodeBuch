@@ -35,3 +35,7 @@ Die Entscheidungsgründe und Zuordnung der alten Namen stehen in [Template-Migra
 ## Wiedereinstieg
 
 Branch auschecken, Git-Stand und Prüftabelle vergleichen. In einem Wegwerfprojekt mit dem gewünschten Modell das [Labor](Buch/24-labor-und-technische-abnahme.md) ausführen. Read, abgelehnten Schritt, bestätigten Schritt und Neustart separat nachweisen; Ergebnisse in der tatsächlichen Projektakte, nicht im Chat festhalten. Keine Modelle, Cloud-Abos oder Add-ons für die Repo-Prüfungen erforderlich.
+
+## Nachprüfung nach dem ersten PR
+
+Die erste Implementierung ist die Vergleichsbasis, nicht die endgültige Abnahme. [Arbeitsstand zu #2–#13](maintainer/ARBEITSSTAND.md) enthält Reihenfolge, Abhängigkeiten, Prüfkriterien und Wiederaufnahme.
