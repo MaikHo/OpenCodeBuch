@@ -78,3 +78,4 @@ Pro Fähigkeit zuerst den Vertrag benennen: Auslöser, Eingabe, Kontext, Rechte,
 
 - **#16:** [Architekturbericht V1 → V2](../ARCHITEKTURBERICHT-V1-V2.md) mit genauen Git-Ständen, begründeten Kurskorrekturen und gleichartigem Praxisbeispiel, veröffentlicht in PR #1. Main und MIT-Lizenz bleiben unverändert.
 - **#15:** [Optionale Aufgabenpflege](../Template/examples/task-admin/README.md) mit getrennter Pflegerolle und lokaler transaktionaler Akte. Die KI führt den Verwaltungszustand, die fachlichen Gates bleiben separat. [Nachweise und Grenzen](design-15-task-admin.md).
+- **#15 bleibt offen:** Die deterministische Laufzeit- und Zustandsprüfung ist grün; die isolierten echten Modellläufe belegen keine erfolgreiche Aufnahme mit Abhängigkeit. Die bestehende Markdown-Umsetzung hat noch eine manuelle Übergabe. Nächster konkreter Einstieg: im [Prüfplan](design-15-task-admin.md) den echten Tool-Aufruf zuerst lesend und dann als Einzelmutation isolieren.
