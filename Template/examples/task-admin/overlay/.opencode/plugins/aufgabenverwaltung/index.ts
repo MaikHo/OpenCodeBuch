@@ -42,8 +42,10 @@ function query(input: unknown): Query {
   if (typeof q.op !== "string" || !Object.hasOwn(fields, q.op)) throw new Error("Diese Aktion ist nicht erlaubt.")
   const required = fields[q.op] as readonly string[]
   const allowed = q.op === "view" ? [...required, "id"] : required
-  if (Object.keys(q).some((key) => !allowed.includes(key)) || required.some((key) => !Object.hasOwn(q, key))) {
-    throw new Error("Unzulässige oder fehlende Eingabefelder für diese Aktion.")
+  const missing = required.filter((key) => !Object.hasOwn(q, key))
+  if (missing.length) throw new Error("Fehlende Pflichtfelder: " + missing.join(", "))
+  if (Object.keys(q).some((key) => !allowed.includes(key))) {
+    throw new Error("Zusätzliche Eingabefelder sind für diese Aktion nicht zulässig.")
   }
   return q
 }

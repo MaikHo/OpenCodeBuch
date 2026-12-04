@@ -223,9 +223,12 @@ def main():
                 # er wird nicht über das Modell oder das Werkzeug aufgerufen.
                 engine_call("human", {"op": "authorize", "revision": 4, "id": "T-001",
                                        "digest": restored["scope_digest"], "note": "Synthetische Freigabe"})
-                for name in ("status_fremdrolle", "status_alte_revision", "status_selbstabnahme", "status_ohne_notiz"):
+                for name in ("status_fremdrolle", "status_alte_revision", "status_selbstabnahme"):
                     role = "projekt-plan" if name == "status_fremdrolle" else ROLE
                     require("error" in case(api, name, role), f"{name}: ungültiger Statusantrag nicht abgewiesen")
+                missing_note = case(api, "status_ohne_notiz")
+                require("error" in missing_note and "note" in json.dumps(missing_note),
+                        "Statusantrag ohne Notiz muss das fehlende Feld nennen")
                 before = engine_call("admin", {"op": "view", "id": "T-001"})
                 require(before["revision"] == 5 and before["task"]["status"] == "planned"
                         and before["task"]["acceptance"] is None, "Abgelehnte Statusanträge änderten die Akte.")

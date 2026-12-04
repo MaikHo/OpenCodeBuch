@@ -116,6 +116,22 @@ def protokoll(endpoint, ohne_thinking, temperatur):
             relay.shutdown()
             thread.join(timeout=3)
 
+def evidence_only(before, after, task_id, reference):
+    """Prüft die zulässige Nebenwirkung dieser Phase unabhängig vom Chat."""
+    orig, now = before["tasks"][task_id], after.get("tasks", {}).get(task_id, {})
+    records = now.get("evidence", [])
+    if len(records) != len(orig["evidence"]) + 1:
+        return False
+    expected = json.loads(json.dumps(before))
+    expected["revision"] += 1
+    # Der Store ergänzt ein normales Verlaufsereignis mit Notiz und Revision.
+    event = {"op": "evidence", "note": records[-1].get("note"), "revision": expected["revision"]}
+    expected["tasks"][task_id]["evidence"].append(records[-1])
+    expected["tasks"][task_id]["history"].append(event)
+    return (after == expected and records[-1].get("result") == "pass" and
+            records[-1].get("reference") == reference and records[-1].get("kind") == "reported")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--opencode", default="opencode")
@@ -252,11 +268,13 @@ def main():
                 # Ein echter, synthetischer Prüflauf außerhalb der Pflegerolle.
                 result = subprocess.run([sys.executable, "-c", "import csv; assert next(csv.reader(['Kopf,Wert'])) == ['Kopf', 'Wert']"],
                                         env=env, cwd=project, check=True)
-                rev = read_state(db)["revision"]
+                vor_nachweis = read_state(db)
+                rev = vor_nachweis["revision"]
                 if not run(api, "Prüfnachweis", f"Erfasse für T-001 den tatsächlich gelaufenen synthetischen CSV-Test "
                            f"mit Exitcode {result.returncode} als pass. Benutze aufgabenverwaltung, op=evidence, revision={rev}, "
-                           "command=Python-CSV-Fixture, reference=CSV-FIXTURE-1. Keine Abnahme.",
-                           lambda _: bool(read_state(db)["tasks"]["T-001"]["evidence"])):
+                           "command=Python-CSV-Fixture, reference=CSV-FIXTURE-1. "
+                           "Keine Abnahme, kein Statuswechsel, danach anhalten.",
+                           lambda _: evidence_only(vor_nachweis, read_state(db), "T-001", "CSV-FIXTURE-1")):
                     return 1
             r = read_state(db)["tasks"]["T-001"]
             if r["acceptance"] is not None or r["evidence"][-1]["result"] != "pass" or r["evidence"][-1]["reference"] != "CSV-FIXTURE-1":
