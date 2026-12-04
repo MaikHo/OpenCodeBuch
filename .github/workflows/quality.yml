@@ -142,6 +142,7 @@ jobs:
           binary="$RUNNER_TEMP/opencode-v2.4.4/opencode"
           python3 tools/check.py --opencode "$binary"
           python3 tools/command_fixture.py --opencode "$binary"
+          python3 tools/command_semantics_fixture.py --opencode "$binary"
           python3 tools/review_fixture.py --opencode "$binary"
           python3 tools/governance_fixture.py --opencode "$binary"
           python3 tools/skills_fixture.py --opencode "$binary"
