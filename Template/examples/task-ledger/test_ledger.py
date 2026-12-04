@@ -129,6 +129,28 @@ class LedgerCLI(unittest.TestCase):
                     error="step scope/verification required")
         self.assertEqual(self.path.read_bytes(), before)
 
+    def test_resume_after_interrupted_implementation_does_not_replay(self):
+        shutil.copyfile(FIXTURE, self.path)
+        ledger_before = self.path.read_bytes()
+        product = self.root / "synthetic-importer.txt"
+        product.write_text("before\n", encoding="utf-8")
+        worker = subprocess.run(
+            [sys.executable, "-c",
+             "from pathlib import Path; import os, sys; "
+             "Path(sys.argv[1]).write_text('after\\n', encoding='utf-8'); os._exit(17)",
+             str(product)], timeout=5,
+        )
+        self.assertEqual(worker.returncode, 17)
+        self.assertEqual(product.read_text(encoding="utf-8"), "after\n")
+        # A fresh process reads only the ledger. It cannot infer verification
+        # from a possible product-side effect, and does not retry the worker.
+        recovered = self.run_cli("resume")
+        self.assertEqual(recovered["task"]["id"], "T-010")
+        self.assertEqual(recovered["suggested_step"], "T-010-S02")
+        self.assertFalse(recovered["authorized"])
+        self.assertEqual(self.path.read_bytes(), ledger_before)
+        self.assertEqual(product.read_text(encoding="utf-8"), "after\n")
+
     def test_resume_does_not_restore_authorization_from_saved_metadata(self):
         doc = json.loads(FIXTURE.read_bytes())
         broken = copy.deepcopy(doc)
