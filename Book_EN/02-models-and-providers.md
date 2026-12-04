@@ -1,85 +1,17 @@
 # 2. Models and Providers: Local or Cloud
 
-The workflow is not tied to one specific model.
+OpenCode is the client that selects models, assembles context, and controls tools. **Ollama and LM Studio** provide inference, not the workflow. A compatible chat endpoint does not imply identical tool calls or input limits.
 
-OpenCode can use local models, but it can also use cloud providers. That matters because the right model depends on the task and on the environment.
+| Option | Check first | Limitation |
+|---|---|---|
+| Ollama | Start the server and select an installed chat model in `/models`. The usual loopback endpoint is `127.0.0.1:11434`. | Native discovery queries Ollama metadata. An arbitrary OpenAI-compatible proxy is not interchangeable. |
+| LM Studio | Start the local API server, make a chat model available, and select it in `/models`. The usual loopback endpoint is `127.0.0.1:1234`. | Native discovery uses an LM Studio endpoint, not merely the OpenAI-compatible model catalog. |
+| Cloud | Connect a supported provider with `/connect`, then use `/models`. | Check data transit, telemetry, retention, and billing beforehand; never commit credentials. |
 
-## My preferred local setup
+For alternate URLs, see [provider examples](../Template/config/README.md). Native V2 uses `providers.<id>.settings`; a custom OpenAI-compatible adapter also declares a `package` and models. Choose the host and model ID deliberately; the template core does not force a provider.
 
-I like working with **Qwen3.8:27b**, and I deliberately assign only **64k context** to the model in my setup.
+## Select a small model systematically
 
-That is my configuration, not a requirement of the template.
+Use synthetic data and separate three checks: (1) a short text response, (2) a harmless read-tool call with valid arguments, and (3) `/arbeit-status` in a fresh session. Text generation does not establish tool support. On failure, record the client version, model, server, and specific failed check. Prefer small linear tasks over large contexts or automatic agent swarms.
 
-Why not simply configure the largest context window possible? Because my workflow is designed to avoid unnecessarily large context in the first place. Project knowledge lives in the repository, skills are loaded when needed, large inputs are preprocessed, and work is split into small steps.
-
-So for me the more useful question is not:
-
-```text
-How full can the context window get?
-```
-
-but:
-
-```text
-Why should I load this information into the context right now?
-```
-
-## Ollama
-
-Ollama is especially practical for me when I want models to be available reproducibly on a local machine or on my own server.
-
-A typical local endpoint is:
-
-```text
-http://localhost:11434/v1
-```
-
-OpenCode can connect to Ollama through its OpenAI-compatible endpoint.
-
-## LM Studio
-
-LM Studio is convenient on a workstation when I want to load models through a graphical interface, try them out, and expose them through a local API server.
-
-A typical endpoint is:
-
-```text
-http://127.0.0.1:1234/v1
-```
-
-Here as well, OpenCode communicates with an OpenAI-compatible API afterwards.
-
-## Cloud providers
-
-Local is my preferred operating mode, but it is not a belief system.
-
-OpenCode supports many providers. That includes OpenAI and therefore Codex/OpenAI models. In OpenCode, the connection is typically created with:
-
-```text
-/connect
-```
-
-Available models can then be selected with:
-
-```text
-/models
-```
-
-For OpenAI, OpenCode currently supports authentication through ChatGPT Plus/Pro or through an API key.
-
-That means the same project workflow can start with a local Qwen model and later continue with a cloud model. The work state still remains in the repository.
-
-That is exactly why I try to keep as little model-specific knowledge as possible hidden inside prompts.
-
-## So which option is right?
-
-There is no single answer.
-
-I would decide based on questions like these:
-
-- Are the project data allowed to leave the local environment?
-- Is the local hardware sufficient for the model I want to use?
-- How important are speed and tool-calling quality?
-- Do I want to work independently of a cloud service?
-- Would a stronger cloud model make sense for a difficult task?
-
-The workflow stays the same either way.
+[OpenCode providers](https://opencode.ai/docs/providers/) · [Ollama API](https://docs.ollama.com/api/introduction) · [LM Studio API](https://lmstudio.ai/docs/developer)

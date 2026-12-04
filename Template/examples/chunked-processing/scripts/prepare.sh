@@ -11,5 +11,5 @@ case "$lines" in ''|*[!0-9]*) echo "LINES_PER_CHUNK muss positiv sein." >&2; exi
 mkdir -p "$(dirname "$work")"
 mkdir "$work"
 mkdir "$work/chunks" "$work/results"
-split -l "$lines" -a 5 <"$input" "$work/chunks/chunk-"
+split -l "$lines" -a 5 - "$work/chunks/chunk-" <"$input"
 printf 'Chunks: %s/chunks\nErgebnisse: %s/results\n' "$work" "$work"

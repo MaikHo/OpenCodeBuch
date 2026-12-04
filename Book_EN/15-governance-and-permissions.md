@@ -1,52 +1,25 @@
 # 15. Governance and Permissions
 
-Prompt rules alone are useful, but they are not a technical boundary.
+There are two approval layers: **people approve scope**; **the runtime decides per tool and resource**. A tool prompt to write one file does not authorize an architectural change. “Show status” does not authorize a commit, push, or subsequent step.
 
-That is why I combine three layers:
+## Native V2 rules
 
-```text
-AGENTS.md
-→ general rules
+[V2 permissions](https://opencode.ai/docs/permissions/) are an ordered array of `{action, resource, effect}` rules. The last match wins; put specific exceptions after broad rules. Do not copy V1 examples with `permission`, `bash`, and `task` as a V2 reference. In V2, use `permissions`, `shell`, and `subagent`. Where an operation covers multiple resources, one denial can deny the whole operation. Glob and grep resources are search patterns, not secure path boundaries.
 
-Agent / Skill
-→ role-specific and task-specific rules
+Example for an isolated review profile (excerpt, **not** a complete security policy):
 
-OpenCode Permissions
-→ technical guardrails
+```json
+{
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "deny" },
+    { "action": "subagent", "resource": "*", "effect": "deny" }
+  ]
+}
 ```
 
-## No implicit approval
+OpenCode permissions are not an OS sandbox. Shell patterns do not replace isolation: processes, tests, dependencies, plugins, servers, and foreign instructions extend the trust boundary. For sensitive jobs use a separate checkout, minimal OS privileges, no production credentials, and controlled network access. Machine-wide restrictions also belong in [managed policies](https://opencode.ai/docs/policies/) or in the OS.
 
-A stored next step is not an approval.
+## Acceptance checks before use
 
-A plan is not an approval for full implementation.
-
-A successfully completed step is not an approval for the next one.
-
-## Destructive actions
-
-Things like deletion, reset, force-push or uncontrolled repository changes do not belong in a standard workflow.
-
-If they are necessary at all, I want a deliberate decision first.
-
-## Read-only roles
-
-Reviewers and context retrievers normally do not need write permissions.
-
-The template does not only describe that rule. It models it through agent permissions.
-
-## Protect `.project/`
-
-Production code and persistent workflow state are separated.
-
-The coder edits code.
-
-After a completed step, `workflow-syncer` updates the official state under `.project/`.
-
-That way, the same agent cannot simply write code and then declare on its own that everything was successfully completed.
-
-## Permissions are not a complete sandbox
-
-Technical permissions do not replace understanding the tools and the environment being used.
-
-But they significantly reduce the possible blast radius and make roles easier to reason about.
+In a disposable project, check that planning can read; a write request does not change a dummy file; a step does not start without intent approval; an approved write is handled by the effective tool policy; and the workflow stops after one step. Do not infer cloud or headless behavior from an interactive smoke test on another runtime.

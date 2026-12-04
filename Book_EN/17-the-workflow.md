@@ -1,77 +1,10 @@
 # 17. The Workflow as a Whole
 
-Up to this point, the individual building blocks were explained separately. Now they come together.
+The normal flow is **read → plan → explicit approval → one step → verify → persist state → STOP**. For larger tasks, `/arbeit-plan` produces a draft; a person confirms the goal and scope, and records or authorizes recording the confirmed text. A stored plan is not implementation approval.
 
-## Small piece of work
+- **Small fix:** Agree on one short step, scope, and check in the session; record evidence in the work file when needed.
+- **Larger task:** Keep the spec and steps in `.project/work.md`. Approve again per session and step. Use a separate reviewer only if helpful.
+- **Resume:** Begin a new session with `/arbeit-status`. Check paths and actual Git state against the work record. Confirm earlier proposals afresh.
+- **Blockage:** Mark incomplete checks, conflicts, or scope expansion. Do not invent completion or run a chain of steps.
 
-```text
-requirement
-↓
-/implement-change
-↓
-analysis
-↓
-small change
-↓
-verification
-↓
-review / diff
-↓
-STOP
-```
-
-I do not need a large planning apparatus for that.
-
-## Larger piece of work
-
-```text
-requirement
-↓
-/create-spec-to-plan
-↓
-spec proposal
-↓
-my approval
-↓
-plan proposal
-↓
-my approval
-↓
-/work-start
-↓
-/work-status
-↓
-/next-step T-001
-↓
-implementation
-↓
-verification
-↓
-/complete-step T-001
-↓
-STOP
-```
-
-T-002 does not start automatically afterwards.
-
-I can inspect the state first:
-
-```text
-/work-status
-```
-
-and then deliberately approve:
-
-```text
-/next-step T-002
-```
-
-## Why operate it this way?
-
-Because it makes the workflow visible.
-
-I do not need to remember which agent updates which file internally. That is what commands are for.
-
-At the same time, I can always inspect `.project/` and see the current state myself.
-
-For me, that is the right middle ground between convenient operation and understandable mechanics.
+If a task does not fit a small goal with a verifiable result, split the task rather than making the command more complex.

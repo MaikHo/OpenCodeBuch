@@ -1,78 +1,11 @@
 # 1. Das Grundprinzip
 
-Ein Coding-Agent kann sehr schnell sehr viel ändern. Genau das ist gleichzeitig seine Stärke und das größte Risiko.
+**Ziel → Beleg → Vorschlag → Freigabe → ein Step → Prüfung → STOP.** Ein guter Agent kann erklären, welche Änderung vorgesehen ist, welche Pfade betroffen sind und woran man ein korrektes Ergebnis erkennt. Ob diese Änderung jetzt passieren soll, entscheidet der Mensch.
 
-Ich möchte deshalb nicht so arbeiten:
+## Was die Freigabe umfasst
 
-```text
-Hier ist mein Projekt. Bau Funktion X ein und mach alles fertig.
-```
+Eine Freigabe gilt für den ausdrücklich genannten Step **in der aktuellen Session**, nicht für den Plan als Ganzes. Ein Command, ein Step-Status oder die Aussage eines früheren Modells sind keine Freigabe. Tool-Abfragen sind eine zusätzliche technische Hürde; sie ersetzen nicht die fachliche Freigabe. Ändert sich der Scope, ist eine neue Entscheidung nötig.
 
-Das klingt bequem, erzeugt aber einen großen Arbeitsblock. Wenn dabei eine falsche Annahme entsteht, zieht sie sich durch mehrere Dateien und möglicherweise durch die Architektur.
+## Wann ein kurzer Ablauf reicht
 
-Mein Workflow trennt deshalb vier Dinge:
-
-```text
-verstehen
-→ planen
-→ genau einen Step bearbeiten
-→ Zustand nachvollziehbar festhalten
-```
-
-## Eine Freigabe gilt nur für genau einen Step
-
-Das ist eine der wichtigsten Regeln des gesamten Workflows.
-
-Wenn im Plan steht:
-
-```text
-T-003
-```
-
-und ich diesen Step freigebe, bedeutet das nicht:
-
-```text
-T-003
-→ danach T-004
-→ danach T-005
-```
-
-Es bedeutet ausschließlich:
-
-```text
-T-003 bearbeiten
-→ verifizieren
-→ Zustand aktualisieren
-→ STOP
-```
-
-Erst danach entscheide ich wieder.
-
-## Der Chat ist nicht der Projektzustand
-
-Ein weiterer Grundsatz lautet:
-
-> Was für die Fortsetzung der Arbeit wichtig ist, gehört ins Repository und nicht nur in den Chat.
-
-Dafür gibt es im Template unter anderem:
-
-```text
-.project/activeContext.md
-.project/work/current.yaml
-.project/work/RESUME.md
-.project/specs/
-.project/plans/
-.project/CHANGELOG.md
-```
-
-Damit kann eine neue OpenCode-Session wieder einsteigen, ohne dass der alte Chatverlauf die einzige Wissensquelle ist.
-
-## Kein Prozess um des Prozesses willen
-
-Nicht jede Änderung braucht eine Spec und einen Plan.
-
-Eine kleine, klar begrenzte Änderung darf klein bleiben. Erst bei größeren oder riskanteren Aufgaben lohnt sich der vollständige Ablauf mit Spec, Plan und einzelnen Steps.
-
-Das Ziel ist nicht Bürokratie.
-
-Das Ziel ist Kontrolle mit möglichst wenig zusätzlicher Arbeit.
+Ein winziger, gut überprüfbarer Fix braucht keinen umfangreichen Plan. Ein Ziel, ein erlaubter Änderungsbereich und ein realer Nachweis reichen. Für mehrere Schritte oder eine übergebene Aufgabe bleibt [die Arbeitsakte](18-persistenter-arbeitszustand.md) nötig. Architekturentscheidungen und Belege dürfen nicht nur im Chat existieren.

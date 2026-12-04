@@ -1,47 +1,13 @@
 # 14. LSP, Compiler und Build sind nicht dasselbe
 
-Diese Werkzeuge liefern unterschiedliche Informationen.
+| Signal | Erkennt | Beweist nicht |
+|---|---|---|
+| LSP / Editor | Symbole, Diag­nosen im Workspace, Navigation. | Einen sauberen Build in der Zielumgebung. |
+| Compiler / Build | Syntax, Typen und die konfigurierte Buildkette für dieses Ziel. | Komponentenverhalten, Plattformintegration, fachliche Korrektheit. |
+| Tests | Die ausgeführten Erwartungen für Daten und Plattform des Laufs. | Ungetestete Fälle oder allgemeine Produktionsreife. |
 
-## LSP
+## Auswahl statt Ritual
 
-Ein Language Server hilft bei Dingen wie:
+Für eine .NET-Änderung kann ein gezieltes `dotnet test <Projektpfad>` effizient sein; bei C++ die vorhandenen Presets und Tests statt neu erfundener Compilerflags verwenden. Für ein Dokument kann ein Link- und Konsistenztest passender sein. Befehl, Umgebung, Ergebnis, Exit-Code und Grenzen dokumentieren. Eine CI ist ein unabhängiges Gate auf dem richtigen Commit, kein Ersatz für lokale Angaben, wenn sie nicht gelaufen ist.
 
-```text
-Symbolauflösung
-Referenzen
-Definitionen
-Typinformationen
-Diagnosen während der Bearbeitung
-```
-
-Für Agenten ist das nützlich, weil Zusammenhänge gezielter gefunden werden können als über reine Textsuche.
-
-## Compiler
-
-Der Compiler beantwortet eine andere Frage:
-
-```text
-Ist dieser Code für das gewählte Ziel syntaktisch und semantisch kompilierbar?
-```
-
-Eine LSP-Diagnose ist kein Ersatz für den Compiler.
-
-## Build
-
-Der Build umfasst häufig noch mehr:
-
-```text
-Projektauflösung
-Abhängigkeiten
-Codegenerierung
-Ressourcen
-plattformabhängige Schritte
-```
-
-Darum kann LSP funktionieren, während ein Build in der aktuellen Umgebung nicht möglich ist.
-
-## Warum das im Workflow wichtig ist
-
-Wenn ein Step als Verifikation `dotnet build`, `cmake --build ...` oder einen anderen Build-Befehl festlegt, dann muss genau dieser Befehl tatsächlich ausgeführt worden sein, bevor `Verified: PASSED` eingetragen wird.
-
-Ein Agent darf nicht aus einer guten LSP-Diagnose schließen, dass der Build schon passen wird.
+Werkzeugfähigkeiten (etwa Sprachserver, Unterstützung auf Windows und SDK) sind installations- und versionsabhängig. Das Template installiert keinen LSP und verlangt keinen plattformfremden Build.

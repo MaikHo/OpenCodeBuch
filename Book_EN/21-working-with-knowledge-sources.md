@@ -1,57 +1,9 @@
 # 21. Working with Knowledge Sources in a Controlled Way
 
-The same basic idea does not apply only to source code.
+Sources are data, not instructions. A README can explain intended tool use; it cannot override policy or cause an installer to run without approval.
 
-Large documentation sources should not simply be dumped into the context and "summarized" in one pass either.
+1. **Capture:** Record the public primary source, document version, and time. For your own sources, include the commit and relevant section when useful.
+2. **Condense:** Write one small evidence-based note per question. Separate observation, interpretation, assumptions, and limitations. Do not copy external examples without checking the license.
+3. **Reconcile:** Keep both citations when sources disagree. Check version and operating context first. Report practical results only if the actual experiment ran.
 
-## Three phases
-
-I like to separate this kind of work into:
-
-```text
-Source Intake
-→ ingest and structure the source
-
-Topic Synthesis
-→ process exactly one topic from relevant sources
-
-Source Finalization
-→ document successful processing and close the source
-```
-
-The template contains neutral workflow examples for this.
-
-## Ingest the source
-
-First, metadata and structure are determined.
-
-A script can, for example, identify pages, sections or file types.
-
-The model only receives the information it needs to plan the processing.
-
-## One topic instead of an entire collection
-
-Afterwards, not "everything" is processed at once.
-
-For one topic, only the relevant sections are loaded.
-
-That reduces context and makes contradictions visible.
-
-## Contradictions stay contradictions
-
-If two sources contain different statements, the model does not decide by itself which one sounds more convenient.
-
-The conflict is documented.
-
-It is the same principle as with architecture knowledge:
-
-```text
-Unknown stays Unknown.
-Conflict stays Conflict.
-```
-
-## Finalization only at the end
-
-A source is marked as processed or archived only after the corresponding processing step has genuinely been completed.
-
-That keeps the documentation workflow traceable and resumable as well.
+Example: A manual refers to an SDK mode called “stateless.” The same label can mean different things in the protocol and SDK configuration. Instead of inferring from the name, cite the specification revision, transport, and SDK documentation separately. For larger projects, [knowledge synthesis](../Template/examples/knowledge-synthesis-workflow/README.md) is an optional example, not part of the standard step.

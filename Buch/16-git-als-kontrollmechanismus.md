@@ -1,49 +1,12 @@
 # 16. Git als Kontrollmechanismus
 
-Git gehört für mich direkt zum KI-Workflow.
+Git hält Ausgangsstand, Änderung und Review überprüfbar. Vor dem Step `git status --short` ansehen und fremde, noch nicht eingecheckte Änderungen erhalten. Nach dem Step Diff gegen den relevanten Ausgangsstand lesen; weder einen großen Formatierungsdiff noch versehentliche Secrets akzeptieren.
 
-Nicht weil die KI automatisch committen soll, sondern weil Git sehr gut zeigt, **was wirklich verändert wurde**.
+## Kleine, lesbare Diffs
 
-## Vor einem Step
+- Geänderte Pfade mit dem bewilligten Scope abgleichen.
+- Bei unerwarteten Änderungen stoppen; nie unbeaufsichtigt per Reset „aufräumen“.
+- Unabhängig vom Modellbericht den Diff und die Prüfbelege ansehen. Der Commit dokumentiert eine Veränderung, nicht ihre Korrektheit.
+- Git-Integration, Commit, Push und Merge bleiben in diesem Template Benutzerentscheidungen. Die Projektregeln beschreiben das; technische Stopps und isolierte Rechte ergänzen es.
 
-Ich möchte wissen, ob das Arbeitsverzeichnis bereits Änderungen enthält.
-
-Sonst kann ich später nicht sauber unterscheiden:
-
-```text
-Was war vorher da?
-Was hat dieser Step geändert?
-```
-
-## Nach einem Step
-
-Der wichtigste Blick ist der Diff.
-
-Fragen dabei:
-
-- Wurden nur erwartete Dateien verändert?
-- Ist der Umfang passend zum Step?
-- Gibt es Nebenänderungen?
-- Wurde unnötig formatiert oder umgebaut?
-
-Dafür gibt es im Template:
-
-```text
-/git-checkpoint
-```
-
-## Kleine Steps erzeugen lesbare Diffs
-
-Das ist einer der Gründe, warum ich kleine Schritte bevorzuge.
-
-Ein Diff mit 40 nachvollziehbaren Zeilen kann ich prüfen.
-
-Ein Diff mit 4.000 Zeilen, mehreren Refactorings und einer fachlichen Änderung gleichzeitig ist wesentlich schwieriger zu beurteilen.
-
-## Wer committed?
-
-Der Workflow nimmt mir die Entscheidung nicht ab.
-
-Der Agent kann den Zustand erklären und einen sinnvollen Commit-Zeitpunkt erkennen. Commit und Push bleiben aber eine bewusste Aktion.
-
-Damit ist Git Sicherheitsnetz und Nachweis, nicht Autopilot.
+Wer mehrere Arbeitsläufe braucht, kann separate Branches oder Worktrees nutzen. Diese verbessern die Trennung von Diffs, schützen aber nicht automatisch vor gemeinsam genutzten Diensten, Schlüsseln oder Verzeichnissen.

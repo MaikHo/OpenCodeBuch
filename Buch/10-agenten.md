@@ -1,71 +1,13 @@
 # 10. Agenten – klare Rollen und Rechte
 
-Ich möchte nicht einen Universalagenten, der alles lesen, ändern, committen und nebenbei noch die Architektur neu erfinden darf.
+Primäre Agenten sind Rollen für die laufende Arbeit; Subagenten trennen bei Bedarf eine Teilaufgabe vom Hauptkontext. Sie sind keine implizite Sicherheitsgrenze. Ein Subagent braucht eine eigene Rechteprüfung und darf keine Autorisierung aus der delegierten Aufgabenbeschreibung ableiten.
 
-Agenten bekommen deshalb klar abgegrenzte Rollen.
+| Rolle | Zweck |
+|---|---|
+| `projekt-plan` | Standardrolle. Projektinformationen lesen, Spec und Plan vorschlagen. |
+| `projekt-step` | Genau einen freigegebenen Step bearbeiten und prüfen; mutierende Werkzeuge nicht pauschal erlauben. |
+| `projekt-review` | Optionaler lesender Review-Subagent. Ergebnisse an den Aufrufer liefern, keinen Patch schreiben. |
 
-Sie liegen unter:
+Delegation bleibt bewusst optional. Erst dann getrennte Rollen verwenden, wenn Rechte, Kontext oder Resultat tatsächlich verschieden sein müssen. C#-/C++-Wissen ist als kurze Projektregel oft besser aufgehoben als in zwei Rollenfamilien mit demselben Workflow. Rollen nicht fest an ein Modell binden, solange die Aufgabe keinen nachweisbaren Grund dafür liefert.
 
-```text
-.opencode/agents/
-```
-
-## Technologieunabhängige Workflow-Agenten
-
-```text
-workflow-guide-agent
-workflow-syncer
-```
-
-`workflow-guide-agent` ist der read-only Einstiegspunkt. Er erklärt den Workflow und hilft bei der Auswahl des passenden Ablaufs.
-
-`workflow-syncer` darf den persistenten Zustand unter `.project/` synchronisieren. Er soll keinen Produktivcode verändern.
-
-## .NET-Agenten
-
-Weil diese Rollen technologiespezifisch sind, steht `net-` im Namen:
-
-```text
-net-openagent
-net-context-retriever
-net-spec-writer
-net-plan-writer
-net-coder
-net-reviewer
-net-documentation
-net-doc-syncer
-net-editor
-net-toolsmith
-```
-
-Damit sieht man schon am Namen, dass die Rolle nicht für jedes Projekt gedacht ist.
-
-## C++-Agenten
-
-Das Template enthält zusätzlich:
-
-```text
-cpp-context-retriever
-cpp-coder
-cpp-reviewer
-```
-
-Auch hier gilt: Die Technologie steht im Namen.
-
-## Warum verschiedene Agenten?
-
-Weil Rechte Teil des Designs sind.
-
-Ein Reviewer benötigt normalerweise keine Schreibrechte.
-
-Ein Context-Retriever soll analysieren, nicht nebenbei Dateien verändern.
-
-Ein Coder darf Sourcecode bearbeiten, aber nicht selbst den offiziellen Work-State unter `.project/` umschreiben.
-
-Die Trennung ist damit nicht nur organisatorisch, sondern technisch über Permissions abgesichert.
-
-## Keine Agentenschwärme aus Prinzip
-
-Mehr Agenten sind nicht automatisch besser.
-
-Ich baue eine neue Rolle nur dann, wenn sie eine wirklich andere Verantwortung oder andere Rechte braucht.
+**Probe:** Eine harmlose Testdatei in einem Wegwerfprojekt erstellen und prüfen, dass die Plan-Rolle einen Schreibwunsch nicht ausführt. Außerdem Wahl, Rechte und Artefakte des Review-Subagenten separat prüfen. [Agent-Metadaten](https://opencode.ai/docs/agents/) unterscheiden beispielsweise `mode: primary` und `mode: subagent`.

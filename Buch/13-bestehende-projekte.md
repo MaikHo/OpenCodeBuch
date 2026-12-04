@@ -1,70 +1,14 @@
 # 13. Bestehende Projekte analysieren
 
-Bei einem bestehenden Projekt ist mein erster Auftrag an die KI nicht:
+Plane gegen das Repository, **wie es ist**. Nenne zuerst belegte Einstiegspunkte, Module, Buildsystem und Abhängigkeiten. Suche nach genau einem Ablauf der betroffenen Funktion: etwa UI-Handler → Anwendungsschicht → Persistenz. Erhebe Konventionen aus wenigen repräsentativen Dateien, nicht aus einer Wunscharchitektur.
 
-```text
-Wie würdest du das heute neu bauen?
-```
+## Ein brauchbarer Analysebefund
 
-Sondern:
+| Frage | Beispiel |
+|---|---|
+| Wo liegt die Wahrheit? | Build-Datei und tatsächlich eingebundener Projektpfad. |
+| Wie eng ist die Annahme? | „Windows-Ziel“, nicht „Build funktioniert auf Linux“. |
+| Wo endet der Scope? | Keine Migration von UI, Laufzeitversion oder Buildsystem als Nebenwirkung. |
+| Was kann ich tatsächlich prüfen? | Reproduzierbaren Test für die betroffene Schicht nennen; fehlendes Betriebssystem gesondert markieren. |
 
-```text
-Wie funktioniert dieses Projekt tatsächlich?
-```
-
-Das ist ein großer Unterschied.
-
-## Erst beobachten
-
-Ich möchte zuerst wissen:
-
-- Wo startet die Anwendung?
-- Welche Module gibt es?
-- Welche Abhängigkeiten existieren?
-- Welche Konventionen sind sichtbar?
-- Welche Grenzen sind dokumentiert?
-- Welche Teile sind für die aktuelle Aufgabe überhaupt relevant?
-
-Dafür gibt es beispielsweise:
-
-```text
-/repo-inventory
-/project-context
-```
-
-und technologiespezifische Context-Retriever.
-
-## Keine Wunscharchitektur
-
-Ein statischer Helper wird nicht automatisch zu Repository Pattern, Unit of Work, CQRS und einer neuen Projektstruktur umgebaut, nur weil ein Modell diese Architektur hübscher findet.
-
-Für bestehende Software gilt:
-
-> Plan against the repository as it is, not as the agent thinks it should be.
-
-Architekturänderungen sind eigene Entscheidungen und benötigen eine eigene Freigabe.
-
-## Windows-Code unter Linux
-
-Quellcode kann häufig problemlos unter Linux analysiert werden, auch wenn die Anwendung später unter Windows läuft.
-
-Aber Analyse, Buildbarkeit und Ausführbarkeit sind verschiedene Dinge.
-
-Ein Windows-spezifisches Framework, native Abhängigkeiten oder Betriebssystem-APIs können dazu führen, dass der Code unter Linux gelesen und verstanden werden kann, aber nicht vollständig gebaut oder ausgeführt werden kann.
-
-Dann muss das Ergebnis genau das sagen.
-
-Nicht:
-
-```text
-Das Projekt ist kaputt.
-```
-
-sondern beispielsweise:
-
-```text
-Die statische Analyse ist möglich.
-Der vollständige Build benötigt jedoch die Windows-Zielumgebung.
-```
-
-Das ist eine wichtige Unterscheidung.
+Für unbekannte Gründe `unknown` schreiben und die Beobachtung belegen. Ändert sich eine Architekturentscheidung, separat die Optionen, den Nachteil der getroffenen Wahl und eine überprüfbare Ausstiegsmöglichkeit notieren.

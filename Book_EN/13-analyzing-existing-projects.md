@@ -1,70 +1,14 @@
 # 13. Analyzing Existing Projects
 
-For an existing project, my first question to AI is not:
+Plan against the repository **as it is**. Start with evidenced entry points, modules, build systems, and dependencies. Trace one relevant path, for example UI handler → application layer → persistence. Infer conventions from a few representative files, not from an idealized architecture.
 
-```text
-How would you rebuild this today?
-```
+## A useful analysis report
 
-It is:
+| Question | Example |
+|---|---|
+| Where is the evidence? | Build file and the actual included project path. |
+| How narrow is the inference? | “Windows target,” not “the build works on Linux.” |
+| Where does scope end? | No side-effect migration of UI, runtime, or build system. |
+| What can I verify? | Name a reproducible test in the affected layer; report unavailable platforms separately. |
 
-```text
-How does this project actually work?
-```
-
-That is a big difference.
-
-## Observe first
-
-I first want to know:
-
-- Where does the application start?
-- Which modules exist?
-- Which dependencies exist?
-- Which conventions are visible?
-- Which boundaries are documented?
-- Which parts are even relevant to the current task?
-
-For example, the workflow provides:
-
-```text
-/repo-inventory
-/project-context
-```
-
-plus technology-specific context retrievers.
-
-## No wishful architecture
-
-A static helper does not automatically become a Repository Pattern, Unit of Work, CQRS and a new project structure just because a model considers that architecture prettier.
-
-For existing software, the rule is:
-
-> Plan against the repository as it is, not as the agent thinks it should be.
-
-Architecture changes are separate decisions and require separate approval.
-
-## Windows code on Linux
-
-Source code can often be analyzed perfectly well on Linux even if the application ultimately runs on Windows.
-
-But analysis, buildability and executability are different things.
-
-A Windows-specific framework, native dependencies or operating-system APIs can mean that the code can be read and understood on Linux but cannot be built or executed completely there.
-
-Then the result should say exactly that.
-
-Not:
-
-```text
-The project is broken.
-```
-
-but, for example:
-
-```text
-Static analysis is possible.
-A complete build requires the Windows target environment.
-```
-
-That distinction matters.
+Use `unknown` for missing rationale and cite the observation. If an architecture decision changes, document the alternatives, the downside of the choice, and a verifiable way to reconsider it.

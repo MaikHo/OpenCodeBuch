@@ -1,68 +1,8 @@
 # 11. Skills – Wissen bei Bedarf laden
 
-Ein Skill ist wiederverwendbares Arbeitswissen.
+Skills sind wiederverwendbare Aufgabenanleitungen, die bei Bedarf geladen werden. Eine kurze Beschreibung hilft der Auswahl; die ausführliche Anweisung lebt in `.opencode/skills/<id>/SKILL.md`. Sie erweitert Wissen, nicht Rechte. OpenCode sucht auch in zusätzlichen globalen und kompatiblen Verzeichnissen. Prüfe deshalb, was in deiner Umgebung tatsächlich gefunden wird.
 
-Er liegt unter:
+- `step-workflow`: Scope, Freigabe, Umsetzung, Prüfbeleg und Halt am Ende eines Steps.
+- `review-evidence`: Anforderungen, Diff und tatsächlich vorhandene Prüfbelege vergleichen. Fehlendes ausdrücklich markieren.
 
-```text
-.opencode/skills/<name>/SKILL.md
-```
-
-Das Template enthält aktuell:
-
-```text
-architecture-knowledge
-change-governance
-code-review
-context-control
-git-checkpoint
-project-context
-resume-work
-small-step-workflow
-work-checkpoint
-workflow-guide
-```
-
-## Warum nicht alles in `AGENTS.md`?
-
-Weil `AGENTS.md` bei jeder Session relevant ist.
-
-Ein spezieller Code-Review-Ablauf oder Regeln zum Architekturwissen werden aber nicht bei jeder Aufgabe gebraucht.
-
-Skills halten dieses Wissen verfügbar, ohne es permanent in den Context zu laden.
-
-## Agent oder Skill?
-
-Eine einfache Regel:
-
-```text
-Wer arbeitet?
-→ Agent
-
-Wie wird eine spezielle Aufgabe bearbeitet?
-→ Skill
-```
-
-Beispiel:
-
-`net-reviewer` ist eine Rolle.
-
-`code-review` ist das wiederverwendbare Prüfwissen.
-
-## Skills müssen konkret sein
-
-Ein guter Skill beschreibt nicht nur:
-
-```text
-Prüfe den Code gut.
-```
-
-Sondern beispielsweise:
-
-- welche Fakten benötigt werden,
-- welche Annahmen verboten sind,
-- welche Reihenfolge sinnvoll ist,
-- wie Unsicherheit gekennzeichnet wird,
-- welches Ergebnis erwartet wird.
-
-Damit wird ein Skill reproduzierbares Arbeitswissen statt ein weiterer langer Prompt.
+**Entscheidungshilfe:** Regeln, die immer gelten, gehören in `AGENTS.md`; einen manuell aufgerufenen Prompt als Command hinterlegen; einen wiederverwendbaren Ablauf mit Verweisen als Skill; eine technisch notwendige Sperre in die Tool-Policy. Bei einem kleinen Modell den Skill nennen statt auf zufällige Auswahl zu hoffen. Im Zweifel die wenigen benötigten Inhalte direkt lesen lassen. Eine sinnvolle Abnahme zeigt, *welcher* Skill gewählt wurde und ob seine Kriterien sichtbar angewandt wurden. [Skill-Discovery](https://opencode.ai/docs/skills/)

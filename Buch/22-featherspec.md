@@ -1,37 +1,11 @@
 # 22. FeatherSpec als Ideengeber
 
-Mein OpenCode-Workflow ist nicht FeatherSpec und soll es auch nicht werden.
+[FeatherSpec von Gregor Biswanger](https://github.com/GregorBiswanger/featherspec) war ein Ideengeber: kleiner aktiver Kontext, persistenter Plan und nachvollziehbare Abnahme. Danke für die Inspiration. Dieses Projekt ist keine FeatherSpec-Implementierung und übernimmt nicht automatisch dessen Regeln oder Dateistruktur.
 
-Der bestehende Aufbau mit `AGENTS.md`, Agenten, Skills, Commands, Projektkontext, kleinen freigegebenen Steps und kontrollierter Arbeit war bereits da.
+## Was aus dem Vergleich folgt
 
-Beim Blick auf FeatherSpec sind aber ein paar Ideen aufgefallen, die diesen Ansatz sinnvoll geschärft haben.
+Dieses Buch behält vor allem die bewusste Freigabe zwischen Steps und reduziert doppelte Zustände. OpenCode dient als Harness. Für das Management umfangreicher Spezifikationen kann ein spezialisierter Ablauf sinnvoll sein, sofern sich der Zusatzaufwand in überprüfbaren Artefakten niederschlägt.
 
-Dazu gehören vor allem:
+[Aider](https://github.com/Aider-AI/aider) ist ein anderer Vergleichspunkt: Sein Repository-Map-Ansatz priorisiert für den aktuellen Kontext relevante Symbole. Das ist etwas anderes als dauerhafter Arbeitszustand. Für kleine lokale Modelle zuerst konkrete Pfade und kurze Leserollen verwenden; automatische Repository-Abbilder erst einführen, wenn ihnen ein beobachtbares Problem gegenübersteht.
 
-- ein bewusst kleiner Active Context,
-- persistente Pläne statt Planwissen nur im Chat,
-- ein klarer Nachweis pro Step,
-- ein kompakter Architektur-Fingerprint,
-- die saubere Trennung von beobachtetem, entschiedenem, unbekanntem und widersprüchlichem Architekturwissen.
-
-Diese Konzepte wurden nicht 1:1 übernommen. Sie wurden an den bestehenden OpenCode-Workflow angepasst.
-
-Der wichtigste Unterschied bleibt für mich die bewusste Kontrolle zwischen den Steps:
-
-```text
-Step bearbeiten
-→ verifizieren
-→ Zustand synchronisieren
-→ STOP
-→ nächste Freigabe abwarten
-```
-
-## Danke
-
-Ein ausdrücklicher Dank geht an **Gregor Biswanger** für FeatherSpec.
-
-Der Blick auf FeatherSpec hat mir geholfen, einige Gedanken meines eigenen OpenCode-Workflows weiter zu schärfen – besonders bei persistenten Plänen, kompaktem Arbeitskontext, überprüfbaren Arbeitsschritten und beim ehrlichen Umgang mit Architekturwissen.
-
-FeatherSpec wurde hier nicht übernommen. Die für diesen Workflow passenden Ideen wurden bewusst ausgewählt, vereinfacht und an den bereits bestehenden OpenCode-Ansatz angepasst.
-
-**Danke für die Inspiration, Gregor.**
+Vergleichskriterium: Wer entscheidet über Änderungen, welche Belege sind unabhängig überprüfbar, und wie wird ohne Chat fortgesetzt? Feature-Anzahl allein sagt wenig.

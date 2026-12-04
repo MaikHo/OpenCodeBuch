@@ -1,89 +1,16 @@
 # 19. Verifikation und Step-Abschluss
 
-„Code geschrieben“ ist kein Abschlusskriterium.
+**Prüfkriterium** ist der vorab geplante Test; **Evidenz** ist das beobachtete Ergebnis. Ein tatsächlich fehlgeschlagener Test ist eine wertvolle Information. Ein fehlender Test ist kein grüner Status.
 
-Ein Step gilt erst als abgeschlossen, wenn die vorgesehene Verifikation tatsächlich durchgeführt und das Ergebnis dokumentiert wurde.
-
-## `Verify` und `Verified`
-
-Beispiel:
-
-```markdown
-Verify:
-dotnet build
-
-Verified:
-PASSED
-
-Evidence:
-Build erfolgreich, 0 Fehler.
-```
-
-Oder bei einer manuellen Prüfung:
-
-```markdown
-Verify:
-manual — erzeugte Konfigurationsdatei fachlich prüfen
-
-Verified:
-MANUAL REQUIRED
-```
-
-Der Agent darf kein erfolgreiches Ergebnis erfinden.
-
-Wenn ein Befehl nicht ausgeführt wurde, bleibt der Zustand beispielsweise:
+Beispiel für einen erledigten Prüfversuch, **keine Behauptung über dieses Repository**:
 
 ```text
-NOT RUN
+Step: T-002
+Prüfkriterium: Ungültiger Datensatz wird gewarnt und übersprungen.
+Ausgeführt: dotnet test tests/Importer.Tests/Importer.Tests.csproj
+Umgebung: Linux, SDK laut global.json
+Ergebnis: Exit 0; 14 Tests bestanden
+Grenze: Kein Windows-UI-Test, keine Datenbankintegration
 ```
 
-## Ein Step wird vollständig synchronisiert
-
-Nach erfolgreichem Abschluss gilt im Workflow diese Reihenfolge:
-
-```text
-aktiven Plan aktualisieren
-↓
-Checkpoint schreiben
-↓
-current.yaml aktualisieren
-↓
-activeContext.md aktualisieren
-↓
-RESUME.md aktualisieren
-↓
-CHANGELOG.md ergänzen
-↓
-STOP
-```
-
-Dafür ist `/complete-step T-xxx` zuständig.
-
-## ChangeLog
-
-Das ChangeLog enthält nicht jeden Tastendruck und nicht jeden unfertigen Zwischenstand.
-
-Es wird nach einem abgeschlossenen Step ergänzt.
-
-Beispiel:
-
-```markdown
-## 2026-09-03
-
-### T-003 — Verarbeitung aufgeteilt
-
-Geändert:
-- src/Importer.cs
-- src/BatchWriter.cs
-
-Grund:
-Die bestehende Verarbeitung überschritt bei großen Eingaben ein technisches Limit.
-
-Verifikation:
-dotnet build
-
-Ergebnis:
-PASSED
-```
-
-Damit beschreibt der Plan, was gerade getan werden soll, und das ChangeLog, was tatsächlich abgeschlossen wurde.
+Wurde nicht ausgeführt, ausdrücklich `nicht ausgeführt` samt Grund angeben. Bei Teilprüfung differenzieren, etwa Linkprüfung bestanden, Modelllauf nicht ausgeführt. Status und Evidenz im selben Arbeitsstand aktualisieren. Falls ein Prüfkriterium fehlt, bleibt der Step offen oder seine eingeschränkte Abnahme wird ausdrücklich durch den Menschen entschieden. Danach STOP. Ein Agent kann fehlende Evidenz nicht durch einen optimistischen Status ersetzen.

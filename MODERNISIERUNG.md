@@ -2,25 +2,36 @@
 
 Arbeitsbranch: `dot/modernisierung` · Ausgangsstand: `4350e6f370383551d1faf61fc902e8fcce98a698` · Zielversion: [OpenCode v2.4.4](https://github.com/anomalyco/opencode/releases/tag/v2.4.4), überprüft am 4. Dezember 2026.
 
-## Bestandsaufnahme
+## Bestandsaufnahme und Entscheidung
 
-Der bisherige Kern setzt auf Spec → Plan → einzeln freigegebenen Step → Verifikation → STOP. Persistenz verdoppelt sich jedoch über Plan, Arbeits-YAML, Active Context, Resume und Checkpoints. 15 Agenten, 20 Commands und 10 Kern-Skills verteilen denselben Prozess auf viele Einstiegspunkte. Die Provider-Beispiele duplizieren V1-Permissions. Die Buchfassungen enthalten wertvolle technische Entscheidungen, die nicht verloren gehen sollen.
+Der bisherige Kern setzt auf Spec → Plan → einzeln freigegebenen Step → Verifikation → STOP. Persistenz verdoppelte sich jedoch über Plan, Arbeits-YAML, Active Context, Resume und Checkpoints. 15 Agenten, 20 Commands und 10 Kern-Skills verteilten denselben Prozess auf viele Einstiegspunkte. Die Provider-Beispiele duplizierten V1-Permissions.
 
-## Beschlossene Richtung
+Nun gibt es drei Rollen, vier native Commands, zwei Skills, zwei dauerhafte Projektdateien und eine echte providerneutrale V2-Policy am Projektroot. Die lesende Rolle plant, der Mensch übernimmt die Spec, und die Step-Rolle wartet auf die ausdrückliche Freigabe. Technologieregeln und Tests bleiben Eigentum des Zielprojekts. Keine automatischen Subagenten-Kaskaden und keine MCP-/Plugin-Pflicht.
 
-- Native V2-Konfiguration im Projektroot; keine Pflicht zu Plugins, MCP, Skripten oder Tools außerhalb OpenCode.
-- Wenige Rollen, Shortcuts und Skills; persistenter Kontext und Arbeitszustand in kleinen Markdown-Dateien. Die Freigabe des Menschen wird nicht aus einem Statusfeld abgeleitet.
-- Lokale und Cloud-Provider getrennt vom Workflow einrichten. Optionale Beispiele bleiben als Beispiele erkennbar.
-- DE und EN gemeinsam gegen die reale Template-Struktur prüfen. MIT-Lizenz unverändert lassen.
+Die Entscheidungsgründe und Zuordnung der alten Namen stehen in [Template-Migration](Template/docs/MODERNISIERUNG.md). [Deutsch](Buch/INHALT.md) und [Englisch](Book_EN/CONTENTS.md) behalten die alten Kapitelpfade und ergänzen Integrationen und ein Abnahmelabor. Die MIT-Lizenz wurde gegen den Ausgangscommit verglichen und ist bytegleich.
 
-## Stand
+## Fertiggestellte Etappen
 
-- [x] Ausgangsstand und aktuelle Upstream-Version identifiziert.
-- [ ] Template und Migrationstexte umgesetzt.
-- [ ] Beide Buchfassungen gegengeprüft.
-- [ ] Reproduzierbare Tests ausgeführt und Grenzen dokumentiert.
-- [ ] Pull Request an `main` geöffnet; Merge bleibt beim Maintainer.
+- [x] Ausgangsstand, Release-Artefakt, V2-Dokumentation und Schema abgeglichen.
+- [x] Template umgesetzt; Provider-Profile von der V2-Policy getrennt.
+- [x] Buchfassungen, Template-Dokumentation und Migration auf den tatsächlichen Kern abgestimmt.
+- [x] Reproduzierbare Prüfungen für Template, Docs und ausgewählte Skripte hinzugefügt und ausgeführt.
+- [x] Änderungen für Übernahme von diesem Branch vorbereitet. Merge bleibt beim Maintainer.
+
+## Ausgeführte Prüfungen
+
+**Umgebung:** Linux x86_64, Python 3.12, Git, Shell; OpenCode-Binärdatei v2.4.4 aus dem Release-Tag. Ihr SHA-256 wurde gegen das Digest der GitHub-Release-API geprüft. Die OpenCode-Checks verwenden ein isoliertes temporäres Projekt und eine eigene Konfigurations-/Datenumgebung.
+
+| Prüfung | Beobachtung |
+|---|---|
+| `python3 tools/check.py` | V2-JSON, Template-Inventar, Kapitelnummern beider Sprachen, lokale Markdown-Dateipfade und Bash-Syntax geprüft. |
+| Text-Chunking und Logfilter | Echter Lauf: Wiederverwendung des Laufordners und fehlende Ergebnisse werden abgelehnt; fremdes Chunks-Ergebnis gelangt nicht in die Ausgabe. Python-Logfilter mit synthetischem Log ausgeführt. |
+| `python3 tools/check.py --opencode /pfad/zu/opencode` | CLI lädt Projektkonfiguration, alle drei Rollen, vier Commands und zwei Skills. Regeln der aufgelösten Rollen stichprobenartig ausgewertet. |
+| Lokaler Streaming-Durchstich | Dieselbe CLI lieferte über eine deterministische OpenAI-kompatible Loopback-Fixture den erwarteten Marker. Kein echter LLM-Aufruf und kein Cloudkonto. |
+| Git-Diff und Lizenz | `git diff --check` und Vergleich der Lizenz mit dem Ausgangscommit. |
+
+**Nicht ausgeführt:** echte lokale Ollama-/LM-Studio-Modelle, Cloud-Provider, interaktive Tool-Freigaben, produktive MCP- und Plugin-Aufrufe, OCR-/Office-Läufe sowie PowerShell-/Batch-Läufe. Der Policy-Test prüft aufgelöste Regeln, nicht deren vollständige Durchsetzung für beliebige reale Prozesse. Keine Qualitätsgarantie für kleine Modelle; siehe [Modell- und Workflow-Labor](Buch/24-labor-und-technische-abnahme.md).
 
 ## Wiedereinstieg
 
-Arbeitsbranch lesen, Commit-Verlauf und die Prüfschritte dieses Dokuments abgleichen. Aktuelle offene Aufgaben zuerst an ihrem tatsächlichen Git-Stand verifizieren. Nie einen Test abhaken, nur weil die Dokumentation ihn beschreibt.
+Branch auschecken, Git-Stand und Prüftabelle vergleichen. In einem Wegwerfprojekt mit dem gewünschten Modell das [Labor](Buch/24-labor-und-technische-abnahme.md) ausführen. Read, abgelehnten Schritt, bestätigten Schritt und Neustart separat nachweisen; Ergebnisse in der tatsächlichen Projektakte, nicht im Chat festhalten. Keine Modelle, Cloud-Abos oder Add-ons für die Repo-Prüfungen erforderlich.

@@ -1,76 +1,10 @@
 # 3. OpenCode einrichten
 
-OpenCode ist in diesem Aufbau die Schicht zwischen Modell und Repository.
+1. Die [Release-Artefakte](https://github.com/anomalyco/opencode/releases/tag/v2.4.4) oder die [Installationsdokumentation](https://opencode.ai/docs/) prüfen. Mit `opencode --version` sicherstellen, dass wirklich V2 startet.
+2. In einem Wegwerfprojekt die Projektdateien übernehmen. Eine vorhandene globale V1-Konfiguration sichern; V1 und V2 verwenden laut [Migrationsanleitung](https://opencode.ai/docs/migrate-v1/) dieselben Konfigurationsorte. Nicht auf eine V2-Datei zeigen lassen, wenn weiterhin V1 verwendet wird.
+3. `opencode` im Projekt starten. Ein Modell wählen, `projekt-plan` als aktive Rolle kontrollieren und `/arbeit-status` ausprobieren.
+4. Eine neue Session im gleichen Verzeichnis öffnen. Prüfen, ob der Stand aus `.project/work.md` statt aus altem Chat rekonstruiert wird.
 
-Das Modell allein kennt weder unsere Commands noch Agenten, Skills oder Projektregeln. OpenCode stellt diese Werkzeuge bereit und steuert, welche Rolle welche Rechte bekommt.
+## Welche Konfiguration gehört wohin?
 
-## Provider verbinden
-
-Für eingebaute Cloud-Anbieter ist der normale Einstieg:
-
-```text
-/connect
-```
-
-Danach lässt sich mit:
-
-```text
-/models
-```
-
-ein verfügbares Modell auswählen.
-
-Für lokale OpenAI-kompatible Endpunkte wird der Provider zusätzlich in `opencode.json` beschrieben.
-
-Das Template enthält dafür vollständige Beispiele:
-
-```text
-Template/config/opencode.ollama.example.json
-Template/config/opencode.lmstudio.example.json
-```
-
-Diese Dateien sind absichtlich Beispiele. Modell-ID, Host und Port müssen zur eigenen Umgebung passen.
-
-## Projektkonfiguration
-
-Für den Workflow liegt die `opencode.json` im Projektroot.
-
-Beispiel:
-
-```text
-mein-projekt/
-├── opencode.json
-├── AGENTS.md
-├── .opencode/
-└── .project/
-```
-
-So reist die Projektkonfiguration gemeinsam mit dem Repository.
-
-Zugangsdaten gehören selbstverständlich nicht in das Repository.
-
-## Erster Start
-
-Nach der Konfiguration starte ich OpenCode im Projektroot.
-
-Danach prüfe ich als Erstes nicht irgendeine Codeänderung, sondern ob der Workflow erreichbar ist:
-
-```text
-/help-workflow
-```
-
-oder:
-
-```text
-/work-status
-```
-
-Wenn Commands und Agenten erkannt werden, ist die technische Basis da.
-
-## Warum nicht alles global konfigurieren?
-
-Globale Einstellungen sind für persönliche Dinge sinnvoll.
-
-Projektregeln, Projektagenten und Workflow-Dateien sollen dagegen im Repository liegen. Sonst funktioniert das Projekt nur auf dem Rechner, auf dem ich zufällig meine persönliche OpenCode-Konfiguration gepflegt habe.
-
-Das wäre für Übergabe und Reproduzierbarkeit genau die falsche Richtung.
+Die Projektdatei `opencode.json` enthält gemeinsam nachvollziehbare Regeln. Persönliche Provider- und Modellwahl gehören in eigene Einstellungen; verwaltete Regeln haben höhere Priorität. OpenCode führt Einstellungen aus mehreren Quellen zusammen. Deshalb ist die Versionierung des Projekts notwendig, aber keine Garantie für identisches Verhalten auf jedem Rechner. Entscheidend ist der Test der **effektiven** Konfiguration. Siehe [Konfigurationsreihenfolge](https://opencode.ai/docs/config/).

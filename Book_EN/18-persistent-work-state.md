@@ -1,70 +1,14 @@
 # 18. Persistent Work State
 
-Longer work needs a state outside the chat.
+Chat may disappear. Two small files remain authoritative:
 
-The template deliberately separates several responsibilities.
-
-## Source of truth
-
-| Information | Leading source |
+| File | Contents |
 |---|---|
-| content and status of a step | active plan |
-| current work state | `.project/work/current.yaml` |
-| small overview | `.project/activeContext.md` |
-| handover to a new session | `.project/work/RESUME.md` |
-| completed step state | checkpoint |
-| long-term change history | `.project/CHANGELOG.md` |
-| actual file changes | Git diff |
+| `.project/context.md` | Durable, evidenced project facts, constraints, and relevant paths. |
+| `.project/work.md` | Current spec and non-goals, steps with IDs and status, allowed scope, checks, actual evidence, blockers, and the next proposal. |
 
-This matters because otherwise three files could tell three different versions of the "truth".
+Status does not grant authorization. A next step is a proposal. On resumption, check the working directory and relevant diffs, then state what is already proven and what remains open. An interrupted session can leave edits without recording state; do not silently overwrite or claim completion.
 
-## `current.yaml`
+## Add state only when needed
 
-This file is the machine-readable work state.
-
-Example:
-
-```yaml
-status: in_progress
-active_spec: ".project/specs/active/0012-import.md"
-active_plan: ".project/plans/active/0012-import.plan.md"
-current_step: "T-003"
-next_step: "T-003"
-verification:
-  status: "not_run"
-  method: "dotnet build"
-  result: ""
-  evidence: ""
-  verified_at: ""
-```
-
-`next_step` explicitly does not mean "approved".
-
-## `activeContext.md`
-
-This is the small dashboard for humans and models.
-
-It is derived from the actual state and deliberately kept small.
-
-## `RESUME.md`
-
-This file is intended for resuming work.
-
-If a session ends or the context is deliberately switched, the next session does not need the old chat. It receives a short handover and can reread the leading files.
-
-## Checkpoints
-
-A checkpoint describes a genuinely completed work step.
-
-For example, it contains:
-
-```text
-step ID
-result
-affected files
-verification
-open risks
-next possible step
-```
-
-It is not a replacement for Git. It complements Git with the functional work state.
+One file is enough for one active line of work. Several independent teams may need separate issues or Git history, not a chain of state copies. Runtime checkpoints in a production orchestrator are different: they capture executable state and may require transactional transitions and idempotency. This template's Markdown record is a human-reviewable handoff, not an exactly-once guarantee.

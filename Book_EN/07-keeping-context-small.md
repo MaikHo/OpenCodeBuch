@@ -1,75 +1,9 @@
 # 7. Keeping Context Small
 
-I do not want to constantly ask myself whether the context window is half full, two-thirds full or almost full.
+Context engineering chooses **which** evidence the model needs for the current step. Read `AGENTS.md`, then `.project/context.md`, `.project/work.md`, and only the relevant excerpts. Reduce error logs to the command, error, and stack frames while retaining a pointer to the original. A bigger window does not make indiscriminate retrieval reliable.
 
-The workflow should solve that problem beforehand.
+## Compaction is not a checkpoint
 
-## The basic idea
+[Native `/compact`](https://opencode.ai/docs/compaction/) reduces conversation history within a session. Automatic compaction depends in part on model metadata and settings. OpenCode summaries and opt-in provider-native compaction are different mechanisms. Both can replace or summarize details; neither is an authoritative task record or an approval.
 
-Do not load everything and then try to compress it later. Load only what the current step actually needs from the beginning.
-
-A normal entry sequence therefore looks roughly like this:
-
-```text
-AGENTS.md
-↓
-.project/activeContext.md
-↓
-.project/work/current.yaml
-↓
-active spec / active plan, if present
-↓
-required project context
-↓
-relevant files
-```
-
-Not this:
-
-```text
-Please read the entire repository and all documentation.
-```
-
-## Six things that keep context small
-
-1. `AGENTS.md` stays short.
-2. Stable project context lives in `.project/`.
-3. `activeContext.md` contains only the current overview.
-4. Skills are loaded only when needed.
-5. Scripts pre-filter large amounts of data.
-6. One step handles one manageable problem.
-
-## `activeContext.md` is not a log
-
-The file should stay small.
-
-For example:
-
-```markdown
-# Active Context
-
-## Current Focus
-Adjust import processing.
-
-## Active Specification
-.project/specs/active/0012-import.md
-
-## Current Plan
-.project/plans/active/0012-import.plan.md
-
-## Current Step
-T-003
-
-## Blockers
-None.
-```
-
-Under "Recently Changed", old entries are replaced instead of being appended forever.
-
-## What about 64k or 128k?
-
-Of course, the configured model still needs enough context for the task.
-
-I personally prefer Qwen3.8:27b with 64k. But I do not design the workflow around filling those 64k as efficiently as possible.
-
-The goal is the opposite: create as little irrelevant context as possible.
+If a small model confuses constraints, do not blindly increase the window. Reduce the scope, input, number of tools, and output format. Split difficult steps. Open a **new** session from versioned files when the old chat is no longer needed.

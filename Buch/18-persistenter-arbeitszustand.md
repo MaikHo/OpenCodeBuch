@@ -1,70 +1,14 @@
 # 18. Persistenter Arbeitszustand
 
-Längere Arbeit braucht einen Zustand außerhalb des Chats.
+Der Chat darf verschwinden. Zwei kurze Dateien bleiben führend:
 
-Das Template trennt dabei bewusst mehrere Verantwortlichkeiten.
-
-## Source of Truth
-
-| Information | Führende Quelle |
+| Datei | Inhalt |
 |---|---|
-| Inhalt und Status eines Steps | aktiver Plan |
-| aktueller Work-State | `.project/work/current.yaml` |
-| kleiner Überblick | `.project/activeContext.md` |
-| Übergabe an eine neue Session | `.project/work/RESUME.md` |
-| abgeschlossener Step-Zustand | Checkpoint |
-| langfristige Änderungshistorie | `.project/CHANGELOG.md` |
-| tatsächliche Dateiänderungen | Git-Diff |
+| `.project/context.md` | Langlebige, belegte Projektdaten, technische Grenzen, wichtige Pfade. |
+| `.project/work.md` | Aktuelle Spec und Nicht-Ziele, Steps mit IDs und Status, erlaubter Scope, Prüfkriterien, tatsächliche Evidenz, Blocker und nächster Vorschlag. |
 
-Das ist wichtig, weil sonst drei Dateien drei unterschiedliche „Wahrheiten“ erzählen könnten.
+Zustände haben keine Autorisierungswirkung. Ein nächster Step ist ein Vorschlag. Zum Wiederanlauf das Arbeitsverzeichnis und relevante Diffs kontrollieren, dann festhalten, was bereits nachweisbar erledigt und was noch offen ist. Eine abgebrochene Session kann Änderungen hinterlassen, auch wenn sie keinen Stand dokumentiert hat. Nicht still überschreiben oder fälschlich abschließen.
 
-## `current.yaml`
+## Mehr Zustand erst bei konkretem Bedarf
 
-Diese Datei ist der maschinenlesbare Arbeitszustand.
-
-Beispiel:
-
-```yaml
-status: in_progress
-active_spec: ".project/specs/active/0012-import.md"
-active_plan: ".project/plans/active/0012-import.plan.md"
-current_step: "T-003"
-next_step: "T-003"
-verification:
-  status: "not_run"
-  method: "dotnet build"
-  result: ""
-  evidence: ""
-  verified_at: ""
-```
-
-`next_step` bedeutet dabei ausdrücklich nicht „freigegeben“.
-
-## `activeContext.md`
-
-Das ist das kleine Dashboard für Mensch und Modell.
-
-Es wird aus dem eigentlichen Zustand abgeleitet und bewusst klein gehalten.
-
-## `RESUME.md`
-
-Diese Datei ist für die Wiederaufnahme gedacht.
-
-Wenn die Session endet oder der Context bewusst gewechselt wird, muss die nächste Session nicht den alten Chat kennen. Sie bekommt eine kurze Übergabe und kann die führenden Dateien erneut lesen.
-
-## Checkpoints
-
-Ein Checkpoint beschreibt einen wirklich abgeschlossenen Arbeitsschritt.
-
-Er enthält beispielsweise:
-
-```text
-Step-ID
-Ergebnis
-betroffene Dateien
-Verifikation
-offene Risiken
-nächster möglicher Schritt
-```
-
-Er ist kein Ersatz für Git, sondern ergänzt Git um den fachlichen Arbeitszustand.
+Eine Datei reicht für einen aktiven Arbeitsstrang. Mehrere unabhängige Teams brauchen ggf. getrennte Tickets oder Git-Historie, nicht eine Kette von Zustandskopien. Laufzeit-Checkpoints für einen produzierenden Orchestrator sind ein anderes Problem: Sie speichern ausführbaren Zustand und brauchen ggf. transaktionale Übergänge und Idempotenz. Die Markdown-Akte dieses Templates ist eine menschlich prüfbare Übergabe, keine Exactly-once-Garantie.

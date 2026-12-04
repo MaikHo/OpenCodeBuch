@@ -1,68 +1,8 @@
 # 11. Skills – Load Knowledge When It Is Needed
 
-A skill is reusable working knowledge.
+Skills are reusable task instructions loaded on demand. A short description supports selection; detailed instructions live in `.opencode/skills/<id>/SKILL.md`. A skill adds knowledge, not authority. OpenCode also searches global and compatibility locations. Inspect what is actually discovered in your environment.
 
-It lives under:
+- `step-workflow`: Scope, approval, implementation, evidence, and stopping at the step boundary.
+- `review-evidence`: Compare requirements, diff, and available verification evidence. Flag anything missing.
 
-```text
-.opencode/skills/<name>/SKILL.md
-```
-
-The template currently contains:
-
-```text
-architecture-knowledge
-change-governance
-code-review
-context-control
-git-checkpoint
-project-context
-resume-work
-small-step-workflow
-work-checkpoint
-workflow-guide
-```
-
-## Why not put everything in `AGENTS.md`?
-
-Because `AGENTS.md` matters in every session.
-
-A specific code-review workflow or the rules around architecture knowledge are not needed for every task.
-
-Skills keep that knowledge available without loading it permanently into the context.
-
-## Agent or skill?
-
-A simple rule:
-
-```text
-Who is working?
-→ Agent
-
-How should a specific task be handled?
-→ Skill
-```
-
-Example:
-
-`net-reviewer` is a role.
-
-`code-review` is reusable review knowledge.
-
-## Skills need to be concrete
-
-A good skill does not just say:
-
-```text
-Review the code well.
-```
-
-Instead, it describes things such as:
-
-- which facts are required,
-- which assumptions are forbidden,
-- which order makes sense,
-- how uncertainty is marked,
-- what result is expected.
-
-That turns a skill into reproducible working knowledge instead of another long prompt.
+**Decision guide:** Always-on rules belong in `AGENTS.md`; a manually invoked prompt belongs in a command; a reusable method with references belongs in a skill; a technical prohibition belongs in tool policy. With a small model, name the skill instead of hoping for implicit selection. If in doubt, point directly to the needed text. A useful acceptance check shows *which* skill was selected and whether its criteria were observably applied. [Skill discovery](https://opencode.ai/docs/skills/)

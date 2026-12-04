@@ -1,43 +1,12 @@
 # 5. AGENTS.md – die Spielregeln
 
-`AGENTS.md` ist für mich die Verfassung des Projekts.
+In `AGENTS.md` stehen stabile Arbeitsregeln: Wo der Zustand liegt, welche Belege erforderlich sind, wann eine Freigabe nötig ist und wann angehalten werden muss. Die Datei ist eine kurze Orientierung, kein Wissensdump und keine Sandbox. [OpenCode Instructions](https://opencode.ai/docs/instructions/) beschreibt, wann Instruktionsdateien in den Kontext gelangen.
 
-Sie soll wichtig sein, aber nicht groß.
+| Inhalt | Ort |
+|---|---|
+| „Beim Wechsel des Scopes vorher anhalten.“ | `AGENTS.md` |
+| „Die Anwendung hat einen PostgreSQL-Adapter; der Port gehört zum Anwendungskern.“ | `.project/context.md`, mit Beleg |
+| „T-002 betrifft den Importer, Test X wurde ausgeführt.“ | `.project/work.md` |
+| „Der Plan-Agent darf nicht schreiben.“ | OpenCode-Permissions, zusätzlich dokumentiert |
 
-## Was hinein gehört
-
-Zum Beispiel:
-
-```markdown
-# Arbeitsweise
-
-- Vor Änderungen zuerst bestehenden Code und Projektregeln prüfen.
-- Funktionierenden Code nicht nur aus Stilgründen umbauen.
-- Eine Freigabe gilt nur für den ausdrücklich genannten Arbeitsschritt.
-- Nach einem abgeschlossenen Step nicht automatisch weitermachen.
-- Destruktive Aktionen benötigen eine ausdrückliche Freigabe.
-```
-
-Das sind Regeln, die bei fast jeder Aufgabe gelten.
-
-## Was nicht hinein gehört
-
-Nicht hinein gehören zwanzig Seiten Architektur, alte Fehlerberichte, komplette Tasks oder jedes Detail einer laufenden Änderung.
-
-Dafür gibt es `.project/`.
-
-Wenn `AGENTS.md` zu groß wird, zahlen wir den Context-Preis bei jeder Session, obwohl ein Großteil der Informationen gerade gar nicht gebraucht wird.
-
-## Regel oder Wissen?
-
-Eine einfache Unterscheidung hilft:
-
-```text
-Wie soll gearbeitet werden?
-→ AGENTS.md
-
-Was wissen wir über dieses Projekt?
-→ .project/
-```
-
-Damit bleibt `AGENTS.md` stabil und der Projektkontext kann unabhängig davon wachsen und gepflegt werden.
+Beim Zusammenführen mit einem existierenden Projekt keine lokalen Coding-Konventionen leise verwerfen. Ein widersprüchlicher Regeltext ist ein Anlass zur Klärung, nicht zum Aussuchen der bequemeren Aussage.

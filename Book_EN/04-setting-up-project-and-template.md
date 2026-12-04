@@ -1,65 +1,10 @@
 # 4. Setting Up the Project and Template
 
-The template is not a project generator that is supposed to take over my repository. It is a collection of workflow files that I deliberately integrate into a new or existing project.
+Copy `AGENTS.md`, `opencode.json`, `.opencode/`, and `.project/` deliberately from the [template](../Template/README.md). Merge existing instructions and settings rather than overwriting them. Do not treat an existing `opencode.jsonc` and a new `opencode.json` as competing sources of truth. Examples and provider snippets are not required.
 
-## The two most important areas
+## Migrating from the old layout
 
-After integration, I mainly care about:
-
-```text
-.opencode/
-.project/
-```
-
-plus:
-
-```text
-AGENTS.md
-```
-
-`.opencode/` describes the controls and the roles.
-
-`.project/` stores the persistent project and work state.
-
-`AGENTS.md` contains the overarching working rules.
-
-## Do not blindly overwrite existing files
-
-Especially in an existing repository, files like these may already exist:
-
-```text
-README.md
-.gitignore
-AGENTS.md
-```
-
-They are not simply replaced. Relevant content is merged deliberately.
-
-This matters especially for `AGENTS.md`, because project-specific rules may already be present there.
-
-## What is copied from the template
-
-The complete workflow lives under:
-
-```text
-Template/.opencode/
-Template/.project/
-Template/docs/
-Template/scripts/
-```
-
-Technical configuration examples live under:
-
-```text
-Template/config/
-```
-
-Afterwards, the appropriate example configuration is copied to the project root as `opencode.json` and adapted.
-
-## Why copy the complete template first?
-
-Commands reference agents and skills. Picking individual files from the start is therefore more error-prone than adopting the complete workflow first.
-
-Later I can deliberately remove components I truly do not need.
-
-That is different from copying half a structure and then wondering why a command cannot find its agent.
+1. Preserve the baseline in Git. Merge only verified, durable facts from previous context, architecture, and technology files into `.project/context.md`.
+2. Move the active specification, plan, next step, and latest evidence to `.project/work.md`. Retain history in the earlier commit or an archive, but do not continue maintaining several active status files in parallel.
+3. Do not blindly copy the old `net-*`/`cpp-*` roles and commands. Preserve reusable domain rules at the smallest appropriate location rather than duplicating technology-specific agents.
+4. After inspecting the diff, run the template once in a test repository. The installation and permission checks in [chapter 15](15-governance-and-permissions.md) matter more than a tidy file tree.

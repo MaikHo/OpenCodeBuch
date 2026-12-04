@@ -1,52 +1,25 @@
 # 15. Governance und Permissions
 
-Prompt-Regeln allein sind nett, aber sie sind keine technische Grenze.
+Freigaben haben zwei Ebenen: **Der Mensch genehmigt den Scope**; **die Laufzeit entscheidet pro Werkzeug und Ressource**. Ein Tool-Prompt zum Schreiben in eine Datei bestätigt keinen Architekturwechsel. „Zeige Status“ ist keine Freigabe für Commit, Push oder einen weiteren Step.
 
-Darum kombiniere ich drei Ebenen:
+## Native V2-Regeln
 
-```text
-AGENTS.md
-→ allgemeine Regeln
+Die [V2-Permissions](https://opencode.ai/docs/permissions/) sind ein geordnetes Array von `{action, resource, effect}`-Regeln. Letzter Treffer gewinnt; genaue Ausnahmen hinter breite Regeln setzen. V1-Beispiele mit `permission`, `bash` und `task` nicht als V2-Referenz abschreiben. In V2 sind die passenden Namen `permissions`, `shell` und `subagent`. Für einen Eingriff in mehrere Ressourcen kann eine Ablehnung den ganzen Eingriff verhindern. Glob- und Grep-Ressourcen sind Suchmuster, keine sicheren Pfad-Schranken.
 
-Agent / Skill
-→ Rollen- und Arbeitsregeln
+Beispiel für ein isoliertes Review-Profil (Ausschnitt, **kein** vollständiger Sicherheitsstandard):
 
-OpenCode Permissions
-→ technische Leitplanken
+```json
+{
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "deny" },
+    { "action": "subagent", "resource": "*", "effect": "deny" }
+  ]
+}
 ```
 
-## Keine implizite Freigabe
+OpenCode-Rechte sind keine Betriebssystem-Sandbox. Shell-Muster sind kein Ersatz für Isolation: Prozesse, Tests, Abhängigkeiten, Plugins, Server und fremde Regeln erweitern die Vertrauensgrenze. Für sensible Arbeit separate Arbeitskopie, minimale OS-Rechte, keine produktiven Zugangsdaten und kontrollierten Netzwerkzugang verwenden. Maschinenweit verbindliche Grenzen gehören zusätzlich in [verwaltete Richtlinien](https://opencode.ai/docs/policies/) beziehungsweise das Betriebssystem.
 
-Ein gespeicherter nächster Step ist keine Freigabe.
+## Abnahme vor dem Einsatz
 
-Ein Plan ist keine Freigabe zur kompletten Umsetzung.
-
-Ein erfolgreich abgeschlossener Step ist keine Freigabe für den nächsten.
-
-## Destruktive Aktionen
-
-Dinge wie Löschen, Reset, Force-Push oder unkontrollierte Repository-Änderungen gehören nicht in einen Standardablauf.
-
-Wenn sie überhaupt notwendig sind, brauche ich dafür eine bewusste Entscheidung.
-
-## Read-only Rollen
-
-Reviewer und Context-Retriever benötigen normalerweise keine Schreibrechte.
-
-Das wird im Template nicht nur beschrieben, sondern über die Agent-Permissions abgebildet.
-
-## `.project/` schützen
-
-Produktivcode und persistenter Workflow-Zustand sind getrennt.
-
-Der Coder bearbeitet Code.
-
-Der `workflow-syncer` aktualisiert nach einem abgeschlossenen Step den offiziellen Zustand unter `.project/`.
-
-So kann nicht derselbe Agent einfach Code schreiben und anschließend selbst behaupten, alles sei erfolgreich abgeschlossen.
-
-## Permission ist keine komplette Sandbox
-
-Auch technische Permissions ersetzen kein Verständnis der verwendeten Tools und der Umgebung.
-
-Aber sie reduzieren den möglichen Schadensradius deutlich und machen Rollen nachvollziehbarer.
+In einem Wegwerfprojekt prüfen: Lesen im Plan-Profil funktioniert; ein Schreibversuch in eine Dummy-Datei ändert nichts; der Step-Workflow startet nicht ohne fachliche Freigabe; ein freigegebener Schreibversuch wird gemäß der effektiven Tool-Policy behandelt; nach einem Step wird gestoppt. Cloud- und Headless-Läufe mit anderer Laufzeit nicht aus einem interaktiven Smoke Test ableiten.

@@ -1,76 +1,12 @@
 # 9. Commands – die Bedienoberfläche
 
-Commands sorgen dafür, dass ich wiederkehrende Abläufe nicht jedes Mal neu formulieren muss.
+Ein Custom Command ist ein benannter Prompt aus `.opencode/commands/`, kein Shell-Alias und keine Freigabe. Markdown liefert den Prompt, YAML-Metadaten wählen gegebenenfalls den Agenten. `$ARGUMENTS` setzt den eingegebenen Text ein; er bleibt Eingabe, keine zusätzliche Autorisierung.
 
-Sie liegen unter:
+| Command | Zweck | Was er nicht tut |
+|---|---|---|
+| `/arbeit-plan` | Ziel, Akzeptanzkriterien und Steps vorschlagen. | Nicht implementieren. |
+| `/arbeit-status` | Die Arbeitsakte lesen, Belege und Blocker berichten. | Nicht automatisch fortsetzen. |
+| `/arbeit-step T-001` | Einen benannten Step mit klarer Freigabe und Grenzen bearbeiten. | Nicht durch den Aufruf allein freigeben. |
+| `/arbeit-review` | Einen lesenden Review-Subagenten mit Diff und Prüfbelegen beauftragen. | Nicht reparieren, committen oder mergen. |
 
-```text
-.opencode/commands/
-```
-
-Das Template enthält aktuell diese Commands:
-
-| Command | Aufgabe |
-|---|---|
-| `/help-workflow` | Bedienungsfrage zum Workflow beantworten |
-| `/work-status` | aktuellen Arbeitszustand anzeigen |
-| `/repo-inventory` | Repository grob inventarisieren |
-| `/project-context` | relevanten Projektkontext ermitteln |
-| `/analyze` | eine Aufgabe analysieren, ohne direkt zu ändern |
-| `/structure-work` | eine größere Arbeit strukturieren |
-| `/create-spec-to-plan` | größere .NET-Änderung als Spec und danach als Plan vorbereiten |
-| `/work-start` | eine freigegebene geplante Arbeit aktivieren |
-| `/next-step T-xxx` | genau einen .NET-Step ausdrücklich freigeben |
-| `/complete-step T-xxx` | abgeschlossenen Step in `.project/` synchronisieren |
-| `/work-continue` | vorhandenen Zustand rekonstruieren, aber nichts implizit freigeben |
-| `/work-finish` | eine abgeschlossene Work-Session sauber beenden |
-| `/context-compact` | Übergabe für einen Context-Wechsel vorbereiten |
-| `/implement-change` | kleine .NET-Änderung ohne vollständigen Spec-/Plan-Ablauf bearbeiten |
-| `/review-step` | einen Änderungsschritt prüfen |
-| `/git-checkpoint` | Git-Diff und Umfang eines Steps prüfen |
-| `/update-context` | stabilen Projektkontext gezielt aktualisieren |
-| `/readme-draft` | README-Entwurf aus dem Repository erstellen |
-| `/bug-dataflow` | Datenfluss eines Fehlers analysieren |
-| `/review-dotnet` | .NET-spezifische Review-Unterstützung |
-
-## Der wichtigste Bedienablauf
-
-Vor einem Step kann ich zuerst nachsehen:
-
-```text
-/work-status
-```
-
-Beispielausgabe:
-
-```text
-Aktueller / nächster Step: T-003
-```
-
-Diesen Step gebe ich bewusst frei:
-
-```text
-/next-step T-003
-```
-
-Nach Umsetzung und Verifikation wird der persistente Zustand synchronisiert:
-
-```text
-/complete-step T-003
-```
-
-Wichtig:
-
-```text
-/next-step
-```
-
-ohne Step-ID startet keinen Step.
-
-Ein in `current.yaml` gespeicherter `next_step` ist Arbeitszustand und keine Freigabe.
-
-## Command ist nicht Agent
-
-Ein Command beschreibt den Ablauf, ein Agent die Rolle, die ihn ausführt.
-
-Dadurch kann beispielsweise ein schreibender Step mit `net-coder` laufen, während die Synchronisation von `.project/` durch `workflow-syncer` erfolgt.
+Benannte Abläufe reduzieren Bedienfehler. Zu viele Commands mit fast derselben Bedeutung verschieben dagegen Komplexität in die Bedienoberfläche. Keine Shell-Substitution für erforderliche Vorbedingungen der Kern-Commands: zuerst lesen, erwartetes Verhalten darlegen, bei Bedarf gezielt ein geprüftes Werkzeug aufrufen. [Native Command-Felder](https://opencode.ai/docs/commands/) zeigen unter anderem `agent` und `subagent` (`subtask` ist der alte Alias).

@@ -1,37 +1,11 @@
 # 22. FeatherSpec as a Source of Ideas
 
-My OpenCode workflow is not FeatherSpec, and it is not supposed to become FeatherSpec.
+[FeatherSpec by Gregor Biswanger](https://github.com/GregorBiswanger/featherspec) inspired the compact active context, durable plan, and traceable acceptance checks. Thanks for the inspiration. This project is not a FeatherSpec implementation and does not inherit its rules or file layout automatically.
 
-The existing setup with `AGENTS.md`, agents, skills, commands, project context, small approved steps and controlled work was already there.
+## What the comparison implies
 
-But while looking at FeatherSpec, a few ideas stood out that sharpened this approach in useful ways.
+This book retains deliberate approval between steps and reduces duplicated state. OpenCode acts as the harness. A specialized specification workflow can make sense for larger projects if the extra process produces verifiable artifacts.
 
-Most importantly:
+[Aider](https://github.com/Aider-AI/aider) offers another comparison: its repository-map approach prioritizes symbols relevant to context. That is different from durable work state. For small local models, start with concrete paths and focused read-only roles; add automatic repository maps only when they address an observed problem.
 
-- a deliberately small active context,
-- persistent plans instead of plan knowledge living only in chat,
-- clear evidence for every step,
-- a compact architecture fingerprint,
-- a clean distinction between observed, decided, unknown and conflicting architecture knowledge.
-
-These concepts were not copied 1:1. They were adapted to the existing OpenCode workflow.
-
-For me, the most important difference remains the deliberate control boundary between steps:
-
-```text
-work on one step
-→ verify it
-→ synchronize state
-→ STOP
-→ wait for the next approval
-```
-
-## Thank you
-
-A special thank you goes to **Gregor Biswanger** for FeatherSpec.
-
-Looking at FeatherSpec helped me sharpen several ideas in my own OpenCode workflow, especially around persistent plans, compact working context, verifiable work steps and an honest way of handling architecture knowledge.
-
-FeatherSpec was not adopted here as a system. The ideas that fit this workflow were deliberately selected, simplified and adapted to the OpenCode approach that was already in place.
-
-**Thanks for the inspiration, Gregor.**
+Compare who decides what changes, what evidence is independently verifiable, and how work resumes without chat. Feature count alone says little.

@@ -1,89 +1,16 @@
 # 19. Verification and Step Completion
 
-"Code written" is not a completion criterion.
+An **acceptance check** is the planned test; **evidence** is its observed result. A test that genuinely failed is useful information. A missing test is not a green status.
 
-A step is complete only after the planned verification was actually carried out and the result was documented.
-
-## `Verify` and `Verified`
-
-Example:
-
-```markdown
-Verify:
-dotnet build
-
-Verified:
-PASSED
-
-Evidence:
-Build succeeded, 0 errors.
-```
-
-Or for a manual check:
-
-```markdown
-Verify:
-manual — review the generated configuration file
-
-Verified:
-MANUAL REQUIRED
-```
-
-The agent must not invent a successful result.
-
-If a command was not run, the state remains, for example:
+Example record for an executed check, **not a claim about this repository**:
 
 ```text
-NOT RUN
+Step: T-002
+Acceptance check: Warn on invalid record and skip it.
+Executed: dotnet test tests/Importer.Tests/Importer.Tests.csproj
+Environment: Linux, SDK selected by global.json
+Result: Exit 0; 14 tests passed
+Limit: No Windows UI test or database integration check
 ```
 
-## A step is synchronized completely
-
-After successful completion, the workflow uses this sequence:
-
-```text
-update active plan
-↓
-write checkpoint
-↓
-update current.yaml
-↓
-update activeContext.md
-↓
-update RESUME.md
-↓
-append CHANGELOG.md
-↓
-STOP
-```
-
-`/complete-step T-xxx` is responsible for this synchronization.
-
-## Changelog
-
-The changelog does not contain every keystroke and every unfinished intermediate state.
-
-It is updated after a completed step.
-
-Example:
-
-```markdown
-## 2026-09-03
-
-### T-003 — Split processing
-
-Changed:
-- src/Importer.cs
-- src/BatchWriter.cs
-
-Reason:
-The existing processing exceeded a technical limit with large inputs.
-
-Verification:
-dotnet build
-
-Result:
-PASSED
-```
-
-That means the plan describes what is supposed to be done now, while the changelog describes what was actually completed.
+If it did not run, explicitly record `not run` with the reason. Distinguish partial verification, such as links checked but model run not performed. Record status and evidence together. If an acceptance check is missing, the step stays open unless a person explicitly accepts its limited verification. Then STOP. The agent cannot replace missing evidence with an optimistic status.

@@ -1,47 +1,13 @@
 # 14. LSP, Compiler and Build Are Not the Same Thing
 
-These tools provide different kinds of information.
+| Signal | Detects | Does not prove |
+|---|---|---|
+| LSP / editor | Symbols, workspace diagnostics, navigation. | A clean build on the target platform. |
+| Compiler / build | Syntax, types, and the configured build pipeline for that target. | Component behavior, platform integration, domain correctness. |
+| Tests | Executed expectations for the data and platform of the run. | Untested cases or general production readiness. |
 
-## LSP
+## Choose checks, not rituals
 
-A Language Server helps with things like:
+For a .NET change, a targeted `dotnet test <project-path>` may be efficient; for C++, use existing presets and tests instead of invented compiler flags. Link and consistency checks may be more appropriate for documentation. Record command, environment, result, exit code, and limitations. CI is an independent gate on the correct commit, not a substitute for local evidence if it did not run.
 
-```text
-symbol resolution
-references
-definitions
-type information
-diagnostics while editing
-```
-
-For agents, this is useful because relationships can be found more precisely than with plain text search alone.
-
-## Compiler
-
-The compiler answers a different question:
-
-```text
-Is this code syntactically and semantically compilable for the selected target?
-```
-
-An LSP diagnostic is not a replacement for the compiler.
-
-## Build
-
-A build often includes even more:
-
-```text
-project resolution
-dependencies
-code generation
-resources
-platform-specific steps
-```
-
-That is why LSP can work while a build is not possible in the current environment.
-
-## Why this matters in the workflow
-
-If a step defines `dotnet build`, `cmake --build ...` or another build command as its verification, then that exact command must actually have been executed before `Verified: PASSED` is recorded.
-
-An agent must not infer from clean LSP diagnostics that the build will probably be fine.
+Tool capabilities such as language servers, Windows support, and SDKs depend on installation and version. The template does not install an LSP or demand an incompatible platform build.
