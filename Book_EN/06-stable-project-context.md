@@ -10,3 +10,9 @@ Use four terms for provenance:
 - **conflict**: credible sources disagree; name both.
 
 Example: `Importer.cs` calls an adapter (**observed**); why no queue is used remains **unknown**. An ADR may separately establish intent. An architecture change based on an old diagram is not a side effect of a bug fix. Mutable step information belongs in [the work record](18-persistent-work-state.md).
+
+## When a Context Index Helps
+
+One file is enough for smaller projects. For independently maintained domains, `.project/context.md` can be a short index of optional `.project/context/<domain>.md` modules. Read only modules and original evidence relevant to the question; do not make an entire directory automatic instructions. Keep the work record separate.
+
+The [reproducible context experiment](../maintainer/design-09-kontext.md) compared a complete read against two focused queries: the synthetic large project used 44–46% fewer UTF-8 content bytes despite reading more files. That is not a token or model-quality claim. Two independent OpenCode sessions demonstrated selected native reads and resumption without prior chat; the fixture specified the selections rather than measuring an actual model choosing them.

@@ -1,0 +1,10 @@
+{
+  "work_id": "DEMO-L",
+  "baseline": "synthetischer Stand L7",
+  "goal": "Mahngebühr nach Neustart nicht doppelt buchen",
+  "scope": "Ledger-Adapter und gezielter Replay-Test; keine Suche, kein Mandantenwechsel",
+  "next_step": "T-014",
+  "acceptance": "Nach unterbrochener Bestätigung bleibt genau eine Buchung je Operations-ID",
+  "last_evidence": "T-013: ID-Vertrag aus ADR-02 gelesen; Integrationstest nicht ausgeführt",
+  "authorization": "none"
+}
