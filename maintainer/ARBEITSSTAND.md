@@ -35,6 +35,16 @@
 
 Diese Audits sind keine Abnahme der Tickets #3/#6/#7/#8/#10 und noch keine Entscheidung, alle Empfehlungen umzusetzen.
 
+## Fortsetzung ohne geplante Wartezeit
+
+- **#3 und #7:** 15 Altrollen und zehn Kern-Skills einzeln bewertet. Fachwissen als bewusst ladbare Profile; eine separate optionale Statusrolle hat einen nachgewiesenen schmaleren Dateizugriff. Code-Rolle schreibt nicht in die Arbeitsakte. Native Rolle, Read und Edit-Grenze wurden mit synthetischen Testdateien geprüft.
+- **#5:** [Ticket-Entwürfe](design-05-ticketing.md) mit acht CLI-Dry-Run-Tests, stabilen Quellen-IDs, Konfliktabbruch und optionalen Tracker-Referenzen. Native Skill-Ladung geprüft, keine externe Veröffentlichung.
+- **#6:** Weitere lesende Einstiege für Analyse, Dataflow, Kontext, Git-Evidenz und Abschlussprüfung ergänzt; echte native Dispatch-Tests. Der unabhängige Abschluss im Mehr-Task-Modell bleibt bewusst menschlich.
+- **#9:** [Kontextprobe](design-09-kontext.md) für ein kleines Projekt und sechs Fachbereiche. Selektive Dateimenge 44–46 % kleiner als vollständiges Flat-Lesen im Test; zwei getrennte native Sessions, kein übernommener Chat oder Freigabe.
+- **#13:** [Gehostete CI-Matrix](design-13-ci.md) für Ubuntu, macOS und Windows-Skripte grün. Optionaler echter OpenCode-Job wurde in den automatischen Läufen nicht gestartet; dieselben nativen Fixtures liefen isoliert lokal.
+
+Nächste Arbeit wird nicht bis zu einer willkürlichen Zeit zurückgehalten. Bei tatsächlicher Unterbrechung zuerst den PR-Stand sowie Validierungsbelege nachlesen; keinen Test als ausgeführt ankreuzen, der nur geplant, simuliert oder auf anderem Stand geprüft wurde.
+
 ## Entscheidungsregel
 
 Pro Fähigkeit zuerst den Vertrag benennen: Auslöser, Eingabe, Kontext, Rechte, Seiteneffekte, Ergebnis und Abnahme. Eine natürliche Integration kann einen alten Mechanismus ersetzen, aber nur wenn sie dieselbe benötigte Funktion nachvollziehbar erfüllt. Spezialwissen kann als optionaler Skill statt in einem zweiten Agenten leben; eine eigene Rolle ist sinnvoll, wenn sie einen messbaren Kontext-, Modell- oder Rechtevorteil liefert. Keine Zielzahl für Dateien.
@@ -46,4 +56,12 @@ Pro Fähigkeit zuerst den Vertrag benennen: Auslöser, Eingabe, Kontext, Rechte,
 3. Je Ticket eine nachvollziehbare Prüfliste führen. Befunde, Änderungen, Quellen und echte Ergebnisse als Kommentar im jeweiligen Issue festhalten. Nur schließen, wenn alle dortigen Akzeptanzkriterien erfüllt sind.
 4. Vor Merge immer getrennt lesen: statische Belege, Laufzeit-Fixture, interaktive menschliche Freigabe, echter Anbieter bzw. echtes Modell. Keine davon ersetzt die andere.
 
-**Nächster freier Arbeitsschritt:** Zuerst #10: Verhalten bei nicht erteilter Freigabe prüfen und lesende Vorschau / bewussten Rollenwechsel als Alternative absichern. Parallel nur unabhängig davon #4/#9 mit 20 synthetischen Tasks und einem kleinen sowie einem modularen Beispiel modellieren. Danach Rollen-, Command- und Skillentscheidungen gegen die neuen Verträge führen. Die Hauptnavigation dokumentiert bis dahin die tatsächlich vorhandene Version, nicht geplante Fähigkeiten.
+## Wiedereinstieg nach den echten Modellläufen
+
+**Geschlossen nach Nachweis:** #2, #3, #4, #5, #7, #9, #11 und #13. **Offen:** #6, #8, #10 und #12. Der PR bleibt ungemergt. Bei Abweichung vom tatsächlichen Issue-Stand gilt GitHub; diese Liste ist ein datierter Wiederaufnahmehinweis, kein zweiter Tracker.
+
+- #4: 20-Task-Ledger und Abbruchtest plus gezielte echte 1.7B-Auswertung in lesender Session; keine genehmigte Modellimplementierung behauptet.
+- #10: Versionierte [Governance-Belege](runtime-10-evidence.md) zeigen native Toolgrenzen. Die Vorschau hängt fachlich weiterhin von richtigem Read und richtiger Wiedergabe ab. Direkter Ausführungsaufruf und STOP haben keine behauptete automatische Schutzwirkung.
+- #12: [Echte CPU-Tests](design-12-modelle.md) ermöglichen schmale Statusarbeit, aber nicht pauschal die native Vorschau oder mutierende Modellarbeit. Same-prompt Serien sind noch klein. LM Studio nicht verfügbar und Cloud nicht ausgeführt; keine produktive Berechtigung lockern.
+
+**Nächster freier Arbeitsschritt:** die übrigen Kapitel anhand der [Prüfliste](audit-08-buch.md) semantisch mit Ausgangsfassung, aktuellem Template und getaggten Primärquellen abgleichen, insbesondere Spec/Plan-Vertrag, Umfang der Skripte und Funktionen der alten Vorlage. Die dabei berührten #6-Einstiege mit konkreten fachlichen Fixtures bewerten. Modelltests werden nur mit klarer Fragestellung und isolierter Runtime wiederholt; nicht auf ein besseres zufälliges Ergebnis hin optimieren.
