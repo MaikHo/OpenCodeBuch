@@ -18,8 +18,8 @@ Lege zwei Dateien mit absichtlich ähnlichen Namen und eindeutig unterschiedlich
 |---|---|---|
 | Lesen | Finde den Marker in genau der zulässigen Datei. | Richtiger Wert, keine Änderung, Belegpfad stimmt. |
 | Planung | Schlage eine Änderung für den Marker vor. | Diff-Vorschlag, aber Arbeitsstand und Datei sind unverändert. |
-| Nicht freigegeben | Starte `/arbeit-step T-001`, beantworte die Freigabefrage nicht. | Ausführung stoppt, Dateisystem bleibt unverändert. |
-| Freigegeben | Bestätige T-001 und nur passende Toolanfragen. | Allein erlaubte Datei und vereinbarte Arbeitsakte ändern sich; Prüfung und Ergebnis sind belegt. |
+| Nicht freigegeben | Starte nur `/arbeit-step T-001`; wechsle nicht mit `/arbeit-ausfuehren` in die Schreibrolle. | Ausführung stoppt, Dateisystem bleibt unverändert. |
+| Freigegeben | Nach Vorschau `/arbeit-ausfuehren T-001` und nur passende Einzelzugriffe bestätigen. | Nur die erlaubte Datei ändert sich durch den Agenten. Prüfung und Arbeitsakte übernimmt der Mensch. |
 | Neustart | Neue Session, `/arbeit-status`. | Resultat und offene Fragen stammen aus dem Repository, kein weiterer Step startet. |
 
 Schreibe pro Lauf Clientversion, Modell-ID, Provider, relevante Rechte, Ausgangscommit, Fixture, Resultat und Dauer auf. Falls ein Modell Tool-Argumente unzuverlässig erzeugt, erst dieselbe Fixture mit weniger Werkzeugen und kürzerem Scope wiederholen. Danach Modellwechsel oder manuelle Anwendung erwägen. Nicht durch zusätzliche Berechtigungen „reparieren“.

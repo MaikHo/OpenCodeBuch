@@ -31,6 +31,8 @@
 - **#11:** [Review-Integrationstest](audit-11-review.md): Der bewusst gestartete Command erreichte genau einen Review-Child und lieferte das Ergebnis an den Parent. Der Child las die bereitgestellten Nachweise; Edit und weitere Delegation waren nicht verfügbar. Keine zusätzliche Freigabe und konsistente Anleitung in Template und beiden Sprachen.
 - **#10:** [Schutzgrenzen und isolierte Prüffälle](audit-10-governance.md). Der aktuelle Ablauf verwechselt Tool-Popup und menschliche Scope-Freigabe zwar nicht im Text, erzwingt deren Reihenfolge aber nicht technisch.
 
+- **#10 laufende Vertiefung:** [native Prüfbelege](runtime-10-evidence.md): lesende Vorschau, getrennte menschliche Freigabe, einzelne Tool-Entscheidungen und Schutzregeln praktisch geprüft. Der Step-Agent darf die Arbeitsakte nicht mehr schreiben. Vorherige Vorschau, fachlicher Scope und STOP sind weiterhin ihre eigenen menschlichen Kontrollen; keine automatische Modellgarantie.
+
 Diese Audits sind keine Abnahme der Tickets #3/#6/#7/#8/#10 und noch keine Entscheidung, alle Empfehlungen umzusetzen.
 
 ## Entscheidungsregel

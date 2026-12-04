@@ -5,12 +5,16 @@ OpenCode 2 verwendet eine geordnete Liste `permissions` mit `action`, `resource`
 | Grenze | Umsetzung und verbleibende Verantwortung |
 |---|---|
 | Planung und Review | Lesende Rollen erlauben keine Shell oder Projektänderung. Bereits geladene globale Einstellungen und Plugins außerhalb des Templates separat prüfen. |
-| Step | Bewusst aufgerufene Rolle; Edit und Shell nach effektiver Permission. Eine Freigabe für einen Tool Call ist keine fachliche Step-Freigabe. |
+| Step | `/arbeit-step` bleibt lesend; erst der ausdrückliche menschliche Command `/arbeit-ausfuehren` wechselt zu Edit mit Rückfrage. Shell, Projektregeln und Arbeitsakte sind in dieser Rolle gesperrt. Eine Tool-Freigabe ist keine fachliche Step-Freigabe. |
 | Subagent | Die Rolle bringt eigene Regeln mit; zusätzlich können Session-Regeln des Parents geerbt werden. Modellseitiger Start bleibt im Standardtemplate gesperrt. |
 | Git, Netzwerk, Paketinstallation | Keine automatische Integration. Patternregeln und Prompts sind keine OS-Sandbox und können nicht zuverlässig die Wirkung jedes gestarteten Programms vorhersagen. Nicht vertrauenswürdige Projekte isoliert und ohne Geheimnisse prüfen. |
 | Erweiterungen | Vertraue nur absichtlich aktivierten, geprüften Erweiterungen. Command-Templates mit Shell-Interpolation laufen laut Dokumentation vor dem Agentenprompt; das Template enthält keine solchen Blöcke. |
 
 Für eine Abnahme einen harmlosen Read, eine Schreibanfrage auf eine Wegwerfdatei und einen erwarteten Denial jeweils separat prüfen, inklusive eigener globaler Konfiguration. Verwende keine pauschalen dauerhaften Freigaben nur damit ein kleines Modell weiterkommt. Native [Policies](https://opencode.ai/docs/policies/) sind eine zusätzliche administrative Policy-Ebene, keine Betriebssystem-Isolation.
+
+## Was der Rollenwechsel schützt (und was nicht)
+
+Die lesende Vorschau hat kein Edit- oder Shell-Tool. OpenCode kontrolliert aber nicht, ob die Person vor `/arbeit-ausfuehren` tatsächlich die passende Vorschau gelesen hat. Der Command kann die aktive Rolle umschalten; die gespeicherte Step-ID definiert keine Laufzeit-Allowlist. Bestätige eine Toolanfrage nur einmal und nur für eindeutig sichtbare, passende Pfade. Andernfalls ablehnen und den Patch lesend vorschlagen lassen. Die Vorlage deaktiviert Projekt-Automationen und das eingebaute Plugin `opencode.tools` (u. a. Worktree-Operationen). Shell-Sperren allein würden diese Werkzeuggruppe nicht entfernen. Öffne Git-Worktrees bei Bedarf bewusst selbst. Ein „STOP“ im Chat schaltet die Rolle nicht zurück: ausdrücklich `/arbeit-status` aufrufen oder eine neue Session ohne überschreibende Rollenvorgaben starten.
 
 ## Warum der explizite Review-Command trotzdem funktioniert
 

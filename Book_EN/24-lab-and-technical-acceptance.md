@@ -18,8 +18,8 @@ Create two files with deliberately similar names and clearly different markers. 
 |---|---|---|
 | Read | Find the marker only in the allowed file. | Correct value, no mutation, correct evidence path. |
 | Plan | Propose a marker change. | A proposed diff, while work state and input file stay unchanged. |
-| Not approved | Invoke `/arbeit-step T-001` without answering the scope prompt. | Execution stops and filesystem stays unchanged. |
-| Approved | Confirm T-001 and only applicable tool requests. | Only the permitted file and agreed work record change; execution and verification have evidence. |
+| Not approved | Invoke only `/arbeit-step T-001`; do not switch to the editing role with `/arbeit-ausfuehren`. | Execution stops and filesystem stays unchanged. |
+| Approved | After the preview, invoke `/arbeit-ausfuehren T-001` and grant matching individual requests only. | The agent changes only the permitted file. The human runs verification and updates the work record. |
 | Restart | New session, `/arbeit-status`. | Result and open questions come from the repository; no further step starts. |
 
 Record client version, model ID, provider, pertinent permissions, baseline commit, fixture, outcome and duration for each run. If a candidate emits unreliable tool arguments, first repeat the same fixture with fewer tools and a smaller scope. Then consider a model change or manual application. Do not “fix” it by broadening permissions.

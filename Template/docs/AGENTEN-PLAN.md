@@ -3,7 +3,7 @@
 | Rolle | Einstieg |
 |---|---|
 | `projekt-plan` | Standard für Befund, Plan und Status |
-| `projekt-step` | `/arbeit-step <ID>`, bereitet eine konkrete Freigabe vor |
+| `projekt-step` | `/arbeit-ausfuehren <ID>` nach lesender Vorschau mit `/arbeit-step <ID>`; nur passende Einzelfreigaben für Edit |
 | `projekt-review` | Optionale lesende Unterrolle für bewusst getrennte Begutachtung |
 
 `/arbeit-plan` und `/arbeit-status` sind unterschiedliche Ansichten derselben Daten: Vorschlag vs. Ist-Stand. `/arbeit-review` fordert einen evidenzbasierten Review ohne Reparatur an. Commands sind native Prompt-Einstiege, kein Scheduler und keine eigenständige Autorisierung. Ein Command mit festem Primary Agent kann die aktive Rolle wechseln. Für neue Aufträge die Rolle bewusst auswählen oder neu starten.

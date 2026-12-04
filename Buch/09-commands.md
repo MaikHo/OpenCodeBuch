@@ -8,7 +8,8 @@ Ein Custom Command ist ein benannter Prompt aus `.opencode/commands/`, kein Shel
 | `/readme-draft [Zielgruppe]` | Technischen README-Vorschlag aus Belegen formulieren. | Keine Dateien ändern oder ungeprüfte Befehle erfinden. |
 | `/arbeit-plan` | Ziel, Akzeptanzkriterien und Steps vorschlagen. | Nicht implementieren. |
 | `/arbeit-status` | Die Arbeitsakte lesen, Belege und Blocker berichten. | Nicht automatisch fortsetzen. |
-| `/arbeit-step T-001` | Einen benannten Step mit klarer Freigabe und Grenzen bearbeiten. | Nicht durch den Aufruf allein freigeben. |
+| `/arbeit-step T-001` | Step, Scope und Prüfkriterium lesend anzeigen. | Nicht freigeben oder umsetzen. |
+| `/arbeit-ausfuehren T-001` | Den zuvor geprüften Step bewusst freigeben und die Rolle wechseln. | Keine Tool-Freigaben vorwegnehmen oder Arbeitsakte/Shell erlauben. |
 | `/arbeit-review` | Einen lesenden Review-Subagenten mit Diff und Prüfbelegen beauftragen. | Nicht reparieren, committen oder mergen. |
 
 Benannte Abläufe reduzieren Bedienfehler. Zu viele Commands mit fast derselben Bedeutung verschieben dagegen Komplexität in die Bedienoberfläche. Keine Shell-Substitution für erforderliche Vorbedingungen der Kern-Commands: zuerst lesen, erwartetes Verhalten darlegen, bei Bedarf gezielt ein geprüftes Werkzeug aufrufen. [Native Command-Felder](https://opencode.ai/docs/commands/) zeigen unter anderem `agent` und `subagent` (`subtask` ist der alte Alias).

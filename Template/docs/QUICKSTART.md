@@ -21,8 +21,8 @@ Die Ausgabe kann lokale Einstellungen enthalten; nicht ungeprüft öffentlich te
 
 - `/arbeit-plan Korrigiere einen absichtlichen Tippfehler in README.md; keine weiteren Dateien ändern.`
 - Scope, Akzeptanzkriterium und Verifikation prüfen. Den akzeptierten Plan selbst in `.project/work.md` übernehmen.
-- `/arbeit-step T-001` eingeben, den angezeigten Scope lesen und den Schritt in dieser Session ausdrücklich freigeben. Erst danach passende OpenCode-Tool-Freigaben erteilen. Unpassende Freigaben ablehnen.
-- `git diff -- README.md .project/work.md` selbst ansehen. Eine Änderung an der Arbeitsakte ist nur Ergebnisdokumentation, keine Genehmigung weiterer Arbeit.
+- `/arbeit-step T-001` eingeben, den angezeigten Scope lesen. Falls er stimmt, selbst `/arbeit-ausfuehren T-001` eingeben und passende Schreibfreigaben einzeln erteilen. Alles Unerwartete ablehnen; nie auf „immer erlauben“ vertrauen.
+- `git diff -- README.md .project/work.md` selbst ansehen. Die Umsetzungsrolle schreibt nicht in die Arbeitsakte und startet keine Shell. Führe die geplante Prüfung selbst aus, übertrage echte Evidenz in die Akte und wechsle nach STOP mit `/arbeit-status` zurück zur lesenden Rolle.
 - Eine neue Session ohne den alten Chat starten und mit `/arbeit-status` feststellen, ob der Stand nachvollziehbar ist. Kein nächster Schritt ohne neue Freigabe.
 
 Für kleine lokale Modelle: nur einen Schritt und wenige Dateien, diff-basierte Prüfung, kurze Eingaben. Wenn Tool Calls unzuverlässig sind, Vorschlag textuell erstellen lassen und selbst anwenden; keine Permissions lockern, um fehlende Modellfähigkeiten zu verdecken.

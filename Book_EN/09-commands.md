@@ -8,7 +8,8 @@ A custom command is a named prompt in `.opencode/commands/`, not a shell alias o
 | `/readme-draft [audience]` | Draft technical documentation from repository evidence. | Write a file or invent unverified commands. |
 | `/arbeit-plan` | Propose a goal, acceptance criteria, and steps. | Implement anything. |
 | `/arbeit-status` | Read the work record and report evidence and blockers. | Automatically resume. |
-| `/arbeit-step T-001` | Work on one named step with explicit approval and boundaries. | Treat invocation alone as approval. |
+| `/arbeit-step T-001` | Preview the step, scope and check in a read-only role. | Approve or implement it. |
+| `/arbeit-ausfuehren T-001` | Deliberately release the previewed step and switch roles. | Preapprove tools, enable shell, or allow changes to the work record. |
 | `/arbeit-review` | Start a read-only review subagent with the diff and evidence. | Fix, commit, or merge. |
 
 Named workflows reduce operational mistakes. Too many nearly identical commands move complexity into the interface. Do not use shell substitution for mandatory core command preconditions: read first, describe expected behavior, then invoke a narrowly scoped, verified tool if needed. [Native command fields](https://opencode.ai/docs/commands/) include `agent` and `subagent` (`subtask` is the old alias).

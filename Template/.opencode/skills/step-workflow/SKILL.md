@@ -1,11 +1,11 @@
 ---
 name: step-workflow
-description: "Implement one explicitly approved step and persist its verification evidence; Kleinschritte und Wiederaufnahme."
+description: "Preview and implement one explicitly released step; keep the evidence handoff independent."
 ---
 # Ein Step, ein Nachweis
 
-1. Lies den gespeicherten Auftrag, finde die Step-ID und identifiziere Akzeptanz sowie geplante Prüfung. Bei fehlendem Scope oder widersprüchlichem Arbeitsstand nur Rückfrage.
-2. Frage mit ID, Änderungsgrenzen und geplanter Prüfung nach genau einer ausdrücklichen menschlichen Freigabe. Nicht aus dem Arbeitsstand ableiten. Plan- oder Toolfreigabe ist keine Freigabe für weitere Steps.
-3. Nach Freigabe nur den nötigen Kontext lesen. Vor dem Ändern den vorhandenen Diff beachten. Statische oder echte Prüfungen passend zum Projekt wählen. Bei Scope-Wechsel oder unklarer Auswirkung stoppen.
-4. Vorhandene Tests nicht passend machen, um den Step grün erscheinen zu lassen. Resultat, Exitcode, Zeitbezug und relevante Artefakte als Nachweis festhalten, ohne Secrets oder rohe lange Logs einzutragen.
-5. Den Status in `.project/work.md` nur wahrheitsgemäß ändern. Fehlende Prüfung ist `not_run`, ein echter Fehler ist `failed`. Nur bei belegter Erfüllung `verified`; sonst konkretes Hindernis nennen. Der neue Eintrag ist keine spätere Freigabe. Ergebnis, Risiken und nächster Vorschlag: **STOP**.
+1. Lies Auftrag, Step-ID, Akzeptanz und geplante Prüfung. Gib die Vorschau lesend aus. Fehlender Scope oder widersprüchlicher Stand bedeutet Rückfrage, nicht Schreibversuch.
+2. Der Mensch erteilt die fachliche Freigabe durch den getrennten Command /arbeit-ausfuehren für die zuvor angezeigte Step-ID in derselben Session. Nicht aus gespeicherten Zuständen, Rollenwahl oder Toolfreigaben ableiten.
+3. Danach nur im bestätigten Scope arbeiten. Der Mensch entscheidet jeweils über die tatsächlich angeforderten Pfade. Fremde Änderungen nicht überschreiben. Bei Scope-Wechsel oder unklarer Wirkung stoppen.
+4. Existierende Tests nicht passend machen, um den Step grün erscheinen zu lassen. Shell- und Arbeitsstands-Schreibzugriff sind im Kern gesperrt. Der Mensch führt die vereinbarte Prüfung aus oder liefert nachvollziehbare Evidenz; fehlende Ausführung bleibt not_run.
+5. Resultat, Exitcode, Zeitpunkt und Artefaktbezug als Vorschlag zur manuellen Übernahme ausgeben. Die unabhängige Arbeitsakte ist kein Freigabespeicher. Ergebnis zeigen, STOP und lesenden Wiedereinstieg mit /arbeit-status empfehlen.

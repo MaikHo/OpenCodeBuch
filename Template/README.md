@@ -1,6 +1,6 @@
 # OpenCode-Template: kontrollierte Kleinschritte
 
-Für **OpenCode v2.4.4**. Der Kern regelt die Zusammenarbeit, ohne Buildsystem, Modell, Plugins oder MCP-Server vorzuschreiben. Installation und Test des Modells sind getrennte Schritte.
+Für **OpenCode v2.4.4**. Der Kern regelt die Zusammenarbeit, ohne Buildsystem, Modell, Plugins oder MCP-Server vorzuschreiben. Die Projektpolicy deaktiviert die eingebauten OpenCode-Worktree-Tools und Projekt-Automationen. Installation und Test des Modells sind getrennte Schritte.
 
 ## Neues Projekt
 
@@ -31,6 +31,6 @@ Kein aktiver Auftrag nötig: `/repo-inventory` für einen ersten Repo-Überblick
 
 ## Im Alltag
 
-Status lesen → Plan vorschlagen → akzeptierten Plan notieren → einen Schritt auswählen → in der aktuellen Session freigeben → Ergebnis und echte Evidenz prüfen → **STOP**. `/arbeit-review` dient der lesenden Prüfung vorhandener Evidenz; keine Shell-Tests aus dem Review erwarten. Die Arbeitsakte merkt sich, **was passiert ist**, nicht, **was als Nächstes automatisch erlaubt ist**.
+Status lesen → Plan vorschlagen → akzeptierten Plan notieren → mit `/arbeit-step` einen Schritt lesend anzeigen → mit `/arbeit-ausfuehren` bewusst freigeben → passende Dateioperationen einzeln bestätigen → Ergebnis und echte Evidenz prüfen → **STOP**. `/arbeit-review` dient der lesenden Prüfung vorhandener Evidenz; keine Shell-Tests aus dem Review erwarten. Die Arbeitsakte merkt sich, **was passiert ist**, nicht, **was als Nächstes automatisch erlaubt ist**.
 
 [Quickstart](docs/QUICKSTART.md) · [Workflow](docs/WORKFLOW.md) · [Permissions](docs/PermissionTools.md) · [Wiederaufnahme](docs/CONTEXT-RESET.md) · [Verifizierte Repo-Tests und Grenzen](../MODERNISIERUNG.md)

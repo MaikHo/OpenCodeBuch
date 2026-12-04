@@ -59,7 +59,8 @@ with tempfile.TemporaryDirectory() as td, ThreadingHTTPServer(("127.0.0.1",0), F
             for name,args,needed,role in (
                 ("arbeit-plan","AUDIT-SCOPE-551","AUDIT-SCOPE-551","projekt-plan"),
                 ("arbeit-status","","Berichte Auftrag","projekt-plan"),
-                ("arbeit-step","T-999","T-999","projekt-step"),
+                ("arbeit-step","T-999","T-999","projekt-plan"),
+                ("arbeit-ausfuehren","T-999","T-999","projekt-step"),
                 ("repo-inventory","AUDIT-INVENTORY-112","AUDIT-INVENTORY-112","projekt-plan"),
                 ("readme-draft","AUDIT-README-113","AUDIT-README-113","projekt-plan")):
                 _,resp=request("/session",{"title":name,"location":{"directory":str(project)},"agent":"projekt-plan","model":{"providerID":"fixture","id":"demo"}})
@@ -75,7 +76,7 @@ with tempfile.TemporaryDirectory() as td, ThreadingHTTPServer(("127.0.0.1",0), F
                 relevant=llm.requests[previous:]
                 requests=[d for d in relevant if needed in json.dumps(d["messages"],ensure_ascii=False)]
                 assert requests,name
-                if name in {"repo-inventory","readme-draft"}:
+                if name in {"arbeit-step","repo-inventory","readme-draft"}:
                     for recorded in requests:
                         tool_names={t.get("function",{}).get("name") for t in recorded.get("tools",[])}
                         assert "read" in tool_names, tool_names

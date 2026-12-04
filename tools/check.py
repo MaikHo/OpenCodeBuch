@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "Template"
 VERSION = "2.4.4"
 ROLES = {"projekt-plan": "primary", "projekt-step": "primary", "projekt-review": "subagent"}
-COMMANDS = {"arbeit-plan", "arbeit-status", "arbeit-step", "arbeit-review", "repo-inventory", "readme-draft"}
+COMMANDS = {"arbeit-plan", "arbeit-status", "arbeit-step", "arbeit-ausfuehren", "arbeit-review", "repo-inventory", "readme-draft"}
 SKILLS = {"step-workflow", "review-evidence"}
 MARKER = "OPENCODE_BOOK_FIXTURE_OK"
 LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\(([^\s()]+)(?:\s+\"[^\n]*\")?\)")
@@ -47,8 +47,10 @@ def static():
             "Project state must not be duplicated")
     config = json.loads((TEMPLATE / "opencode.json").read_text())
     require(config.get("default_agent") == "projekt-plan" and
-            config.get("share") == "disabled", "Wrong default role or sharing settings")
-    require(not (config.keys() & {"permission", "provider", "providers", "model", "plugin", "plugins", "mcp"}),
+            config.get("share") == "disabled" and config.get("automations") is False,
+            "Wrong default role, sharing or automation settings")
+    require(not (config.keys() & {"permission", "provider", "providers", "model", "plugin", "mcp"}) and
+            config.get("plugins") == ["-opencode.tools"],
             "Starter must stay V2, provider-neutral and extension-free")
     for p in (TEMPLATE / "config").glob("*.json"):
         profile = json.loads(p.read_text())
@@ -154,10 +156,12 @@ def native(binary):
             rules = agent["permissions"]
             expect = "ask" if name == "projekt-step" else "deny"
             checks = {"read": ("AGENTS.md", "allow"), "edit": ("scratch.txt", expect),
-                      "shell": ("printf hello", expect), "subagent": ("projekt-review", "deny"),
-                      "external_directory": ("/tmp/example", "deny")}
+                      "shell": ("printf hello", "deny"), "subagent": ("projekt-review", "deny"),
+                      "external_directory": ("/tmp/example", "deny"),
+                      "edit-protected": (".project/work.md", "deny")}
             for action, (resource, expected) in checks.items():
-                require(effect(rules, action, resource) == expected, f"{name}: wrong {action} policy")
+                require(effect(rules, "edit" if action == "edit-protected" else action, resource) == expected,
+                        f"{name}: wrong {action} policy")
         native_commands = json.loads(run("api", "command.list", "--param", f"location[directory]={project}"))["data"]
         native_skills = json.loads(run("api", "skill.list", "--param", f"location[directory]={project}"))["data"]
         require(COMMANDS <= {c["name"] for c in native_commands}, "Native commands not found")

@@ -6,9 +6,9 @@ Mit `projekt-plan` beginnen. Projektdateien und tatsächliche Tests lesen; Archi
 
 ## Eine Änderung durchführen
 
-Angenommen, eine .NET-Funktion weist Leerzeichen nicht ab. Keine globale Modernisierung starten: Die Spec fordert einen reproduzierbaren Test, ein minimales Verhalten und keine Änderung der öffentlichen API. Der Plan kann aus (1) Regressionstest und (2) Fix bestehen. Bestätige jeweils nur den benannten Schritt mit den erlaubten Pfaden. Bei einem absichtlich roten Regressionstest ist der erwartete Fehler ein Beleg für den Testaufbau, nicht ein grüner Build.
+Angenommen, eine .NET-Funktion weist Leerzeichen nicht ab. Keine globale Modernisierung starten: Die Spec fordert einen reproduzierbaren Test, ein minimales Verhalten und keine Änderung der öffentlichen API. Der Plan kann aus (1) Regressionstest und (2) Fix bestehen. Zeige den Schritt mit `/arbeit-step <ID>` lesend an und gib genau diesen erst dann mit `/arbeit-ausfuehren <ID>` frei. Bestätige konkrete Dateioperationen einzeln nach sichtbarem Scope. Bei einem absichtlich roten Regressionstest ist der erwartete Fehler ein Beleg für den Testaufbau, nicht ein grüner Build.
 
-Wenn eine Prüfung nicht ausgeführt werden kann, notiere präzise warum. Zeige den Diff; Commit und Push gehören dem Menschen. Für einen unbekannten Projektbereich zuerst `/arbeit-plan`, für Wiederaufnahme `/arbeit-status`, für eine lesende Sicht auf Anforderungen und Befunde `/arbeit-review`.
+Die aktuelle Umsetzungsrolle hat keine Shell und schreibt nicht in die Arbeitsakte. Prüfe den Diff und den Test außerhalb der Rolle; übernimm echte Evidenz anschließend selbst. Wenn eine Prüfung nicht ausgeführt werden kann, notiere präzise warum. Mit `/arbeit-status` kehrst du zur lesenden Rolle zurück. Zeige den Diff; Commit und Push gehören dem Menschen. Für einen unbekannten Projektbereich zuerst `/arbeit-plan`, für Wiederaufnahme `/arbeit-status`, für eine lesende Sicht auf Anforderungen und Befunde `/arbeit-review`.
 
 ## Lesenden Review vorbereiten
 

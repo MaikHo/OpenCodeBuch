@@ -2,6 +2,8 @@
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "projekt-plan",
   "share": "disabled",
+  "automations": false,
+  "plugins": ["-opencode.tools"],
   "permissions": [
     { "action": "*", "resource": "*", "effect": "deny" },
     { "action": "read", "resource": "*", "effect": "allow" },

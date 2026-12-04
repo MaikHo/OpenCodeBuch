@@ -7,7 +7,7 @@ Ein technisches Handbuch auf Deutsch und Englisch und ein nutzbares Template fü
 1. **Voraussetzungen:** Git, eine Installation von [OpenCode v2.4.4](https://github.com/anomalyco/opencode/releases/tag/v2.4.4) und Zugang zu einem geeigneten Modell. `opencode --version` prüft den Client. Projekt-Buildwerkzeuge und optionale Beispielscripts sind separate Voraussetzungen.
 2. **Modell wählen:** Ollama oder LM Studio lokal starten und ein passendes Modell unter `/models` auswählen; einen Cloud-Anbieter bei Bedarf mit `/connect` verbinden. [Provider-Anleitung und V2-Profile](Template/config/README.md). Keine Zugangsdaten ins Repo.
 3. **Template ausprobieren:** Erst in einem Wegwerfprojekt die OpenCode-Dateien nach [Quickstart](Template/docs/QUICKSTART.md) übernehmen. Bei bestehendem Projekt die Dateien gegen die vorhandenen Regeln zusammenführen, nicht überschreiben.
-4. **Einen Schritt ausprobieren:** Mit `/arbeit-status` starten. Ein Planentwurf aus `/arbeit-plan` ist noch kein Auftrag zur Änderung. Einen geprüften Schritt mit `/arbeit-step T-001` auswählen und erst nach Anzeige von Scope und Prüfkriterium ausdrücklich freigeben.
+4. **Einen Schritt ausprobieren:** Mit `/arbeit-status` starten. Ein Planentwurf aus `/arbeit-plan` ist noch kein Auftrag zur Änderung. Mit `/arbeit-step T-001` Scope und Prüfkriterium lesend anzeigen lassen. Erst danach als Mensch bewusst `/arbeit-ausfuehren T-001` eingeben; passende Schreibanfragen einzeln bestätigen.
 5. **Nachweis ansehen:** Diff und tatsächliche Tests prüfen; nach einem Schritt STOP. Ein Neustart orientiert sich an Git und den Projektdateien, nicht am alten Chat. Commit und Merge bleiben menschliche Entscheidungen.
 
 ## Was finde ich wo?

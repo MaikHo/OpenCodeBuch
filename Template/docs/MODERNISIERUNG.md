@@ -11,7 +11,7 @@ Baby Steps, Spec → Plan → Step, explizite menschliche Freigabe, ein überpr�
 | .NET-/C++-Agentenfamilien | Kleine Rollen nach Befugnis; tatsächliche Technologieregeln im Projektkontext |
 | `/create-spec-to-plan`, `/work-start` | `/arbeit-plan`, akzeptierten Plan bewusst in die Arbeitsakte übernehmen |
 | `/work-status`, `/work-continue` | `/arbeit-status`; anschließend unabhängige Freigabe |
-| `/next-step`, `/complete-step`, `/review-step` | `/arbeit-step <ID>` und `/arbeit-review`; reale Verifikation und STOP |
+| `/next-step`, `/complete-step`, `/review-step` | `/arbeit-step <ID>` als lesende Vorschau, danach `/arbeit-ausfuehren <ID>` und ggf. `/arbeit-review`; reale Verifikation durch Menschen, STOP |
 | `/context-compact` | Native `/compact` und versionierte Arbeitsdateien |
 | `activeContext.md`, `current.yaml`, `RESUME.md`, Checkpoints | Stabiler Kontext und eine führende Arbeitsakte; Git-Verlauf statt Kopien |
 | V1-Provider-Komplettkonfigurationen | Native V2-Policy plus getrennte optionale Provider-Fragmente |
