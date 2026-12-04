@@ -8,6 +8,8 @@ Diese Skills werden vom Standardprojekt nicht automatisch gefunden. Sie restauri
 | [dotnet-change-review](skills/dotnet-change-review/SKILL.md) | Ein C#/.NET-Diff konkrete API-, Async-, UI- oder Testfragen enthält | Ein Diff ändert eine öffentliche Signatur; Tests erfassen nur die alte Überladung. Vertragsfolge und fehlenden Nachweis trennen. |
 | [verify-change](skills/verify-change/SKILL.md) | Diff und tatsächlicher Prüfbeleg auf denselben Stand bezogen sein müssen | Exitcode 0 auf altem Commit oder null gefundene relevante Tests nicht als bestanden markieren. |
 | [documentation-sync](skills/documentation-sync/SKILL.md) | README-Entwurf oder Nachziehen von Doku nach akzeptiertem Diff | Die CLI-Option wurde umbenannt; eine von zwei Sprachfassungen nennt die alte Bezeichnung. Beide Belege zeigen, keine Laufzeitprüfung behaupten. |
+| [cpp-change-review](skills/cpp-change-review/SKILL.md) | C++-Laufzeitgrenzen, Ownership oder API/ABI im Diff | Ein View referenziert ein lokales Objekt; separat auf öffentliche Signatur und belegten Build schauen. |
+| [tool-design](skills/tool-design/SKILL.md) | Wiederkehrende Inventur oder Prüfung braucht einen klaren I/O-Vertrag | Fehlende .csproj als Fehler behandeln, ohne Pakete oder Code zu ändern. |
 
 ## Gezielt übernehmen
 

@@ -20,6 +20,9 @@ SKILLS = {
     "dotnet-change-review": ".NET-Änderung fachlich prüfen",
     "verify-change": "Änderung und Evidenz abgleichen",
     "documentation-sync": "Doku: Entwurf oder Abgleich",
+    "ticket-intake": "Ticket Intake",
+    "cpp-change-review": "C++-Änderung fachlich prüfen",
+    "tool-design": "Kleine Hilfswerkzeuge planen",
 }
 MARKER = "OPTIONAL_SKILL_FIXTURE_OK"
 
@@ -78,8 +81,10 @@ def main():
         for key in SKILLS:
             require(not (project / ".opencode/skills" / key).exists(), "unexpected default installation")
         for key in SKILLS:
-            shutil.copytree(ROOT / "Template/examples/specialist-skills/skills" / key,
-                            project / ".opencode/skills" / key)
+            sources = ROOT / "Template/examples"
+            skill_path = (sources / "ticket-intake/.opencode/skills" if key == "ticket-intake"
+                          else sources / "specialist-skills/skills") / key
+            shutil.copytree(skill_path, project / ".opencode/skills" / key)
             config["permissions"].append({"action": "skill", "resource": key, "effect": "allow"})
         config["providers"] = {"fixture": {
             "package": "@opencode/ai/providers/openai-compatible",
