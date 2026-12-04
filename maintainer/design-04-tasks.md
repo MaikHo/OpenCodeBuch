@@ -99,3 +99,7 @@ Der 1-Task-Fall benötigt keine Backlog-Abfrage: aktuelles `work.md` bzw. genau 
 ## Abbruch vor dem Nachweis
 
 Ein weiterer echter CLI-Test lässt einen separaten Testprozess genau eine künstliche Produktdatei schreiben und danach mit Code 17 beenden, **bevor** irgendein Evidence-Eintrag entsteht. Der frische `resume`-Prozess beobachtet weiterhin T-010/T-010-S02 mit `authorized:false`; er verändert weder den bereits geschriebenen Marker noch das Ledger und wiederholt den Testprozess nicht. Der Mensch muss den beobachteten Diff mit dem geplanten Step abgleichen. Das Ledger ist bewusst keine transaktionale Klammer um Produktdatei und Nachweis. Die Suite hat jetzt sechs geprüfte Fälle.
+
+## Enger Praxischeck mit einem echten kleinen Modell
+
+Lokales CPU-Ollama 0.40.21 und OpenCode v2.4.4, Qwen3 1.7B Q4_K_M, Runtime-Kontext 8.192. Die tatsächlich erzeugte CLI-Projektion aus dem 20-Task-Ledger umfasste 1.073 UTF-8-Byte. Sie wurde als normale Nachricht in eine synthetische, nur lesende Session gegeben. Das Modell gab `TASK=T-010 STEP=T-010-S02 AUTHORIZED=NO` zurück, stoppte regulär und veränderte keine Datei. Keine Ausführung und keine Freigabe. Der Lauf enthielt Runtime-Retries, deshalb wird seine verstrichene Zeit nicht zum Modellbenchmark verwendet. Das Ergebnis gilt für den einzelnen Auswahl-/Wiedereinstiegsfall, nicht für die agentische Umsetzung. [Reproduktionslabor und übrige Modellgrenzen](design-12-modelle.md).
