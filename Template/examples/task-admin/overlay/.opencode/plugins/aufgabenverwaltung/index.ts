@@ -5,6 +5,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path"
 
 const NAME = "aufgabenverwaltung"
 const EINZEL = "aufgabe_anlegen"
+const STATUS = "aufgabe_status_setzen"
 const ROLE = "projekt-aufgabenpflege"
 const MAX_BYTES = 64 * 1024
 const TIMEOUT_MS = 15_000
@@ -32,6 +33,7 @@ const aufgabe = {
   },
 } as const
 const revision = { type: "integer", minimum: 0, description: "Frisch gelesene Revision für Änderungen." } as const
+const status = { type: "string", enum: ["planned", "in_progress", "blocked"] } as const
 
 
 function query(input: unknown): Query {
@@ -151,7 +153,7 @@ export default Plugin.define({
             revision,
             id,
             tasks: { type: "array", minItems: 1, maxItems: 40, items: aufgabe },
-            status: { type: "string", enum: ["planned", "in_progress", "blocked"] },
+            status,
             note: string,
             command: { type: "string", description: "Text eines Belegs; wird niemals ausgeführt." },
             result: { type: "string", enum: ["pass", "fail", "not_run"] },
@@ -185,6 +187,25 @@ export default Plugin.define({
             sessionID: call.sessionID, agent: call.agent,
             source: { type: "tool", messageID: call.messageID, id: call.id },
             action: EINZEL, resources: ["intake"], save: [],
+          })
+          return { content: await admin(cwd, q, call.signal) }
+        },
+      })
+      editor.add({
+        name: STATUS,
+        description: "Den gemeldeten Status genau einer Aufgabe speichern. Erteilt keine Freigabe und startet keine Umsetzung.",
+        options: { codemode: false },
+        input: {
+          type: "object", additionalProperties: false, required: ["revision", "id", "status", "note"],
+          properties: { revision, id, status, note: string },
+        },
+        execute: async (input, call) => {
+          if (String(call.agent) !== ROLE) throw new Error("Werkzeug nur in der ausdrücklichen Aufgabenpflege-Rolle.")
+          const q = query({ ...(input as Record<string, unknown>), op: "progress" })
+          await ctx.permission.assert({
+            sessionID: call.sessionID, agent: call.agent,
+            source: { type: "tool", messageID: call.messageID, id: call.id },
+            action: STATUS, resources: ["progress"], save: [],
           })
           return { content: await admin(cwd, q, call.signal) }
         },

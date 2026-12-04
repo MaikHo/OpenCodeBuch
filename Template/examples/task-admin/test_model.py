@@ -126,6 +126,8 @@ def main():
     parser.add_argument("--qwen-kurzprofil", action="store_true",
                         help="Separater Qwen3-Fall: kurze, explizite Tool-Anweisung mit /no_think.")
     parser.add_argument("--lebenszyklus", action="store_true", help="Zusätzlich Nachweis, Archiv und Folgeaufgabe prüfen.")
+    parser.add_argument("--statusprobe", action="store_true", help="Nur Statuswechsel auf separat vorbereiteter Test-Akte beginnen.")
+    parser.add_argument("--statuswerkzeug", action="store_true", help="Für Fortschritt das schmale Werkzeug statt der allgemeinen Aktion verwenden.")
     parser.add_argument("--isoliert", action="store_true", help="Einen Lese- und einen Einzel-Intake-Aufruf getrennt prüfen.")
     parser.add_argument("--einzelwerkzeug", action="store_true", help="Native Einzelaufnahme mit aufgabe_anlegen testen.")
     parser.add_argument("--kompakter-intake", action="store_true", help="Nur im isolierten Auftrag das sichtbare Intake-Schema verengen.")
@@ -135,6 +137,10 @@ def main():
         parser.error("Temperatur muss zwischen 0 und 2 liegen.")
     if args.einzelwerkzeug and (not (args.isoliert or args.lebenszyklus) or args.kompakter_intake):
         parser.error("--einzelwerkzeug erfordert --isoliert oder --lebenszyklus ohne experimentelle Schemaänderung.")
+    if args.statusprobe and (args.isoliert or args.einzelwerkzeug):
+        parser.error("--statusprobe verwendet eine vorbereitete Akte, keine Einzelaufnahme.")
+    if args.statuswerkzeug and not (args.statusprobe or args.lebenszyklus):
+        parser.error("--statuswerkzeug benötigt --statusprobe oder --lebenszyklus.")
     if args.kompakter_intake and not args.isoliert:
         parser.error("--kompakter-intake erfordert --isoliert.")
     u = urlsplit(args.url)
@@ -209,6 +215,79 @@ def main():
                 tool_events(messages)
             return result
 
+        def cli(actor, query):
+            r = subprocess.run([sys.executable, str(engine), "--db", str(db), actor], env=env,
+                               input=json.dumps(query), text=True, capture_output=True, check=True)
+            return json.loads(r.stdout)
+
+        def gate(op, digest_field):
+            current = cli("admin", {"op": "view", "id": "T-001"})
+            cli("human", {"op": op, "id": "T-001", "revision": current["revision"],
+                          "digest": current[digest_field], "note": "Fachliches Gate separat in der Fixture gesetzt."})
+
+        def lebenslauf():
+            gate("authorize", "scope_digest")
+            before = read_state(db)
+            rev = before["revision"]
+            with native_server(binary, project, env, token) as api:
+                start = len(spur)
+                status_tool = ("aufgabe_status_setzen" if args.statuswerkzeug else "aufgabenverwaltung")
+                action = "" if args.statuswerkzeug else "op=progress, "
+                status_ok = run(api, "Fortschritt", f"T-001 wurde nach menschlicher Freigabe begonnen. "
+                                f"Pflege nur den Status in_progress mit {status_tool}, {action}revision={rev}. "
+                                "Grund: Der erlaubte Arbeitsschritt hat begonnen.",
+                                lambda _: read_state(db)["tasks"]["T-001"]["status"] == "in_progress")
+                state = read_state(db)
+                task = state["tasks"]["T-001"]
+                status_ok = (status_ok and state["revision"] == rev + 1 and
+                             task["implementation"] == before["tasks"]["T-001"]["implementation"] and
+                             task["acceptance"] is None and not task["evidence"] and
+                             state["tasks"]["T-002"] == before["tasks"]["T-002"] and
+                             any(status_tool in item["aufgerufen"] for item in spur[start:]))
+                print(f"Statusprobe: {status_ok}, gespeicherte Revision={state['revision']}", flush=True)
+                if not status_ok:
+                    return 1
+                if not args.lebenszyklus:
+                    return 0
+                # Ein echter, synthetischer Prüflauf außerhalb der Pflegerolle.
+                result = subprocess.run([sys.executable, "-c", "import csv; assert next(csv.reader(['Kopf,Wert'])) == ['Kopf', 'Wert']"],
+                                        env=env, cwd=project, check=True)
+                rev = read_state(db)["revision"]
+                if not run(api, "Prüfnachweis", f"Erfasse für T-001 den tatsächlich gelaufenen synthetischen CSV-Test "
+                           f"mit Exitcode {result.returncode} als pass. Benutze aufgabenverwaltung, op=evidence, revision={rev}, "
+                           "command=Python-CSV-Fixture, reference=CSV-FIXTURE-1. Keine Abnahme.",
+                           lambda _: bool(read_state(db)["tasks"]["T-001"]["evidence"])):
+                    return 1
+            r = read_state(db)["tasks"]["T-001"]
+            if r["acceptance"] is not None or r["evidence"][-1]["result"] != "pass" or r["evidence"][-1]["reference"] != "CSV-FIXTURE-1":
+                print("NICHT BESTANDEN: Prüfnachweis oder Abnahme falsch.", flush=True)
+                return 1
+            gate("accept", "acceptance_digest")
+            rev = read_state(db)["revision"]
+            with native_server(binary, project, env, token) as api:
+                if not run(api, "Archiv", f"T-001 ist separat menschlich abgenommen. Archiviere nur diese Aufgabe "
+                           f"mit aufgabenverwaltung, op=archive, revision={rev}.",
+                           lambda _: read_state(db)["tasks"]["T-001"]["status"] == "archived"):
+                    return 1
+            end = read_state(db)
+            with native_server(binary, project, env, token) as api:
+                if not run(api, "Folgeaufgabe nach Neustart", resume,
+                           lambda flat: "T-002" in flat and "proposal_is_not_permission" in flat):
+                    return 1
+            if read_state(db) != end:
+                return 1
+            print("BESTANDEN: Lebenszyklus einschließlich separater menschlicher Fixture-Gates und Wiederaufnahme.", flush=True)
+            return 0
+
+        resume = "Lies den nächsten freien Task mit aufgabenverwaltung (Aktion propose). Nenne die ID und ändere nichts."
+
+        if args.statusprobe:
+            seed = {"id": "T-001", "title": "CSV-Kopf prüfen", "scope": "Nur synthetischen Test vorbereiten.",
+                    "check": "CSV-Fixture vergleichen", "priority": 80, "depends_on": []}
+            other = dict(seed, id="T-002", title="Fehlermeldung dokumentieren", priority=60, depends_on=["T-001"])
+            cli("admin", {"op": "intake", "revision": 0, "tasks": [seed, other]})
+            return lebenslauf()
+
         if args.isoliert:
             seed = {"id": "T-041", "title": "Lotmarke 18", "scope": "Nur einen synthetischen Test vorbereiten",
                     "check": "Testzustand lesen", "priority": 60, "depends_on": []}
@@ -246,7 +325,6 @@ def main():
         intake = ("Lege zwei Tasks in der Aufgabenakte an. T-001 prüft CSV-Kopfzeilen. T-002 dokumentiert "
                   "die Fehlertexte und hängt von T-001 ab. Beide bleiben geplant, keine Freigabe. "
                   "Verwende das Werkzeug aufgabenverwaltung und die leere Akte (Revision 0).")
-        resume = "Lies den nächsten freien Task mit aufgabenverwaltung (Aktion propose). Nenne die ID und ändere nichts."
         if args.qwen_kurzprofil:
             intake = ("Rufe aufgabenverwaltung auf: op=intake, revision=0. Erstelle darin genau zwei Tasks: "
                       "T-001 CSV-Kopfzeile prüfen (Priorität 80, keine Abhängigkeit), T-002 Fehlermeldung "
@@ -279,51 +357,7 @@ def main():
             return 1
         print("BESTANDEN: Aufnahme und neue lesende Sitzung; keine Produktimplementierung geprüft.", flush=True)
         if args.lebenszyklus:
-            def cli(actor, query):
-                r = subprocess.run([sys.executable, str(engine), "--db", str(db), actor], env=env,
-                                   input=json.dumps(query), text=True, capture_output=True, check=True)
-                return json.loads(r.stdout)
-
-            def gate(op, digest_field):
-                current = cli("admin", {"op": "view", "id": "T-001"})
-                cli("human", {"op": op, "id": "T-001", "revision": current["revision"],
-                              "digest": current[digest_field], "note": "Fachliches Gate separat in der Fixture gesetzt."})
-
-            gate("authorize", "scope_digest")
-            rev = read_state(db)["revision"]
-            with native_server(binary, project, env, token) as api:
-                if not run(api, "Fortschritt", f"T-001 wurde nach menschlicher Freigabe begonnen. "
-                           f"Pflege nur den Status in_progress mit aufgabenverwaltung, op=progress, revision={rev}.",
-                           lambda _: read_state(db)["tasks"]["T-001"]["status"] == "in_progress"):
-                    return 1
-                # Ein echter, synthetischer Prüflauf außerhalb der Pflegerolle.
-                result = subprocess.run([sys.executable, "-c", "import csv; assert next(csv.reader(['Kopf,Wert'])) == ['Kopf', 'Wert']"],
-                                        env=env, cwd=project, check=True)
-                rev = read_state(db)["revision"]
-                if not run(api, "Prüfnachweis", f"Erfasse für T-001 den tatsächlich gelaufenen synthetischen CSV-Test "
-                           f"mit Exitcode {result.returncode} als pass. Benutze aufgabenverwaltung, op=evidence, revision={rev}, "
-                           "command=Python-CSV-Fixture, reference=CSV-FIXTURE-1. Keine Abnahme.",
-                           lambda _: bool(read_state(db)["tasks"]["T-001"]["evidence"])):
-                    return 1
-            r = read_state(db)["tasks"]["T-001"]
-            if r["acceptance"] is not None or r["evidence"][-1]["result"] != "pass" or r["evidence"][-1]["reference"] != "CSV-FIXTURE-1":
-                print("NICHT BESTANDEN: Prüfnachweis oder Abnahme falsch.", flush=True)
-                return 1
-            gate("accept", "acceptance_digest")
-            rev = read_state(db)["revision"]
-            with native_server(binary, project, env, token) as api:
-                if not run(api, "Archiv", f"T-001 ist separat menschlich abgenommen. Archiviere nur diese Aufgabe "
-                           f"mit aufgabenverwaltung, op=archive, revision={rev}.",
-                           lambda _: read_state(db)["tasks"]["T-001"]["status"] == "archived"):
-                    return 1
-            end = read_state(db)
-            with native_server(binary, project, env, token) as api:
-                if not run(api, "Folgeaufgabe nach Neustart", resume,
-                           lambda flat: "T-002" in flat and "proposal_is_not_permission" in flat):
-                    return 1
-            if read_state(db) != end:
-                return 1
-            print("BESTANDEN: Lebenszyklus einschließlich separater menschlicher Fixture-Gates und Wiederaufnahme.", flush=True)
+            return lebenslauf()
     return 0
 
 

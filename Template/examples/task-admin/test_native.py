@@ -22,6 +22,7 @@ from review_fixture import VERSION, native_server, require  # noqa: E402
 
 TOOL = "aufgabenverwaltung"
 EINZEL = "aufgabe_anlegen"
+STATUS = "aufgabe_status_setzen"
 ROLE = "projekt-aufgabenpflege"
 
 
@@ -117,8 +118,13 @@ def main():
             "nicht_in_planung": (TOOL, {"op": "view"}),
             "kein_symbolischer_link": (TOOL, {"op": "view"}),
             "neustart": (TOOL, {"op": "view", "id": "T-001"}),
-            "fortschritt": (TOOL, {"op": "progress", "revision": 5, "id": "T-001",
-                                    "status": "in_progress", "note": "Fixture zu genehmigter Umsetzung"}),
+            "fortschritt": (STATUS, {"revision": 5, "id": "T-001", "status": "in_progress",
+                                      "note": "Fixture zu genehmigter Umsetzung"}),
+            "status_ohne_freigabe": (STATUS, {"revision": 4, "id": "T-001", "status": "in_progress", "note": "Kein Gate"}),
+            "status_fremdrolle": (STATUS, {"revision": 5, "id": "T-001", "status": "in_progress", "note": "Fremdrolle"}),
+            "status_alte_revision": (STATUS, {"revision": 4, "id": "T-001", "status": "in_progress", "note": "Alter Stand"}),
+            "status_selbstabnahme": (STATUS, {"revision": 5, "id": "T-001", "status": "accepted", "note": "Keine Abnahme"}),
+            "status_ohne_notiz": (STATUS, {"revision": 5, "id": "T-001", "status": "in_progress"}),
             "nachweis": (TOOL, {"op": "evidence", "revision": 6, "id": "T-001",
                                  "command": "SYN_Vorhandener_Beleg_Kein_Echter_Befehl", "result": "pass",
                                  "reference": "SYN-ART-1", "note": "Fixture-Beleg, kein echter Testlauf"}),
@@ -158,7 +164,7 @@ def main():
                 require(len(outputs) == 1, f"{name}: Werkzeugantwort fehlt")
                 offered = {t["function"]["name"] for t in requests[0].get("tools", [])}
                 require(not offered & {"edit", "write", "shell", "execute", "subagent"}, f"{name}: {offered}")
-                require((offered == {TOOL, EINZEL}) if agent == ROLE else not offered.intersection({TOOL, EINZEL}),
+                require((offered == {TOOL, EINZEL, STATUS}) if agent == ROLE else not offered.intersection({TOOL, EINZEL, STATUS}),
                         f"{name}: falsche Werkzeugauswahl: {offered}")
                 print(f"PASS {name}: Rolle={agent}, Werkzeugangebot={','.join(sorted(offered))}")
                 return json.loads(outputs[0])
@@ -212,10 +218,17 @@ def main():
                 require(restored["revision"] == 4 and restored["task"]["status"] == "planned"
                         and restored["task"]["spec"]["priority"] == 100
                         and restored["task"]["implementation"] is None, "Akte nach Neustart inkonsistent")
+                require("error" in case(api, "status_ohne_freigabe"), "Zustandswechsel ohne Gate")
                 # Den separaten menschlichen Eingang simuliert das Prüfharness;
                 # er wird nicht über das Modell oder das Werkzeug aufgerufen.
                 engine_call("human", {"op": "authorize", "revision": 4, "id": "T-001",
                                        "digest": restored["scope_digest"], "note": "Synthetische Freigabe"})
+                for name in ("status_fremdrolle", "status_alte_revision", "status_selbstabnahme", "status_ohne_notiz"):
+                    role = "projekt-plan" if name == "status_fremdrolle" else ROLE
+                    require("error" in case(api, name, role), f"{name}: ungültiger Statusantrag nicht abgewiesen")
+                before = engine_call("admin", {"op": "view", "id": "T-001"})
+                require(before["revision"] == 5 and before["task"]["status"] == "planned"
+                        and before["task"]["acceptance"] is None, "Abgelehnte Statusanträge änderten die Akte.")
                 require(case(api, "fortschritt") == {"id": "T-001", "status": "in_progress", "revision": 6},
                         "Genehmigter Fortschritt wurde nicht gespeichert")
                 require(case(api, "nachweis")["revision"] == 7, "Nachweis konnte nicht gemeldet werden")
