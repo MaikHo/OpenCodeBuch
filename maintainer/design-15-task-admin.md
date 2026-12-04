@@ -31,3 +31,24 @@ SQLite und Revision sichern lokale kooperierende Schreiber ab. Sie liefern keine
 - **GitHub CI:** [Lauf 47442112045](https://github.com/MaikHo/OpenCodeBuch/actions/runs/47442112045) für den Implementierungscommit war grün auf Linux und macOS sowie für den Windows-Skript-Kurztest. Der Workflow-Job für echte OpenCode-Runtime war dort erwartungsgemäß übersprungen; seine Prüfung lief separat lokal.
 - **Weiterer echter Modelllauf mit `qwen3:4b` Q4_K_M:** Gleiche OpenCode-/Ollama-Versionen und 8192 Runtime-Kontext, CPU, expliziter Kurzprompt. Nach 120,0 s noch nicht abgeschlossen und ohne nachgewiesene Aufnahme der zwei Aufgaben; die ausstehende Generierung wurde beendet. Das ist eine Laufzeitgrenze in dieser Prüfung, kein Beweis, dass das Modell grundsätzlich keine Tools nutzen kann.
 - **Nächster belastbarer Versuch:** Zuerst eine gefüllte Mini-Akte mit einem einzigen lesenden Tool-Aufruf auf dem echten Provider prüfen, danach einen einzelnen Schreibaufruf. Getrennt messen, ob das Modell das Tool auswählt, der Provider den Aufruf strukturiert überträgt und der Speicher erfolgreich aktualisiert wird. Erst bei verlässlichem Verhalten Mehrfachaufnahme und vollständigen Verwaltungsablauf abnehmen. Berechtigungen dafür nicht aufweiten.
+
+## Folgetest: wo der Schreibpfad scheitert
+
+Der [Echtmodelltest](../Template/examples/task-admin/test_model.py) protokolliert jetzt getrennt das angebotene Werkzeug, strukturierte `tool_calls` im SSE-Strom, Argumentlänge und anschließend zurückgesendete Tool-Ergebnisse. Der DB-Zustand bleibt eine unabhängige Abnahme. Keine Chat- oder Tool-Inhalte werden protokolliert. Der Loopback-Relay setzt bei Bedarf [`reasoning_effort=none` im HTTP-Request](https://github.com/ollama/ollama/blob/v0.40.21/openai/openai.go#L595-L606); das ist eine kontrollierte Testoption, kein geänderter Template-Standard.
+
+Mit **OpenCode 2.4.4**, **Ollama 0.40.21** (Linux/CPU), **`qwen3:1.7b` Q4_K_M**, 8192 Runtime-Kontext:
+
+| Fall | Tool- und Provider-Spur | Tatsächlicher Zustand |
+|---|---|---|
+| Einzel-Lesen in frischer OpenCode-Sitzung, synthetisch vorbefüllt | 23,7 s; angebotene und gewählte `aufgabenverwaltung`, 16 Argumentbytes, Ende `tool_calls`; im Folge-Request kam ein Werkzeugresultat beim Modell an. | Richtiger nächster Task `T-041`; Akte unverändert. **Bestanden.** |
+| Einzel-Intake, vollständiges Schema | 10,4 s; das Werkzeug wurde angeboten, aber der Provider lieferte `stop` ohne strukturierten Aufruf oder Argumente. | Kein neuer Task. **Nicht bestanden.** |
+| Eingangsprüfung zum gesamten Lebenszyklus, zwei Aufgaben | 32,6 s; Werkzeug angeboten, strukturierten Aufruf nicht erhalten. | Intake nicht bestanden; Fortschritt, Archiv und Modell-Wiederaufnahme in dieser Serie nicht ausgeführt. |
+
+Damit funktioniert der tatsächliche Datenweg mindestens für den Leseaufruf. Für die beobachteten Schreibversuche ist kein SQLite- oder Berechtigungsfehler belegt: Die Anforderung erreichte das freigegebene Werkzeug nicht als strukturierter Aufruf. Der Vergleich variiert Prompt und API-Profil; er beweist nicht, dass die Reasoning-Option allein den Unterschied bewirkt.
+
+Die verengte **Diagnose-Variante** mit demselben Namen und nur einem Intake-Kandidaten bestand beim 1.7B-Modell: frisches Lesen erneut nach 27,5 s, einzelne Aufnahme nach 19,0 s, strukturierter Aufruf mit 182 Argumentbytes plus separates Tool-Resultat, Revision um genau eins erhöht. Daraus folgt keine pauschale Zuverlässigkeit, aber ein konkreter Ansatz: Eine gezielte Eingabe statt des universellen Schemas senkt die Last der Einzelaufnahme.
+
+Das Overlay bietet dafür `aufgabe_anlegen` als natives Werkzeug neben der bestehenden Sammelaufnahme an. Der schmale Vertrag delegiert an genau dieselbe administrative `intake`-Operation; kein Pfadparameter und keine neue fachliche Berechtigung. Der ergänzte native Test bestätigte jetzt **22 Fälle**, darunter erlaubte Einzelaufnahme, abgewiesener Aufruf aus der Planungsrolle und wiederholte identische Aufnahme ohne zweite Revision.
+
+
+**Echte Abnahme des neuen Einzelwerkzeugs (kein Schema-Rewrite):** Qwen3 1.7B las in 35,2 s mit dem unveränderten nativen Angebot beider Werkzeuge. Für die nächste Aktion wählte das Modell tatsächlich `aufgabe_anlegen`: 152 Argumentbytes, strukturierter `tool_calls`-Abschluss, Tool-Resultat im nächsten Request, neuer geplanter Task `T-042` mit Priorität 50 in der Akte und genau eine neue Revision. Der bestehende Task blieb unverändert. **Einzelaufnahme bestanden**, keine produktive Implementierung und noch keine allgemeine Freigabe für kleine Modelle.

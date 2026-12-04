@@ -21,6 +21,7 @@ from governance_fixture import CALL_ID, CLOSING, Fixture  # noqa: E402
 from review_fixture import VERSION, native_server, require  # noqa: E402
 
 TOOL = "aufgabenverwaltung"
+EINZEL = "aufgabe_anlegen"
 ROLE = "projekt-aufgabenpflege"
 
 
@@ -99,6 +100,9 @@ def main():
                                  "reference": "SYN-ART-1", "note": "Fixture-Beleg, kein echter Testlauf"}),
             "archiv": (TOOL, {"op": "archive", "revision": 8, "id": "T-001"}),
             "archiv_lesen": (TOOL, {"op": "view", "id": "T-001"}),
+            "einzel_fremdrolle": (EINZEL, {"revision": 9, "task": dict(tasks[0], id="T-051")}),
+            "einzel_aufnahme": (EINZEL, {"revision": 9, "task": dict(tasks[0], id="T-051")}),
+            "einzel_wiederholt": (EINZEL, {"revision": 10, "task": dict(tasks[0], id="T-051")}),
 
         }
         subprocess.run(["git", "init", "-q"], env=env, cwd=project, check=True)
@@ -127,7 +131,8 @@ def main():
                 require(len(outputs) == 1, f"{name}: Werkzeugantwort fehlt")
                 offered = {t["function"]["name"] for t in requests[0].get("tools", [])}
                 require(not offered & {"edit", "write", "shell", "execute", "subagent"}, f"{name}: {offered}")
-                require((TOOL in offered) == (agent == ROLE), f"{name}: falsche Werkzeugauswahl: {offered}")
+                require((offered == {TOOL, EINZEL}) if agent == ROLE else not offered.intersection({TOOL, EINZEL}),
+                        f"{name}: falsche Werkzeugauswahl: {offered}")
                 print(f"PASS {name}: Rolle={agent}, Werkzeugangebot={','.join(sorted(offered))}")
                 return json.loads(outputs[0])
 
@@ -193,6 +198,10 @@ def main():
                                        "digest": for_accept["acceptance_digest"], "note": "Synthetische Abnahme"})
                 require(case(api, "archiv")["revision"] == 9, "Abgenommene Aufgabe wurde nicht archiviert")
                 require(case(api, "archiv_lesen")["task"]["status"] == "archived", "Archivzustand fehlt")
+                require("error" in case(api, "einzel_fremdrolle", "projekt-plan"), "Einzelaufnahme in falscher Rolle erlaubt")
+                require(case(api, "einzel_aufnahme") == {"added": ["T-051"], "revision": 10}, "Einzelaufnahme fehlt")
+                require(case(api, "einzel_wiederholt") == {"added": [], "revision": 10}, "Einzelaufnahme doppelt")
+
             require((project / ".project" / "work.md").read_bytes() == work_doc, "Zweite Arbeitsakte wurde verändert")
             require(product.read_text() == "unverändert\n", "Produktdatei wurde verändert")
         finally:

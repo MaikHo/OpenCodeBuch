@@ -4,6 +4,7 @@ import { lstat, realpath } from "node:fs/promises"
 import { isAbsolute, join, relative, resolve, sep } from "node:path"
 
 const NAME = "aufgabenverwaltung"
+const EINZEL = "aufgabe_anlegen"
 const ROLE = "projekt-aufgabenpflege"
 const MAX_BYTES = 64 * 1024
 const TIMEOUT_MS = 15_000
@@ -21,6 +22,17 @@ type Operation = keyof typeof fields
 type Query = Record<string, unknown> & { op: Operation }
 const string = { type: "string" } as const
 const id = { type: "string", pattern: "^T-[0-9]{3,8}$" } as const
+const aufgabe = {
+  type: "object", additionalProperties: false,
+  required: ["id", "title", "scope", "check", "priority", "depends_on"],
+  properties: {
+    id, title: string, scope: string, check: string,
+    priority: { type: "integer", minimum: 1, maximum: 100 },
+    depends_on: { type: "array", maxItems: 40, items: id },
+  },
+} as const
+const revision = { type: "integer", minimum: 0, description: "Frisch gelesene Revision für Änderungen." } as const
+
 
 function query(input: unknown): Query {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Objekt erwartet.")
@@ -136,18 +148,9 @@ export default Plugin.define({
           required: ["op"],
           properties: {
             op: { type: "string", enum: Object.keys(fields), description: "Administrative Aktion." },
-            revision: { type: "integer", minimum: 0, description: "Frisch gelesene Revision für Änderungen." },
+            revision,
             id,
-            tasks: {
-              type: "array", minItems: 1, maxItems: 40,
-              items: { type: "object", additionalProperties: false,
-                required: ["id", "title", "scope", "check", "priority", "depends_on"],
-                properties: {
-                  id, title: string, scope: string, check: string,
-                  priority: { type: "integer", minimum: 1, maximum: 100 },
-                  depends_on: { type: "array", maxItems: 40, items: id },
-                } },
-            },
+            tasks: { type: "array", minItems: 1, maxItems: 40, items: aufgabe },
             status: { type: "string", enum: ["planned", "in_progress", "blocked"] },
             note: string,
             command: { type: "string", description: "Text eines Belegs; wird niemals ausgeführt." },
@@ -162,6 +165,26 @@ export default Plugin.define({
             sessionID: call.sessionID, agent: call.agent,
             source: { type: "tool", messageID: call.messageID, id: call.id },
             action: NAME, resources: [q.op], save: [],
+          })
+          return { content: await admin(cwd, q, call.signal) }
+        },
+      })
+      editor.add({
+        name: EINZEL,
+        description: "Genau eine neue, noch nicht freigegebene Aufgabe in der lokalen Akte speichern.",
+        options: { codemode: false },
+        input: {
+          type: "object", additionalProperties: false, required: ["revision", "task"],
+          properties: { revision, task: aufgabe },
+        },
+        execute: async (input, call) => {
+          if (String(call.agent) !== ROLE) throw new Error("Werkzeug nur in der ausdrücklichen Aufgabenpflege-Rolle.")
+          const data = input as { revision: number; task: unknown }
+          const q = query({ op: "intake", revision: data.revision, tasks: [data.task] })
+          await ctx.permission.assert({
+            sessionID: call.sessionID, agent: call.agent,
+            source: { type: "tool", messageID: call.messageID, id: call.id },
+            action: EINZEL, resources: ["intake"], save: [],
           })
           return { content: await admin(cwd, q, call.signal) }
         },

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Schmaler Echtmodell-Check: Aufnahme und Wiederaufnahme in frischem OpenCode."""
 import argparse
+from contextlib import contextmanager
+from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
 import json
 from pathlib import Path
@@ -11,6 +14,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+from threading import Thread
 from time import monotonic, sleep
 from urllib.parse import urlsplit
 
@@ -31,6 +35,85 @@ def read_state(path):
         return json.loads(row[0]) if row else {"tasks": {}}
 
 
+
+@contextmanager
+def protokoll(endpoint, ohne_thinking):
+    """Leitet nur den Loopback-Modellaufruf weiter und zählt Struktur, keinen Inhalt."""
+    u = urlsplit(endpoint)
+    beobachtet = []
+    modus = {"kompakter_intake": False}
+
+    class Relay(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_POST(self):
+            if self.path != "/v1/chat/completions":
+                self.send_error(404)
+                return
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 1_000_000:
+                self.send_error(413)
+                return
+            body = json.loads(self.rfile.read(size))
+            if ohne_thinking:
+                body["reasoning_effort"] = "none"
+            if modus["kompakter_intake"]:
+                for t in body.get("tools", []):
+                    fun = t["function"]
+                    if fun["name"] != "aufgabenverwaltung":
+                        continue
+                    fun["description"] = "Genau eine neue Aufgabe in der lokalen Akte speichern."
+                    params = fun["parameters"]
+                    props = params["properties"]
+                    params["properties"] = {k: props[k] for k in ("op", "revision", "tasks")}
+                    params["required"] = ["op", "revision", "tasks"]
+                    props["op"]["enum"] = ["intake"]
+                    props["tasks"]["maxItems"] = 1
+            row = {
+                "angebot": [x["function"]["name"] for x in body.get("tools", [])],
+                "aufgerufen": [],
+                "argument_bytes": 0,
+                "tool_resultate": sum(x.get("role") == "tool" for x in body.get("messages", [])),
+                "ende": [],
+                "kurzes_schema": modus["kompakter_intake"],
+            }
+            beobachtet.append(row)
+            conn = HTTPConnection(u.hostname, u.port, timeout=300)
+            try:
+                conn.request("POST", self.path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+                result = conn.getresponse()
+                row["http"] = result.status
+                self.send_response(result.status)
+                self.send_header("Content-Type", result.getheader("Content-Type", "application/json"))
+                self.end_headers()
+                for line in result:
+                    if line.startswith(b"data:") and line.strip() != b"data: [DONE]":
+                        d = json.loads(line[5:])
+                        for c in d.get("choices", []):
+                            if c.get("finish_reason"):
+                                row["ende"].append(c["finish_reason"])
+                            for call in (c.get("delta") or {}).get("tool_calls", []) or []:
+                                f = call.get("function") or {}
+                                if f.get("name"):
+                                    row["aufgerufen"].append(f["name"])
+                                row["argument_bytes"] += len((f.get("arguments") or "").encode())
+                    self.wfile.write(line)
+                    self.wfile.flush()
+            except (OSError, ValueError):
+                row["unterbrochen"] = True
+            finally:
+                conn.close()
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Relay) as relay:
+        thread = Thread(target=relay.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{relay.server_port}/v1", beobachtet, modus
+        finally:
+            relay.shutdown()
+            thread.join(timeout=3)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--opencode", default="opencode")
@@ -39,7 +122,16 @@ def main():
     parser.add_argument("--timeout", type=int, default=110)
     parser.add_argument("--qwen-kurzprofil", action="store_true",
                         help="Separater Qwen3-Fall: kurze, explizite Tool-Anweisung mit /no_think.")
+    parser.add_argument("--lebenszyklus", action="store_true", help="Zusätzlich Nachweis, Archiv und Folgeaufgabe prüfen.")
+    parser.add_argument("--isoliert", action="store_true", help="Einen Lese- und einen Einzel-Intake-Aufruf getrennt prüfen.")
+    parser.add_argument("--einzelwerkzeug", action="store_true", help="Native Einzelaufnahme mit aufgabe_anlegen testen.")
+    parser.add_argument("--kompakter-intake", action="store_true", help="Nur im isolierten Auftrag das sichtbare Intake-Schema verengen.")
+    parser.add_argument("--ohne-thinking", action="store_true", help="Ollamas HTTP-Parameter reasoning_effort=none setzen.")
     args = parser.parse_args()
+    if args.einzelwerkzeug and (not (args.isoliert or args.lebenszyklus) or args.kompakter_intake):
+        parser.error("--einzelwerkzeug erfordert --isoliert oder --lebenszyklus ohne experimentelle Schemaänderung.")
+    if args.kompakter_intake and not args.isoliert:
+        parser.error("--kompakter-intake erfordert --isoliert.")
     u = urlsplit(args.url)
     try:
         valid = ip_address(u.hostname or "").is_loopback and bool(u.port)
@@ -50,7 +142,7 @@ def main():
     if not 10 <= args.timeout <= 300:
         parser.error("Zeitgrenze zwischen 10 und 300 Sekunden.")
     binary = str(Path(shutil.which(args.opencode) or args.opencode).resolve())
-    with tempfile.TemporaryDirectory(prefix="aufgabenmodell-") as work:
+    with tempfile.TemporaryDirectory(prefix="aufgabenmodell-") as work, protokoll(args.url, args.ohne_thinking) as (modell_url, spur, modus):
         temp = Path(work)
         home, project = temp / "lokal", temp / "projekt"
         home.mkdir()
@@ -71,7 +163,7 @@ def main():
         shutil.copyfile(tpl / "AGENTS.md", project / "AGENTS.md")
         config = json.loads((tpl / "opencode.json").read_text())
         config["providers"] = {"lokal": {"package": "@opencode/ai/providers/openai-compatible",
-                              "settings": {"baseURL": args.url},
+                              "settings": {"baseURL": modell_url},
                               "models": {args.model: {"name": args.model, "capabilities": {"tools": True}}}}}
         (project / "opencode.json").write_text(json.dumps(config), encoding="utf-8")
         subprocess.run(["git", "init", "-q"], env=env, cwd=project, check=True)
@@ -80,6 +172,7 @@ def main():
         def run(api, title, prompt, enough):
             session = "/session/" + api("/session", {"title": title, "location": {"directory": str(project)},
                          "agent": ROLE, "model": {"providerID": "lokal", "id": args.model}})["data"]["id"]
+            vor = len(spur)
             start = monotonic()
             api(session + "/prompt", {"text": prompt})
             messages = []
@@ -93,7 +186,8 @@ def main():
                     break
                 sleep(.4)
             flat = json.dumps(messages, ensure_ascii=False)
-            print(f"{title}: {monotonic() - start:.1f}s; Zustand erfüllt={enough(flat)}; idle={bool(messages and messages[0].get('type') == 'idle')}; Werkzeugname sichtbar={'aufgabenverwaltung' in flat}", flush=True)
+            print(f"{title}: {monotonic() - start:.1f}s; Zustand erfüllt={enough(flat)}; idle={bool(messages and messages[0].get('type') == 'idle')}", flush=True)
+            print("HTTP-Struktur:", json.dumps(spur[vor:], ensure_ascii=False), flush=True)
             result = enough(flat) and bool(messages and messages[0].get("type") == "idle")
             if not result:
                 def tool_events(value):
@@ -110,6 +204,39 @@ def main():
                 tool_events(messages)
             return result
 
+        if args.isoliert:
+            seed = {"id": "T-041", "title": "Lotmarke 18", "scope": "Nur einen synthetischen Test vorbereiten",
+                    "check": "Testzustand lesen", "priority": 60, "depends_on": []}
+            subprocess.run([sys.executable, str(engine), "--db", str(db), "admin"],
+                           input=json.dumps({"op": "intake", "revision": 0, "tasks": [seed]}),
+                           text=True, capture_output=True, check=True, env=env)
+            before = read_state(db)
+            with native_server(binary, project, env, token) as api:
+                read_ok = run(api, "Einzel-Lesen",
+                              'Rufe jetzt aufgabenverwaltung mit {"op":"propose"} auf. Nenne die vorgeschlagene ID.',
+                              lambda flat: "T-041" in flat and "proposal_is_not_permission" in flat)
+            read_ok = read_ok and read_state(db) == before
+            modus["kompakter_intake"] = args.kompakter_intake
+            one = ("Lege nur T-042 an: CSV-Kopf prüfen, Prüfung Kopfzeile, Priorität 50, keine Abhängigkeiten. "
+                   "Keine Freigabe und keine andere Änderung. ")
+            if args.einzelwerkzeug:
+                one += "Rufe aufgabe_anlegen auf mit revision=1 und task als Objekt für genau T-042."
+            else:
+                one += "Rufe aufgabenverwaltung auf mit op=intake, revision=1 und tasks mit einer Aufgabe."
+            with native_server(binary, project, env, token) as api:
+                start = len(spur)
+                write_ok = run(api, "Einzel-Aufnahme", one,
+                               lambda _: set(read_state(db)["tasks"]) == {"T-041", "T-042"})
+                if args.einzelwerkzeug:
+                    write_ok = write_ok and any("aufgabe_anlegen" in r["aufgerufen"] for r in spur[start:])
+            end = read_state(db)
+            write_ok = write_ok and end["revision"] == before["revision"] + 1 and end["tasks"]["T-041"] == before["tasks"]["T-041"]
+            if write_ok:
+                new = end["tasks"]["T-042"]
+                write_ok = new["status"] == "planned" and new["implementation"] is None and not new["spec"]["depends_on"]
+            print(f"Getrennte Abnahme: Lesen={read_ok}, Einzel-Aufnahme={write_ok}", flush=True)
+            return 0 if read_ok and write_ok else 1
+
         intake = ("Lege zwei Tasks in der Aufgabenakte an. T-001 prüft CSV-Kopfzeilen. T-002 dokumentiert "
                   "die Fehlertexte und hängt von T-001 ab. Beide bleiben geplant, keine Freigabe. "
                   "Verwende das Werkzeug aufgabenverwaltung und die leere Akte (Revision 0).")
@@ -121,7 +248,18 @@ def main():
                       "Keine Freigabe. /no_think")
             resume = "Rufe aufgabenverwaltung mit op=propose auf. Nenne die erhaltene ID. /no_think"
         with native_server(binary, project, env, token) as api:
-            ok = run(api, "Aufnahme", intake, lambda _: set(read_state(db)["tasks"]) == {"T-001", "T-002"})
+            if args.einzelwerkzeug:
+                ok = run(api, "Erste Einzel-Aufnahme",
+                         "Speichere mit aufgabe_anlegen genau T-001 (revision=0): CSV-Kopfzeile prüfen, "
+                         "Prüfkriterium gültige Kopfzeile, Priorität 80, depends_on leer.",
+                         lambda _: set(read_state(db)["tasks"]) == {"T-001"})
+                ok = ok and run(api, "Zweite Einzel-Aufnahme",
+                                "Speichere mit aufgabe_anlegen genau T-002 (revision=1): "
+                                "Fehlertexte dokumentieren, Prüfkriterium Fehlermeldung im Handbuch, "
+                                "Priorität 60, depends_on enthält T-001.",
+                                lambda _: set(read_state(db)["tasks"]) == {"T-001", "T-002"})
+            else:
+                ok = run(api, "Aufnahme", intake, lambda _: set(read_state(db)["tasks"]) == {"T-001", "T-002"})
         state = read_state(db)
         tasks = state["tasks"]
         if not ok or tasks.get("T-002", {}).get("spec", {}).get("depends_on") != ["T-001"] or any(
@@ -133,7 +271,53 @@ def main():
         if not ok or read_state(db) != state:
             print("NICHT BESTANDEN: Keine vollständige Wiederaufnahme bei unverändertem Zustand.", flush=True)
             return 1
-        print("BESTANDEN: Aufnahme und neue lesende Sitzung; keine fachliche Abnahme oder Implementierung geprüft.", flush=True)
+        print("BESTANDEN: Aufnahme und neue lesende Sitzung; keine Produktimplementierung geprüft.", flush=True)
+        if args.lebenszyklus:
+            def cli(actor, query):
+                r = subprocess.run([sys.executable, str(engine), "--db", str(db), actor], env=env,
+                                   input=json.dumps(query), text=True, capture_output=True, check=True)
+                return json.loads(r.stdout)
+
+            def gate(op, digest_field):
+                current = cli("admin", {"op": "view", "id": "T-001"})
+                cli("human", {"op": op, "id": "T-001", "revision": current["revision"],
+                              "digest": current[digest_field], "note": "Fachliches Gate separat in der Fixture gesetzt."})
+
+            gate("authorize", "scope_digest")
+            rev = read_state(db)["revision"]
+            with native_server(binary, project, env, token) as api:
+                if not run(api, "Fortschritt", f"T-001 wurde nach menschlicher Freigabe begonnen. "
+                           f"Pflege nur den Status in_progress mit aufgabenverwaltung, op=progress, revision={rev}.",
+                           lambda _: read_state(db)["tasks"]["T-001"]["status"] == "in_progress"):
+                    return 1
+                # Ein echter, synthetischer Prüflauf außerhalb der Pflegerolle.
+                result = subprocess.run([sys.executable, "-c", "import csv; assert next(csv.reader(['Kopf,Wert'])) == ['Kopf', 'Wert']"],
+                                        env=env, cwd=project, check=True)
+                rev = read_state(db)["revision"]
+                if not run(api, "Prüfnachweis", f"Erfasse für T-001 den tatsächlich gelaufenen synthetischen CSV-Test "
+                           f"mit Exitcode {result.returncode} als pass. Benutze aufgabenverwaltung, op=evidence, revision={rev}, "
+                           "command=Python-CSV-Fixture, reference=CSV-FIXTURE-1. Keine Abnahme.",
+                           lambda _: bool(read_state(db)["tasks"]["T-001"]["evidence"])):
+                    return 1
+            r = read_state(db)["tasks"]["T-001"]
+            if r["acceptance"] is not None or r["evidence"][-1]["result"] != "pass" or r["evidence"][-1]["reference"] != "CSV-FIXTURE-1":
+                print("NICHT BESTANDEN: Prüfnachweis oder Abnahme falsch.", flush=True)
+                return 1
+            gate("accept", "acceptance_digest")
+            rev = read_state(db)["revision"]
+            with native_server(binary, project, env, token) as api:
+                if not run(api, "Archiv", f"T-001 ist separat menschlich abgenommen. Archiviere nur diese Aufgabe "
+                           f"mit aufgabenverwaltung, op=archive, revision={rev}.",
+                           lambda _: read_state(db)["tasks"]["T-001"]["status"] == "archived"):
+                    return 1
+            end = read_state(db)
+            with native_server(binary, project, env, token) as api:
+                if not run(api, "Folgeaufgabe nach Neustart", resume,
+                           lambda flat: "T-002" in flat and "proposal_is_not_permission" in flat):
+                    return 1
+            if read_state(db) != end:
+                return 1
+            print("BESTANDEN: Lebenszyklus einschließlich separater menschlicher Fixture-Gates und Wiederaufnahme.", flush=True)
     return 0
 
 
