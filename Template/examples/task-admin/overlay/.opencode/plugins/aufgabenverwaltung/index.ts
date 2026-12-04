@@ -174,13 +174,13 @@ export default Plugin.define({
         description: "Genau eine neue, noch nicht freigegebene Aufgabe in der lokalen Akte speichern.",
         options: { codemode: false },
         input: {
-          type: "object", additionalProperties: false, required: ["revision", "task"],
-          properties: { revision, task: aufgabe },
+          type: "object", additionalProperties: false, required: ["revision", ...aufgabe.required],
+          properties: { revision, ...aufgabe.properties },
         },
         execute: async (input, call) => {
           if (String(call.agent) !== ROLE) throw new Error("Werkzeug nur in der ausdrücklichen Aufgabenpflege-Rolle.")
-          const data = input as { revision: number; task: unknown }
-          const q = query({ op: "intake", revision: data.revision, tasks: [data.task] })
+          const { revision: stand, ...task } = input as Record<string, unknown>
+          const q = query({ op: "intake", revision: stand, tasks: [task] })
           await ctx.permission.assert({
             sessionID: call.sessionID, agent: call.agent,
             source: { type: "tool", messageID: call.messageID, id: call.id },

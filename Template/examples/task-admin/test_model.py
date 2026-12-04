@@ -37,7 +37,7 @@ def read_state(path):
 
 
 @contextmanager
-def protokoll(endpoint, ohne_thinking):
+def protokoll(endpoint, ohne_thinking, temperatur):
     """Leitet nur den Loopback-Modellaufruf weiter und zählt Struktur, keinen Inhalt."""
     u = urlsplit(endpoint)
     beobachtet = []
@@ -58,6 +58,8 @@ def protokoll(endpoint, ohne_thinking):
             body = json.loads(self.rfile.read(size))
             if ohne_thinking:
                 body["reasoning_effort"] = "none"
+            if temperatur is not None:
+                body["temperature"] = temperatur
             if modus["kompakter_intake"]:
                 for t in body.get("tools", []):
                     fun = t["function"]
@@ -120,6 +122,7 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:11434/v1")
     parser.add_argument("--model", default="qwen3:1.7b")
     parser.add_argument("--timeout", type=int, default=110)
+    parser.add_argument("--temperatur", type=float, help="Fester Stichprobenwert für den kontrollierten Vergleich.")
     parser.add_argument("--qwen-kurzprofil", action="store_true",
                         help="Separater Qwen3-Fall: kurze, explizite Tool-Anweisung mit /no_think.")
     parser.add_argument("--lebenszyklus", action="store_true", help="Zusätzlich Nachweis, Archiv und Folgeaufgabe prüfen.")
@@ -128,6 +131,8 @@ def main():
     parser.add_argument("--kompakter-intake", action="store_true", help="Nur im isolierten Auftrag das sichtbare Intake-Schema verengen.")
     parser.add_argument("--ohne-thinking", action="store_true", help="Ollamas HTTP-Parameter reasoning_effort=none setzen.")
     args = parser.parse_args()
+    if args.temperatur is not None and not 0 <= args.temperatur <= 2:
+        parser.error("Temperatur muss zwischen 0 und 2 liegen.")
     if args.einzelwerkzeug and (not (args.isoliert or args.lebenszyklus) or args.kompakter_intake):
         parser.error("--einzelwerkzeug erfordert --isoliert oder --lebenszyklus ohne experimentelle Schemaänderung.")
     if args.kompakter_intake and not args.isoliert:
@@ -142,7 +147,7 @@ def main():
     if not 10 <= args.timeout <= 300:
         parser.error("Zeitgrenze zwischen 10 und 300 Sekunden.")
     binary = str(Path(shutil.which(args.opencode) or args.opencode).resolve())
-    with tempfile.TemporaryDirectory(prefix="aufgabenmodell-") as work, protokoll(args.url, args.ohne_thinking) as (modell_url, spur, modus):
+    with tempfile.TemporaryDirectory(prefix="aufgabenmodell-") as work, protokoll(args.url, args.ohne_thinking, args.temperatur) as (modell_url, spur, modus):
         temp = Path(work)
         home, project = temp / "lokal", temp / "projekt"
         home.mkdir()
@@ -220,7 +225,7 @@ def main():
             one = ("Lege nur T-042 an: CSV-Kopf prüfen, Prüfung Kopfzeile, Priorität 50, keine Abhängigkeiten. "
                    "Keine Freigabe und keine andere Änderung. ")
             if args.einzelwerkzeug:
-                one += "Rufe aufgabe_anlegen auf mit revision=1 und task als Objekt für genau T-042."
+                one += "Rufe aufgabe_anlegen auf und speichere genau T-042 auf Basis der Revision 1."
             else:
                 one += "Rufe aufgabenverwaltung auf mit op=intake, revision=1 und tasks mit einer Aufgabe."
             with native_server(binary, project, env, token) as api:
@@ -233,7 +238,8 @@ def main():
             write_ok = write_ok and end["revision"] == before["revision"] + 1 and end["tasks"]["T-041"] == before["tasks"]["T-041"]
             if write_ok:
                 new = end["tasks"]["T-042"]
-                write_ok = new["status"] == "planned" and new["implementation"] is None and not new["spec"]["depends_on"]
+                write_ok = (new["status"] == "planned" and new["implementation"] is None and
+                            not new["spec"]["depends_on"] and new["spec"]["priority"] == 50)
             print(f"Getrennte Abnahme: Lesen={read_ok}, Einzel-Aufnahme={write_ok}", flush=True)
             return 0 if read_ok and write_ok else 1
 

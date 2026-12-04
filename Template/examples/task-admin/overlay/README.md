@@ -17,7 +17,7 @@ Für ein vertrauenswürdiges lokales Zielprojekt mit der restriktiven Standardko
 |---|---|---|
 | `view`, `propose` | Stand und Revision lesen, nächsten sinnvollen Kandidaten ermitteln. | Ein Vorschlag startet nichts und ist keine Freigabe. |
 | `intake`, `refine` | Tasks mit stabilen IDs aufnehmen, unfertige und noch nicht freigegebene Tasks präzisieren oder priorisieren. | Änderungen brauchen eine aktuelle Revision; der Speicher prüft IDs, Abhängigkeiten und Zustände. |
-| `aufgabe_anlegen` | Genau eine neue Aufgabe mit kürzerem Schema erfassen. | Dieselben Validierungen, Task-Rechte und Revisionsgrenzen wie bei der Sammelaufnahme. |
+| `aufgabe_anlegen` | Genau eine neue Aufgabe erfassen. `revision`, `id`, `title`, `scope`, `check`, `priority` und `depends_on` stehen auf derselben Ebene; kein umschließendes `task`-Objekt. | Dieselben Validierungen, Task-Rechte und Revisionsgrenzen wie bei der Sammelaufnahme. |
 | `progress`, `evidence` | Einen belegten Fortschritt, offene Frage oder Prüfbeleg erfassen. | Beginn setzt die separate menschliche Freigabe voraus. Der Prüfungsbefehl wird nur als Text gespeichert, nie ausgeführt. |
 | `archive` | Bereits menschlich abgenommene Aufgaben archivieren. | Behaupteter Testerfolg allein genügt nicht. Kein automatischer Folgeschritt. |
 

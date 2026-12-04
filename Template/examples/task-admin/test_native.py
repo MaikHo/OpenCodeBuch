@@ -124,9 +124,12 @@ def main():
                                  "reference": "SYN-ART-1", "note": "Fixture-Beleg, kein echter Testlauf"}),
             "archiv": (TOOL, {"op": "archive", "revision": 8, "id": "T-001"}),
             "archiv_lesen": (TOOL, {"op": "view", "id": "T-001"}),
-            "einzel_fremdrolle": (EINZEL, {"revision": 9, "task": dict(tasks[0], id="T-051")}),
-            "einzel_aufnahme": (EINZEL, {"revision": 9, "task": dict(tasks[0], id="T-051")}),
-            "einzel_wiederholt": (EINZEL, {"revision": 10, "task": dict(tasks[0], id="T-051")}),
+            "einzel_fremdrolle": (EINZEL, dict(tasks[0], revision=9, id="T-051")),
+            "einzel_aufnahme": (EINZEL, dict(tasks[0], revision=9, id="T-051")),
+            "einzel_wiederholt": (EINZEL, dict(tasks[0], revision=10, id="T-051")),
+            "einzel_ohne_revision": (EINZEL, dict(tasks[0], id="T-052")),
+            "einzel_alter_stand": (EINZEL, dict(tasks[0], revision=9, id="T-052")),
+            "einzel_verschachtelt": (EINZEL, {"revision": 10, "task": dict(tasks[0], id="T-052")}),
 
         }
         subprocess.run(["git", "init", "-q"], env=env, cwd=project, check=True)
@@ -225,6 +228,11 @@ def main():
                 require("error" in case(api, "einzel_fremdrolle", "projekt-plan"), "Einzelaufnahme in falscher Rolle erlaubt")
                 require(case(api, "einzel_aufnahme") == {"added": ["T-051"], "revision": 10}, "Einzelaufnahme fehlt")
                 require(case(api, "einzel_wiederholt") == {"added": [], "revision": 10}, "Einzelaufnahme doppelt")
+                for name in ("einzel_ohne_revision", "einzel_alter_stand", "einzel_verschachtelt"):
+                    require("error" in case(api, name), f"{name}: ungültiger Antrag nicht abgewiesen")
+                state = engine_call("admin", {"op": "view"})
+                require(state["revision"] == 10 and not any(x["id"] == "T-052" for x in state["active"]),
+                        "Ungültige Einzelaufnahme hat die Akte geändert.")
                 require(case(api, "schrittgrenze")["revision"] == 10, "Leseschleife änderte die Akte")
                 repeat = [q for k, q in fixture.requests if k == "schrittgrenze"]
                 require(1 < len(repeat) <= 7 and repeat[-1].get("tool_choice") == "none",
