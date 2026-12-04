@@ -30,3 +30,12 @@ Quellen: [GitHub: sichere Verwendung von Actions](https://docs.github.com/en/act
 Die PR- und Push-Basis führt neben den vorhandenen Prüfungen die Ledger-CLI-Tests und die zwei Kontextmessungen aus. Der optionale manuelle Linux-Job umfasst zusätzlich echten Command-Dispatch, Review, Rollenübergang/Toolentscheidungen, explizite Skill-Ladung und unabhängige Kontext-Sessions mit lokaler deterministischer Fixture. Dieser Job braucht keine Credentials und misst keine Qualität eines echten LLM. Die neue Workflow-Datei muss auf dem Default-Branch verfügbar sein, bevor reguläres `workflow_dispatch` darüber zuverlässig genutzt werden kann; PR-/Push-Läufe sind davon getrennt.
 
 Die Smoke-Fälle sind auf Linux vor dem Einchecken ausgeführt worden. Erst konkrete GitHub-Run-URLs belegen die gehosteten Jobs und die anderen Plattformen; lokale YAML- und Bash-Prüfungen zählen nicht als deren Ausführung.
+
+## Gehostete Erstläufe
+
+Für den gepushten Workflow-Stand `79a98ed03b874886c484f96cd01391f8d5e6a20e` lief die Matrix tatsächlich auf GitHub:
+
+- [Pull-Request-Lauf 47436012759](https://github.com/MaikHo/OpenCodeBuch/actions/runs/47436012759): Ubuntu 24.04, macOS 15 und Windows-Skript-Smoke jeweils **success**.
+- [Push-Lauf 47436012856](https://github.com/MaikHo/OpenCodeBuch/actions/runs/47436012856): dieselben drei Jobs **success**.
+
+Der manuelle native Linux-Job wurde in beiden automatischen Runs erwartungsgemäß **übersprungen**. Die darin referenzierten nativen Testskripte wurden separat lokal mit dem gepinnten OpenCode v2.4.4 ausgeführt. Damit sind die ausgeführten Repository- und Windows-Skriptprüfungen plattformbezogen nachgewiesen; keine Aussage über native OpenCode-/Modellläufe auf macOS oder Windows.
