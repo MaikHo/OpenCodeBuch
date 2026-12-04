@@ -21,6 +21,17 @@
 | [#12](https://github.com/MaikHo/OpenCodeBuch/issues/12) Modelllabor | Fixture und Testmatrix früh festlegen. Reale Modellläufe erst sinnvoll, wenn #4/#9/#10/#11 einen überprüfbaren Ablauf liefern. | Provider-, Modell- und Umgebungsbeleg je Lauf oder ausdrücklich nicht ausgeführt. |
 | [#8](https://github.com/MaikHo/OpenCodeBuch/issues/8) Buch | Kapitel-Audit jetzt; endgültige Korrektur und DE/EN-Abnahme gegen die tatsächlich verifizierten Verträge. | Kapitelweise nachvollziehbare Belege, tiefe Beispiele und semantischer DE/EN-Abgleich. |
 
+## Ergebnisse dieser Runde
+
+- **#2 Navigation:** umgesetzt und geprüft. Voraussetzungen, beide Buchfassungen, neue/bestehende Projekte und alle zentralen Pfade sind direkt auffindbar.
+- **#3:** [alle 15 ursprünglichen Rollen](audit-03-agenten.md) erfasst. Eine wesentliche verlorene Grenze ist die Trennung von Code- und Arbeitsstands-Schreibrechten. `projekt-review` erhält kein Diff selbst aus Git; .NET-/C++-Prüfrubriken sind nur teilweise erhalten.
+- **#6:** [alle 20 ursprünglichen Commands](audit-06-commands.md) erfasst. Drei bestehende Primary-Commands mit echter v2.4.4-Command-Route und Loopback-Fixture auf Prompt- und Rollenwahl geprüft. Inventar und README-Entwurf sind unabhängige lesende Aufgaben, nicht Ersatznamen für einen aktiven Step.
+- **#7:** [alle zehn Kern-Skills, Beispiel-Skills und Autoren-Vorlage](audit-07-skills.md) erfasst. Fachregeln für Architekturbelege, .NET und Verifikation sind von doppelter Zustandsbuchhaltung getrennt bewertet.
+- **#8:** [kapitelweise Prüfliste beider Sprachen](audit-08-buch.md) mit Alt-Neu-Abgleich, konkreten Lücken und offenen Abnahmen.
+- **#10:** [Schutzgrenzen und isolierte Prüffälle](audit-10-governance.md). Der aktuelle Ablauf verwechselt Tool-Popup und menschliche Scope-Freigabe zwar nicht im Text, erzwingt deren Reihenfolge aber nicht technisch.
+
+Diese Audits sind keine Abnahme der Tickets #3/#6/#7/#8/#10 und noch keine Entscheidung, alle Empfehlungen umzusetzen.
+
 ## Entscheidungsregel
 
 Pro Fähigkeit zuerst den Vertrag benennen: Auslöser, Eingabe, Kontext, Rechte, Seiteneffekte, Ergebnis und Abnahme. Eine natürliche Integration kann einen alten Mechanismus ersetzen, aber nur wenn sie dieselbe benötigte Funktion nachvollziehbar erfüllt. Spezialwissen kann als optionaler Skill statt in einem zweiten Agenten leben; eine eigene Rolle ist sinnvoll, wenn sie einen messbaren Kontext-, Modell- oder Rechtevorteil liefert. Keine Zielzahl für Dateien.
