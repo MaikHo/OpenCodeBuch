@@ -11,3 +11,11 @@ Primary agents are roles for ongoing work; subagents isolate a subtask when help
 Delegation is deliberately optional. Split roles only when permissions, context, or output genuinely differ. Brief project instructions can capture C# or C++ conventions better than two families of duplicate workflow roles. Do not pin a role to a model unless the task provides evidence for that decision.
 
 **Check:** Use a harmless test file in a disposable repository to confirm that the planning role does not fulfill a write request. Inspect the selection, permissions, and artifacts of the review subagent separately. [Agent metadata](https://opencode.ai/docs/agents/) distinguishes, for example, `mode: primary` from `mode: subagent`.
+
+## Explicit Review Is Not Automatic Delegation
+
+OpenCode separates a **user-invoked command** from a **model-facing tool**. In the template, `/arbeit-review` with `subagent: true` starts a child session as `projekt-review` and returns the result to the unchanged primary role. The model cannot invoke another agent using the denied `subagent` tool. The review command therefore needs no general delegation grant. Role-specific rules do not replace checking global settings, deliberate session overrides (which a child may inherit), or trusted host commands.
+
+**Synthetic example:** In a disposable project, create `evidence/change.diff` and `evidence/verification.txt`. Record the reviewed commit, command actually run, exit code, and open verification gaps in the latter. With `/arbeit-review T-001; inspect evidence/change.diff and evidence/verification.txt`, the reviewer assesses the supplied evidence. Sanitize real excerpts before sharing and consider staged, unstaged, and new files separately. The reviewer has no shell to generate its own diff; missing evidence is not a passed test.
+
+**Run evidence:** The [runtime fixture](../maintainer/audit-11-review.md) used the real OpenCode 2.4.4 CLI to check the slash command's backend path, two native file reads, and result delivery. Edit and further model-facing delegation were unavailable in that setup. It did not test a live model or TUI rendering. Review findings do not authorize changes.

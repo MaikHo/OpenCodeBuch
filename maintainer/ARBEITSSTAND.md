@@ -25,9 +25,10 @@
 
 - **#2 Navigation:** umgesetzt und geprüft. Voraussetzungen, beide Buchfassungen, neue/bestehende Projekte und alle zentralen Pfade sind direkt auffindbar.
 - **#3:** [alle 15 ursprünglichen Rollen](audit-03-agenten.md) erfasst. Eine wesentliche verlorene Grenze ist die Trennung von Code- und Arbeitsstands-Schreibrechten. `projekt-review` erhält kein Diff selbst aus Git; .NET-/C++-Prüfrubriken sind nur teilweise erhalten.
-- **#6:** [alle 20 ursprünglichen Commands](audit-06-commands.md) erfasst. Drei bestehende Primary-Commands mit echter v2.4.4-Command-Route und Loopback-Fixture auf Prompt- und Rollenwahl geprüft. Inventar und README-Entwurf sind unabhängige lesende Aufgaben, nicht Ersatznamen für einen aktiven Step.
+- **#6:** [alle 20 ursprünglichen Commands](audit-06-commands.md) erfasst. Drei bestehende Primary-Commands mit echter v2.4.4-Command-Route und Loopback-Fixture auf Prompt- und Rollenwahl geprüft. Inventar und README-Entwurf lesend wiederhergestellt und beide tatsächlich über den nativen Session-Command-Endpunkt geprüft. Kein Edit/Shell/Subagent im Modellangebot. Übrige Teilaufgaben offen.
 - **#7:** [alle zehn Kern-Skills, Beispiel-Skills und Autoren-Vorlage](audit-07-skills.md) erfasst. Fachregeln für Architekturbelege, .NET und Verifikation sind von doppelter Zustandsbuchhaltung getrennt bewertet.
 - **#8:** [kapitelweise Prüfliste beider Sprachen](audit-08-buch.md) mit Alt-Neu-Abgleich, konkreten Lücken und offenen Abnahmen.
+- **#11:** [Review-Integrationstest](audit-11-review.md): Der bewusst gestartete Command erreichte genau einen Review-Child und lieferte das Ergebnis an den Parent. Der Child las die bereitgestellten Nachweise; Edit und weitere Delegation waren nicht verfügbar. Keine zusätzliche Freigabe und konsistente Anleitung in Template und beiden Sprachen.
 - **#10:** [Schutzgrenzen und isolierte Prüffälle](audit-10-governance.md). Der aktuelle Ablauf verwechselt Tool-Popup und menschliche Scope-Freigabe zwar nicht im Text, erzwingt deren Reihenfolge aber nicht technisch.
 
 Diese Audits sind keine Abnahme der Tickets #3/#6/#7/#8/#10 und noch keine Entscheidung, alle Empfehlungen umzusetzen.
@@ -43,4 +44,4 @@ Pro Fähigkeit zuerst den Vertrag benennen: Auslöser, Eingabe, Kontext, Rechte,
 3. Je Ticket eine nachvollziehbare Prüfliste führen. Befunde, Änderungen, Quellen und echte Ergebnisse als Kommentar im jeweiligen Issue festhalten. Nur schließen, wenn alle dortigen Akzeptanzkriterien erfüllt sind.
 4. Vor Merge immer getrennt lesen: statische Belege, Laufzeit-Fixture, interaktive menschliche Freigabe, echter Anbieter bzw. echtes Modell. Keine davon ersetzt die andere.
 
-**Nächster freier Arbeitsschritt:** Audit-Befunde für Rollen, Commands und Skills zusammenführen. Das Review-/Governance-Verhalten danach als technische Ausgangsbasis prüfen, bevor dauerhafte Zustands- oder Rollenentscheidungen implementiert werden. Die Hauptnavigation dokumentiert bis dahin die tatsächlich vorhandene Version, nicht geplante Fähigkeiten.
+**Nächster freier Arbeitsschritt:** Zuerst #10: Verhalten bei nicht erteilter Freigabe prüfen und lesende Vorschau / bewussten Rollenwechsel als Alternative absichern. Parallel nur unabhängig davon #4/#9 mit 20 synthetischen Tasks und einem kleinen sowie einem modularen Beispiel modellieren. Danach Rollen-, Command- und Skillentscheidungen gegen die neuen Verträge führen. Die Hauptnavigation dokumentiert bis dahin die tatsächlich vorhandene Version, nicht geplante Fähigkeiten.
