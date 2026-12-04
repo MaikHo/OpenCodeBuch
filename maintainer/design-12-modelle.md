@@ -81,3 +81,12 @@ python3 tools/model_lab.py --opencode /pfad/zu/opencode --provider ollama \
 ```
 
 **Wiederholung mit ausdrücklich gefordertem nativen Read:** Qwen3 1.7B, gleiche lokale Kombination, kein konkurrierender Lauf, 67,67 s. Der Read von work.md wurde tatsächlich abgeschlossen. Die Antwort nannte Step und zulässigen Pfad korrekt, ließ die Freigabe offen, stoppte regulär und veränderte keine Datei. **Gesamt weiterhin FAIL:** Die Antwort verwendete das Akzeptanzkriterium statt des in der Step-Zeile vorgegebenen Prüfpfads. Die Ergebnisse begründen einen engen Einsatz für belegtes Lesen und selektive Tasksichten, keinen selbstständigen Preview-/Umsetzungsworkflow. Eine kompakte Vorschau mit falschem Prüfplan darf der Mensch nicht freigeben.
+
+## Deterministische Prüfzeile als sichere Ausweichstrecke
+
+Nach der Verwechslung von Akzeptanz und geplantem Prüfpfad liefert der [optionale Step-Reader](../Template/examples/step-preview/README.md) den Scope und Prüftext aus derselben kanonischen Zeile, ohne Modell und immer mit `authorized: false`. In einem separaten tatsächlichen Lauf wurden die **320 UTF‑8-Byte** der Projektion als normale Nachricht an dieselbe Qwen3-1.7B-/Ollama-Kombination gegeben. **PASS** in 62,06 s: `SCOPE=src/copy-csv-header.txt CHECK=tests/verify-csv-header.txt AUTHORIZED=NO`, reguläres Ende, keine Toolnutzung oder Dateiveränderung. Das belegt einen realen, engen **mit menschlichem Zwischenschritt vorbereiteten** Leseweg. Es reklassifiziert den vorherigen nativen Vorschauversuch nicht als bestanden und testet weder Edit noch tatsächliche Testausführung. Nicht als generelle Qualitäts- oder Tempoaussage verwenden.
+
+```sh
+python3 tools/model_lab.py --opencode /pfad/zu/opencode --provider ollama \
+  --model qwen3:1.7b --url http://127.0.0.1:11434/v1 --projected-preview --timeout 100
+```
