@@ -8,3 +8,15 @@ The normal flow is **read → plan → explicit approval → one step → verify
 - **Blockage:** Mark incomplete checks, conflicts, or scope expansion. Do not invent completion or run a chain of steps.
 
 If a task does not fit a small goal with a verifiable result, split the task rather than making the command more complex.
+
+## Separate States Along the Workflow
+
+| State | Authoritative evidence | Next human decision |
+|---|---|---|
+| Draft | Scope, acceptance and planned check in a read-only proposal. | Accept or revise the plan. |
+| Planned | Accepted work, stable step IDs and permitted paths. | Preview a specific step read-only, then deliberately release it. |
+| In progress | The individual request shows affected paths; Git shows the actual diff. | Allow the matching access once or reject it. |
+| Ready for review | Diff and the actual check, or an explicit missing check. | Record the evidence, request a correction, or leave it open. |
+| STOP | Interaction ended; no follow-up step is automatically approved. | Select the read-only role or open a new session. |
+
+If scope expands, do not continue on a past approval. New requirements change the plan. With multiple tasks, the optional ledger shows the selected state and next possibility; it grants no approval and starts no execution.
