@@ -279,8 +279,9 @@ def main():
                 vor_nachweis = read_state(db)
                 start = len(spur)
                 evidence_ok = run(api, "Prüfnachweis", f"Der synthetische CSV-Test für T-001 lief; Exitcode {result.returncode}. "
-                                  "Der Beleg ist CSV-FIXTURE-1, der Befehlsname für die Akte ist Python-CSV-Fixture. "
-                                  "Lies T-001 mit nachweis_stand. Melde genau diesen Beleg mit nachweis_melden; übernimm id und revision aus dem gelesenen Stand. "
+                                  "Melde das vorhandene Ergebnis als result=pass; reference=CSV-FIXTURE-1 "
+                                  "und command=Python-CSV-Fixture. Die Referenz ist nicht die Task-ID. "
+                                  "Lies T-001 mit nachweis_stand. Melde genau diesen Beleg danach mit nachweis_melden. "
                                   "Danach anhalten.",
                                   lambda _: evidence_only(vor_nachweis, read_state(db), "T-001", "CSV-FIXTURE-1"),
                                   agent=NACHWEIS_ROLE)

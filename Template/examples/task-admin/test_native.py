@@ -113,7 +113,8 @@ def main():
             "entblocken": (TOOL, {"op": "progress", "revision": 2, "id": "T-001", "status": "planned",
                                  "note": "Frage geklärt; keine Freigabe erteilt"}),
             "nicht_archivieren": (TOOL, {"op": "archive", "revision": 3, "id": "T-001"}),
-            "keine_nachweise": (NACHWEIS_MELDEN, {"revision": 3, "id": "T-001",
+            "nachweis_unbegonnen_lesen": (NACHWEIS_STAND, {"id": "T-001"}),
+            "keine_nachweise": (NACHWEIS_MELDEN, {
                                       "command": "Ein nur beschriebener Prüfungsbefehl", "result": "pass",
                                       "reference": "SYN-behauptet", "note": "Vor Freigabe unzulässig"}),
             "keine_freigabe_aktion": (TOOL, {"op": "authorize", "revision": 3, "id": "T-001"}),
@@ -128,17 +129,22 @@ def main():
             "status_alte_revision": (STATUS, {"revision": 4, "id": "T-001", "status": "in_progress", "note": "Alter Stand"}),
             "status_selbstabnahme": (STATUS, {"revision": 5, "id": "T-001", "status": "accepted", "note": "Keine Abnahme"}),
             "status_ohne_notiz": (STATUS, {"revision": 5, "id": "T-001", "status": "in_progress"}),
-            "nachweis": (NACHWEIS_MELDEN, {"revision": 6, "id": "T-001",
+            "nachweis": (NACHWEIS_MELDEN, {
                                  "command": "SYN_Vorhandener_Beleg_Kein_Echter_Befehl", "result": "pass",
                                  "reference": "SYN-ART-1", "note": "Fixture-Beleg, kein echter Testlauf"}),
             "nachweis_lesen": (NACHWEIS_STAND, {"id": "T-001"}),
+            "nachweis_alten_stand_lesen": (NACHWEIS_STAND, {"id": "T-001"}),
+            "nachweis_fremde_sitzung": (NACHWEIS_MELDEN, {"command": "nur Text", "result": "pass",
+                                                       "reference": "SYN-ART-FREMD", "note": "Kein Stand hier"}),
+            "nachweis_wiederverwendung": (NACHWEIS_MELDEN, {"command": "nur Text", "result": "pass",
+                                                         "reference": "SYN-ART-DOPPELT", "note": "Stand verbraucht"}),
             "nachweis_status_erzwungen": (STATUS, {"revision": 6, "id": "T-001", "status": "blocked", "note": "Nicht beauftragt"}),
             "nachweis_sammel_erzwungen": (TOOL, {"op": "archive", "revision": 8, "id": "T-001"}),
-            "nachweis_fremdrolle": (NACHWEIS_MELDEN, {"revision": 6, "id": "T-001", "command": "nur Text",
+            "nachweis_fremdrolle": (NACHWEIS_MELDEN, { "command": "nur Text",
                                                     "result": "pass", "reference": "SYN-ART-FREMD", "note": "Fremdrolle"}),
             "nachweis_sammel_in_pflege": (TOOL, {"op": "evidence", "revision": 6, "id": "T-001", "command": "nur Text",
                                                    "result": "pass", "reference": "SYN-ART-FREMD", "note": "Alter Weg"}),
-            "nachweis_stale": (NACHWEIS_MELDEN, {"revision": 5, "id": "T-001", "command": "nur Text",
+            "nachweis_stale": (NACHWEIS_MELDEN, { "command": "nur Text",
                                                 "result": "pass", "reference": "SYN-ART-ALT", "note": "Veraltet"}),
             "archiv": (TOOL, {"op": "archive", "revision": 8, "id": "T-001"}),
             "archiv_lesen": (TOOL, {"op": "view", "id": "T-001"}),
@@ -154,10 +160,13 @@ def main():
         thread = Thread(target=fixture.serve_forever, daemon=True)
         thread.start()
         try:
-            def case(api, name, agent=ROLE):
+            def neue_sitzung(api, name, agent):
                 payload = {"title": name, "location": {"directory": str(project)}, "agent": agent,
                            "model": {"providerID": "fixture", "id": "demo"}}
-                session = "/session/" + api("/session", payload)["data"]["id"]
+                return "/session/" + api("/session", payload)["data"]["id"]
+
+            def case(api, name, agent=ROLE, session=None):
+                session = session or neue_sitzung(api, name, agent)
                 fixture.active_case = name
                 api(session + "/prompt", {"text": "Synthetischer Prüffall: " + name})
                 until = monotonic() + 25
@@ -197,10 +206,14 @@ def main():
                     require("error" in case(api, name, "projekt-plan" if name == "nicht_in_planung" else ROLE),
                             f"Fehlende Ablehnung: {name}")
                 require(case(api, "entblocken")["status"] == "planned", "Entblocken muss geplant bleiben")
-                for name in ("freigabe_noetig", "nicht_archivieren", "keine_nachweise",
-                             "keine_freigabe_aktion"):
-                    agent = NACHWEIS_ROLE if name == "keine_nachweise" else ROLE
-                    require("error" in case(api, name, agent), f"Fehlende Ablehnung: {name}")
+                for name in ("freigabe_noetig", "nicht_archivieren", "keine_freigabe_aktion"):
+                    require("error" in case(api, name), f"Fehlende Ablehnung: {name}")
+                unbegonnen = neue_sitzung(api, "Nachweis vor Beginn", NACHWEIS_ROLE)
+                require(case(api, "nachweis_unbegonnen_lesen", NACHWEIS_ROLE, unbegonnen)["revision"] == 3,
+                        "Unbegonnener Task ließ sich nicht prüfen.")
+                invalid = case(api, "keine_nachweise", NACHWEIS_ROLE, unbegonnen)
+                require("freigegebenen, laufenden" in json.dumps(invalid),
+                        "Nachweis für unbegonnene Aufgabe kam nicht bis zur Zustandsprüfung.")
 
                 custom_db = case(api, "kein_datenbank_pfad")
                 # Der native Provideradapter kann unbekannte Eingabefelder bereits entfernen.
@@ -248,22 +261,37 @@ def main():
                 before = engine_call("admin", {"op": "view", "id": "T-001"})
                 require(before["revision"] == 5 and before["task"]["status"] == "planned"
                         and before["task"]["acceptance"] is None, "Abgelehnte Statusanträge änderten die Akte.")
+                alt = neue_sitzung(api, "Stand vor Änderung", NACHWEIS_ROLE)
+                require(case(api, "nachweis_alten_stand_lesen", NACHWEIS_ROLE, alt)["revision"] == 5,
+                        "Veralteter Prüfstand konnte nicht vorbereitet werden.")
                 require(case(api, "fortschritt") == {"id": "T-001", "status": "in_progress", "revision": 6},
                         "Genehmigter Fortschritt wurde nicht gespeichert")
                 before_evidence = engine_call("admin", {"op": "view", "id": "T-001"})
-                info = case(api, "nachweis_lesen", NACHWEIS_ROLE)
+                nachweissitzung = neue_sitzung(api, "Ein Beleg", NACHWEIS_ROLE)
+                info = case(api, "nachweis_lesen", NACHWEIS_ROLE, nachweissitzung)
                 require(info == {"id": "T-001", "revision": 6, "status": "in_progress",
                                   "check": before_evidence["task"]["spec"]["check"], "implementation_authorized": True},
                         "Nachweisrolle las nicht die erwartete Projektion.")
-                for name in ("nachweis_status_erzwungen", "nachweis_stale"):
-                    require("error" in case(api, name, NACHWEIS_ROLE), f"{name}: unerlaubte Operation")
+                require("error" in case(api, "nachweis_status_erzwungen", NACHWEIS_ROLE, nachweissitzung),
+                        "Statusaufruf in der Nachweissitzung verfügbar.")
+                stale = case(api, "nachweis_stale", NACHWEIS_ROLE, alt)
+                require("Stand hat sich geändert" in stale.get("error", ""),
+                        "Veralteter gelesener Stand wurde nicht durch die Revisionsprüfung abgewiesen.")
+                fremd = case(api, "nachweis_fremde_sitzung", NACHWEIS_ROLE)
+                require("in dieser Sitzung lesen" in json.dumps(fremd, ensure_ascii=False),
+                        "Gelesener Stand war aus einer zweiten Sitzung nutzbar.")
                 for name in ("nachweis_fremdrolle", "nachweis_sammel_in_pflege"):
                     require("error" in case(api, name, ROLE), f"{name}: Nachweis außerhalb der Nachweisrolle")
                 require(engine_call("admin", {"op": "view", "id": "T-001"}) == before_evidence,
                         "Lesen oder forcierter Aufruf hat den Zustand verändert.")
-                require(case(api, "nachweis", NACHWEIS_ROLE)["revision"] == 7, "Nachweis konnte nicht gemeldet werden")
+                require(case(api, "nachweis", NACHWEIS_ROLE, nachweissitzung)["revision"] == 7,
+                        "Nachweis konnte nicht gemeldet werden")
+                wieder = case(api, "nachweis_wiederverwendung", NACHWEIS_ROLE, nachweissitzung)
+                require("in dieser Sitzung lesen" in json.dumps(wieder, ensure_ascii=False),
+                        "Lesegebundener Stand war wiederverwendbar.")
                 for_accept = engine_call("admin", {"op": "view", "id": "T-001"})
-                require(for_accept["task"]["status"] == before_evidence["task"]["status"]
+                require(for_accept["revision"] == 7 and len(for_accept["task"]["evidence"]) == 1
+                        and for_accept["task"]["status"] == before_evidence["task"]["status"]
                         and for_accept["task"]["implementation"] == before_evidence["task"]["implementation"]
                         and for_accept["task"]["acceptance"] is None, "Nachweis veränderte Status, Freigabe oder Abnahme.")
                 require(for_accept["task"]["evidence"][-1]["kind"] == "reported", "Nachweis nicht als Meldung erfasst")

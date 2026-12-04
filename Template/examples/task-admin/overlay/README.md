@@ -20,10 +20,12 @@ Für ein vertrauenswürdiges lokales Zielprojekt mit der restriktiven Standardko
 | `aufgabe_anlegen` | Genau eine neue Aufgabe erfassen. `revision`, `id`, `title`, `scope`, `check`, `priority` und `depends_on` stehen auf derselben Ebene; kein umschließendes `task`-Objekt. | Dieselben Validierungen, Task-Rechte und Revisionsgrenzen wie bei der Sammelaufnahme. |
 | `aufgabe_status_setzen` | Status einer einzelnen Aufgabe anhand von Revision, ID, Status und Begründung pflegen. | Gleiches `progress`-Verhalten wie in der Sammelschnittstelle. Kein Beginn ohne separate Freigabe und keine Selbstabnahme. |
 | `progress` | Einen belegten Fortschritt oder eine offene Frage erfassen. | Beginn setzt die separate menschliche Freigabe voraus. |
-| `nachweis_stand`, `nachweis_melden` | In der Nachweisrolle Revision und Prüfplan lesen und einen vorhandenen Beleg speichern. | Keine Statusänderung, Archivierung oder Abnahme. Prüfungsbefehl bleibt Text und wird nie ausgeführt. |
+| `nachweis_stand`, `nachweis_melden` | In der Nachweisrolle einen Task lesen und darauf einen vorhandenen Beleg speichern. Task-ID und Revision stammen aus genau diesem gelesenen Stand. | Einmalig und nur in derselben Sitzung nutzbar. Keine Statusänderung, Archivierung, Abnahme oder Testausführung. |
 | `archive` | Bereits menschlich abgenommene Aufgaben archivieren. | Behaupteter Testerfolg allein genügt nicht. Kein automatischer Folgeschritt. |
 
 **Außer Reichweite:** `authorize`, `accept` und `revoke` sind keine Werkzeugoperationen. Der getrennte menschliche Weg ist in der [Hauptanleitung](../README.md) beschrieben. Das Plugin ruft ohne Shell immer denselben lokalen Python-Pfad und immer die administrative Betriebsart `admin` auf. Kein Modellparameter wählt Prozess, Skript, Arbeitsverzeichnis oder SQLite-Datei. Der SQLite-Pfad bleibt `.project/tasks.sqlite`. Bei einem abgelehnten alten Stand, Timeout oder einer unvollständigen Antwort erneut lesen, bevor über eine Wiederholung entschieden wird.
+
+Der Nachweisstand liegt nur im Speicher des Plug-ins und verfällt nach fünf Minuten. Bei neuer Sitzung, Neustart, Verbrauch oder Konflikt muss die KI erneut lesen. Die lokale Akte prüft die ursprünglich gelesene Revision beim Schreiben; die Rolle kann nie ohne neuen Lesevorgang still auf eine inzwischen aktuelle Revision ausweichen.
 
 ## Vertrauensgrenze und Nachweis
 

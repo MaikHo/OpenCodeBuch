@@ -144,6 +144,8 @@ export default Plugin.define({
     const cwd = ctx.location.directory
     // Kein projektübergreifender Zugriff aus einer anderen Server-Location.
     if (ctx.location.workspaceID) return
+    // Nur ein zuvor in derselben Sitzung gelesener Stand ist für eine Meldung verwendbar.
+    const nachweisStand = new Map<string, { id: string; revision: number; expires: number }>()
     await ctx.tool.transform((editor) => {
       editor.add({
         name: NAME,
@@ -227,10 +229,20 @@ export default Plugin.define({
             source: { type: "tool", messageID: call.messageID, id: call.id },
             action: NACHWEIS_STAND, resources: ["view"], save: [],
           })
+          const session = String(call.sessionID)
+          nachweisStand.delete(session)
           const content = await admin(cwd, q, call.signal)
           const data = JSON.parse(content)
           if ("error" in data) return { content }
           const { task } = data
+          if (!Number.isSafeInteger(data.revision) || data.revision < 0 || task.spec.id !== q.id) {
+            throw new Error("Der gelesene Task-Stand konnte nicht zugeordnet werden.")
+          }
+          if (nachweisStand.size >= 64) {
+            const oldest = nachweisStand.keys().next()
+            if (!oldest.done) nachweisStand.delete(oldest.value)
+          }
+          nachweisStand.set(session, { id: task.spec.id, revision: data.revision, expires: Date.now() + 300_000 })
           return { content: JSON.stringify({ revision: data.revision, id: task.spec.id, status: task.status,
             check: task.spec.check, implementation_authorized: task.implementation !== null }) }
         },
@@ -241,19 +253,30 @@ export default Plugin.define({
         options: { codemode: false },
         input: {
           type: "object", additionalProperties: false,
-          required: ["revision", "id", "command", "result", "reference", "note"],
-          properties: { revision, id: { ...id, description: "Task-ID aus der Antwort von nachweis_stand." },
-            command: { type: "string", description: "Befehl als Text; wird nicht ausgeführt." },
-            result: { type: "string", enum: ["pass", "fail", "not_run"] }, reference: string, note: string },
+          required: ["command", "result", "reference", "note"],
+          properties: { command: { type: "string", description: "Befehl als Text; wird nicht ausgeführt." },
+            result: { type: "string", enum: ["pass", "fail", "not_run"], description: "Gemeldetes Ergebnis: pass bei bestandenem Test, fail bei Fehlschlag, not_run ohne Ausführung." },
+            reference: { ...string, description: "Referenz des Belegs, niemals die Task-ID." }, note: string },
         },
         execute: async (input, call) => {
           if (String(call.agent) !== NACHWEIS_ROLE) throw new Error("Werkzeug nur in der Nachweisrolle.")
-          const q = query({ ...(input as Record<string, unknown>), op: "evidence" })
+          const fieldsFromModel = input as Record<string, unknown>
+          if (Object.hasOwn(fieldsFromModel, "id") || Object.hasOwn(fieldsFromModel, "revision")) {
+            throw new Error("Task und Revision werden aus dem gelesenen Nachweisstand übernommen.")
+          }
           await ctx.permission.assert({
             sessionID: call.sessionID, agent: call.agent,
             source: { type: "tool", messageID: call.messageID, id: call.id },
             action: NACHWEIS_MELDEN, resources: ["evidence"], save: [],
           })
+          const session = String(call.sessionID)
+          const stand = nachweisStand.get(session)
+          if (!stand || stand.expires <= Date.now()) {
+            nachweisStand.delete(session)
+            throw new Error("Zuerst den Task mit nachweis_stand in dieser Sitzung lesen.")
+          }
+          const q = query({ ...fieldsFromModel, id: stand.id, revision: stand.revision, op: "evidence" })
+          nachweisStand.delete(session)
           return { content: await admin(cwd, q, call.signal) }
         },
       })
