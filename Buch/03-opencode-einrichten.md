@@ -8,3 +8,9 @@
 ## Welche Konfiguration gehört wohin?
 
 Die Projektdatei `opencode.json` enthält gemeinsam nachvollziehbare Regeln. Persönliche Provider- und Modellwahl gehören in eigene Einstellungen; verwaltete Regeln haben höhere Priorität. OpenCode führt Einstellungen aus mehreren Quellen zusammen. Deshalb ist die Versionierung des Projekts notwendig, aber keine Garantie für identisches Verhalten auf jedem Rechner. Entscheidend ist der Test der **effektiven** Konfiguration. Siehe [Konfigurationsreihenfolge](https://opencode.ai/docs/config/).
+
+## Installation ist nicht gleich Konfiguration
+
+Stimmen Versionsnummer und erwarteter Client nicht, suche zuerst nach einer zweiten Installation im Pfad. Die V1- und V2-CLI heißen beide `opencode`, haben aber unterschiedliche native Konfigurationsformen und Plugin-Verträge. Anbieterzugang und Projektberechtigungen nicht gemeinsam migrieren: Erst eine isolierte Installation mit Wegwerfprojekt prüfen, dann eigene Konfigurationsschichten gezielt vergleichen.
+
+Die V2-Konfiguration wird aus persönlichen, projektbezogenen und gegebenenfalls verwalteten Quellen gebildet. Eine Repository-Datei allein beweist weder einen effektiven Denial noch, dass im Benutzerprofil keine externen Integrationen aktiv sind. `opencode debug config` zeigt beteiligte Konfigurationsquellen; `opencode debug agents` zeigt wirksame Rollen. Diese Ausgaben nur lokal prüfen und keine Geheimnisse oder privaten Pfade ungeprüft veröffentlichen. Danach Rolle, Command und einen erlaubten harmlosen Read praktisch prüfen. Quellen: [V2-Konfiguration](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/config.mdx), [V1-Migration](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/migrate-v1.mdx).

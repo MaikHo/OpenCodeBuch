@@ -8,3 +8,9 @@
 ## Where configuration belongs
 
 Project `opencode.json` holds rules that should be visible to collaborators. Personal provider and model selections belong in personal settings; managed rules have higher precedence. OpenCode combines several sources. Versioning the project is necessary but does not guarantee identical behavior on every machine. Test the **effective** configuration. See [configuration precedence](https://opencode.ai/docs/config/).
+
+## Installation Is Not Configuration
+
+If the reported version is not the expected client, first check for another installation on the search path. Both V1 and V2 call their CLI `opencode`, but their native configuration shapes and plugin contracts differ. Do not migrate provider access and project permissions together: first verify an isolated installation with a disposable project, then compare your configuration layers deliberately.
+
+V2 configuration comes from personal, project and potentially managed sources. A repository file alone neither proves an effective deny nor proves that the user profile lacks external integrations. `opencode debug config` shows participating configuration sources and `opencode debug agents` shows resolved roles. Inspect locally; do not publish secrets or private paths from those outputs. Then test the role, command and one allowed, harmless read. Sources: [V2 configuration](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/config.mdx), [V1 migration](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/migrate-v1.mdx).
