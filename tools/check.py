@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "Template"
 VERSION = "2.4.4"
 ROLES = {"projekt-plan": "primary", "projekt-step": "primary", "projekt-review": "subagent"}
-COMMANDS = {"arbeit-plan", "arbeit-status", "arbeit-step", "arbeit-ausfuehren", "arbeit-review", "repo-inventory", "readme-draft"}
+COMMANDS = {"arbeit-plan", "arbeit-status", "arbeit-step", "arbeit-ausfuehren", "arbeit-review", "repo-inventory", "readme-draft",
+            "analyze", "bug-dataflow", "project-context", "git-checkpoint", "arbeit-abschluss"}
 SKILLS = {"step-workflow", "review-evidence"}
 MARKER = "OPENCODE_BOOK_FIXTURE_OK"
 LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\(([^\s()]+)(?:\s+\"[^\n]*\")?\)")

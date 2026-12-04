@@ -62,7 +62,12 @@ with tempfile.TemporaryDirectory() as td, ThreadingHTTPServer(("127.0.0.1",0), F
                 ("arbeit-step","T-999","T-999","projekt-plan"),
                 ("arbeit-ausfuehren","T-999","T-999","projekt-step"),
                 ("repo-inventory","AUDIT-INVENTORY-112","AUDIT-INVENTORY-112","projekt-plan"),
-                ("readme-draft","AUDIT-README-113","AUDIT-README-113","projekt-plan")):
+                ("readme-draft","AUDIT-README-113","AUDIT-README-113","projekt-plan"),
+                ("analyze","AUDIT-ANALYSIS-114","AUDIT-ANALYSIS-114","projekt-plan"),
+                ("bug-dataflow","AUDIT-DATAFLOW-115","AUDIT-DATAFLOW-115","projekt-plan"),
+                ("project-context","AUDIT-CONTEXT-116","AUDIT-CONTEXT-116","projekt-plan"),
+                ("git-checkpoint","AUDIT-GIT-117","AUDIT-GIT-117","projekt-plan"),
+                ("arbeit-abschluss","AUDIT-CLOSEOUT-118","AUDIT-CLOSEOUT-118","projekt-plan")):
                 _,resp=request("/session",{"title":name,"location":{"directory":str(project)},"agent":"projekt-plan","model":{"providerID":"fixture","id":"demo"}})
                 sid=resp["data"]["id"]
                 previous=len(llm.requests)
@@ -76,7 +81,7 @@ with tempfile.TemporaryDirectory() as td, ThreadingHTTPServer(("127.0.0.1",0), F
                 relevant=llm.requests[previous:]
                 requests=[d for d in relevant if needed in json.dumps(d["messages"],ensure_ascii=False)]
                 assert requests,name
-                if name in {"arbeit-step","repo-inventory","readme-draft"}:
+                if role == "projekt-plan":
                     for recorded in requests:
                         tool_names={t.get("function",{}).get("name") for t in recorded.get("tools",[])}
                         assert "read" in tool_names, tool_names

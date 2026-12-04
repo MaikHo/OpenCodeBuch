@@ -13,3 +13,5 @@ A custom command is a named prompt in `.opencode/commands/`, not a shell alias o
 | `/arbeit-review` | Start a read-only review subagent with the diff and evidence. | Fix, commit, or merge. |
 
 Named workflows reduce operational mistakes. Too many nearly identical commands move complexity into the interface. Do not use shell substitution for mandatory core command preconditions: read first, describe expected behavior, then invoke a narrowly scoped, verified tool if needed. [Native command fields](https://opencode.ai/docs/commands/) include `agent` and `subagent` (`subtask` is the old alias).
+
+Independent read-only entries include `/analyze` (bounded findings), `/bug-dataflow` (trace a symptom along an evidenced path), `/project-context` (grounded context draft), `/git-checkpoint` (review supplied Git evidence), and `/arbeit-abschluss` (verify acceptance and actual evidence). These commands need no additional state type and run neither shell nor closeout mutations. With the optional ledger, a human closes work using its explicit write CLI action; the read-only command does not duplicate status.
