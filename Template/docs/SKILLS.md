@@ -1,20 +1,5 @@
-# OpenCode Skills im Template
+# Skills bedarfsgerecht laden
 
-Skills liegen unter `.opencode/skills/<name>/SKILL.md`. Sie sind wiederverwendbare Regeln, keine Commands und keine autonomen Agenten.
+`step-workflow` bündelt den Ablauf eines freigegebenen Kleinschritts. `review-evidence` strukturiert Befunde und trennt beobachtete Tatsachen von offenen Prüfungen. Die Beschreibung dient der Auswahl; die Datei `SKILL.md` wird erst geladen, wenn der Skill benötigt und zugelassen wird.
 
-| Skill | Zweck |
-|---|---|
-| `change-governance` | Scope, Freigaben, kleine Diffs und Sicherheitsgrenzen |
-| `context-control` | Start mit `activeContext`/`current.yaml`/aktiver Spec+Plan; nur benötigten Context laden |
-| `work-checkpoint` | einen real verifizierten Step vollständig persistieren |
-| `resume-work` | Zustand rekonstruieren und nächsten Step nur anzeigen, nicht automatisch starten |
-| `architecture-knowledge` | `observed`, `decided`, `unknown`, `conflict` mit Evidence/Quelle sauber trennen |
-| `workflow-guide` | Bedienungsfragen aus der Repository-Dokumentation beantworten |
-| `project-context` | `.project/` gezielt lesen und dauerhaftes Wissen bewusst pflegen |
-| `small-step-workflow` | genau ein Problem pro Step; nach Abschluss STOP |
-| `git-checkpoint` | Git-Diff vor einem bewussten Benutzer-Commit prüfen |
-| `code-review` | allgemeine read-only Review-Regeln |
-
-## Wichtig
-
-Ein Skill darf die Agenten-Permissions nicht umgehen. Wenn ein Agent read-only ist, macht ein Skill ihn nicht schreibend.
+Die ID kommt aus dem Pfad `.opencode/skills/<id>/SKILL.md`, nicht aus einem Anzeigenamen. Eine zentrale Schutzregel gehört in `AGENTS.md` und, soweit technisch ausdrückbar, in die tatsächlichen [Permissions](PermissionTools.md), nicht ausschließlich in optionalen Skill-Text. Details: [OpenCode v2.4.4 Skills](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/skills.mdx).

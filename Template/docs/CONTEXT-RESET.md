@@ -1,53 +1,7 @@
-# Context-Reset und Fortsetzen
+# Context-Reset
 
-## Grundsatz
+`/compact` fasst älteren Chatkontext zusammen. Es ist verlustbehaftet, räumt den gespeicherten Verlauf nicht weg und verkleinert feste Instruktionen oder Tool-Schemas nicht. Bei kleinen Modellen helfen meist wenige Tools, knappe Dateiausschnitte und ein fest umrissener Schritt mehr als ein weiteres Zusammenfassen.
 
-Nicht den Chat retten. Den Arbeitszustand retten.
+Für einen **Neustart ohne vorherigen Chat**: Git-Stand prüfen, `AGENTS.md`, `.project/context.md` und `.project/work.md` lesen, mit `/arbeit-status` abgleichen. Beim nächsten Schritt eine aktuelle Freigabe einholen. Ein gespeicherter Timeout oder offener Schritt ist kein Auftrag zum Wiederholen. Bei einem möglicherweise bereits ausgeführten Seiteneffekt erst prüfen, bevor man neu startet.
 
-## Vor einem Context-Reset
-
-```text
-/context-compact
-```
-
-Der Command liest nur:
-
-1. `AGENTS.md`,
-2. `activeContext.md`,
-3. `current.yaml`,
-4. aktiven Plan,
-5. letzten Checkpoint,
-6. nur zusätzlich nötige Dateien.
-
-Er zeigt einen `RESUME.md`-Vorschlag und schreibt ihn erst nach `Übernehmen`.
-
-## Neue Session
-
-```text
-/work-continue
-```
-
-Startreihenfolge:
-
-```text
-AGENTS.md
-→ activeContext.md
-→ current.yaml
-→ aktiver Plan
-→ letzter Checkpoint
-→ RESUME.md
-```
-
-Danach wird der nächste mögliche Step angezeigt und **gestoppt**. Eine neue Benutzerfreigabe ist erforderlich.
-
-## Was nicht gespeichert wird
-
-- Chatverlauf,
-- verworfene Gedanken,
-- vollständige Tool-Ausgaben,
-- große Codekopien,
-- triviale Informationen, die aus dem Repository direkt ableitbar sind.
-
-## Konflikte
-
-Wenn Resume, Dashboard, Plan und Repository nicht zusammenpassen, gilt die Source-of-Truth-Hierarchie aus `.project/README.md`. Bei Dateiänderungen ist Git-Diff die technische Wahrheit. Nicht raten.
+[Offizielle Compaction-Dokumentation im Ziel-Tag](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/compaction.mdx).

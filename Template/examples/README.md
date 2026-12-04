@@ -1,8 +1,7 @@
-# Praxisbeispiele
+# Optionale Praxisbeispiele
 
-Diese Beispiele gehören nicht zwingend zum Kern-Workflow. Sie zeigen, wie sich das Prinzip auf spezielle Aufgaben anwenden lässt.
+- [Text in Chunks verarbeiten](chunked-processing/README.md): deterministisch teilen, Teilergebnisse ablegen, erwartete Liste prüfen und zusammenführen.
+- [OCR-/Präsentationsbeispiel](chunked-processing/full-example/README.md): optionaler formatbezogener Altbestand, getrennte Abhängigkeiten und Eingaben erforderlich.
+- [Wissenssynthese](knowledge-synthesis-workflow/README.md): optionale Skills für Quelleneingang, je ein Thema und Abschlussprüfung. Vor Übernahme bewusst prüfen, nicht stillschweigend in das Kern-Template kopieren.
 
-- `chunked-processing/` – große Eingaben deterministisch vorbereiten und nur in kleinen Ausschnitten an das Modell geben.
-- `knowledge-synthesis-workflow/` – Quellen kontrolliert aufnehmen, thematisch verdichten und erst danach finalisieren.
-
-Beide Beispiele folgen demselben Grundsatz wie der Haupt-Workflow: klassische Skripte erledigen deterministische Arbeit; das LLM bekommt nur den Kontext, den es für die aktuelle Entscheidung wirklich benötigt.
+Beispiele nur mit Testmaterial in einer Wegwerfkopie ausprobieren. Sie werden vom Kern weder geladen noch gestartet.

@@ -1,99 +1,26 @@
-# Entwicklung des kontrollierten OpenCode-Templates
+# Migration zum OpenCode-v2-Template
 
-## Ziel
+## Beibehalten
 
-Der Workflow wurde schrittweise so aufgebaut, dass lange Aufgaben und begrenzte Modellkontexte nicht vom Chatverlauf abhängig sind. Dieses Dokument erklärt die heute vorhandenen Schichten; es definiert keinen zusätzlichen Workflow.
+Baby Steps, Spec → Plan → Step, explizite menschliche Freigabe, ein überprüfbarer Stopp, dauerhafter Arbeitszustand, lokale und Cloud-Modelle, Git als Nachweis. Die Sprache des Projekts bestimmt Build und Tests, nicht die Namen der Agenten.
 
-## Beibehaltene Grundsätze
+## Überführen statt doppelt pflegen
 
-- `AGENTS.md` bleibt zentrale Governance-Datei.
-- Alle mitgelieferten Agenten sind Primary Agents; `task` ist gesperrt.
-- Keine automatische Agenten-Kaskade.
-- Schreiboperationen bleiben kontrolliert.
-- Commit und Push werden nicht automatisiert.
-- Bestehende Technologie- und Architekturentscheidungen werden respektiert.
-- Eine Freigabe gilt nur für genau einen genannten Step.
+| Alt | Neu |
+|---|---|
+| .NET-/C++-Agentenfamilien | Kleine Rollen nach Befugnis; tatsächliche Technologieregeln im Projektkontext |
+| `/create-spec-to-plan`, `/work-start` | `/arbeit-plan`, akzeptierten Plan bewusst in die Arbeitsakte übernehmen |
+| `/work-status`, `/work-continue` | `/arbeit-status`; anschließend unabhängige Freigabe |
+| `/next-step`, `/complete-step`, `/review-step` | `/arbeit-step <ID>` und `/arbeit-review`; reale Verifikation und STOP |
+| `/context-compact` | Native `/compact` und versionierte Arbeitsdateien |
+| `activeContext.md`, `current.yaml`, `RESUME.md`, Checkpoints | Stabiler Kontext und eine führende Arbeitsakte; Git-Verlauf statt Kopien |
+| V1-Provider-Komplettkonfigurationen | Native V2-Policy plus getrennte optionale Provider-Fragmente |
 
-## Persistenter Projektzustand
+## Sicher umstellen
 
-`.project/` trennt dauerhaftes Projektwissen vom aktuellen Arbeitszustand:
+1. Alten Zustand committen oder nachweisbar sichern; laufende Aufgaben nicht verwerfen.
+2. Aktive Spec, Plan, erlaubte Pfade, Status und Belege nach `.project/work.md` übertragen. Stabile Fakten nach `.project/context.md` übernehmen; unbekannte Gründe nicht ergänzen.
+3. Alte Command-/Agent-Namen aus aktiven Ordnern entfernen. Bewusst beibehaltene Erweiterungen erst nach Revisions- und Rechteprüfung wieder hinzufügen.
+4. Effektive Konfiguration und einen neuen lesenden Einstieg prüfen, bevor eine Schreibrolle benutzt wird.
 
-```text
-.project/
-├── README.md
-├── activeContext.md
-├── context/
-├── specs/
-├── plans/
-└── work/
-```
-
-Die Source-of-Truth-Regeln stehen verbindlich in `.project/README.md`.
-
-## Spec → Plan → Step
-
-Größere .NET-Änderungen können über `/create-spec-to-plan` vorbereitet werden. Spec und Plan werden separat freigegeben. Erst danach aktiviert `/work-start` den persistenten Work-State. Der erste Step startet nicht automatisch.
-
-## Skills
-
-Die querschnittlichen Regeln sind in Skills gekapselt:
-
-- `change-governance`
-- `context-control`
-- `work-checkpoint`
-- `resume-work`
-- `architecture-knowledge`
-- `workflow-guide`
-- `project-context`
-- `small-step-workflow`
-- `git-checkpoint`
-- `code-review`
-
-Skills ergänzen Agenten, überschreiben aber keine Permissions.
-
-## Workflow-Agenten
-
-- `workflow-guide-agent` beantwortet Bedienungsfragen und empfiehlt eine passende Agentenfamilie.
-- `workflow-syncer` darf ausschließlich persistenten Zustand unter `.project/` synchronisieren.
-
-Technologiespezifische Rollen tragen ihren Stack im Namen (`net-*`, `cpp-*`).
-
-## Context-Strategie
-
-Nicht:
-
-```text
-alten Chat rekonstruieren
-+ gesamtes Repository neu lesen
-+ abgeschlossene Arbeit wiederholen
-```
-
-Sondern:
-
-```text
-AGENTS.md
-+ activeContext.md
-+ current.yaml
-+ aktive Spec / aktiver Plan
-+ letzter Checkpoint
-+ RESUME.md
-+ nur relevante Dateien
-```
-
-`next_step` beschreibt lediglich den logisch möglichen nächsten Step und autorisiert ihn nicht.
-
-## Abschluss eines Steps
-
-Nach realer Verifikation wird ein Step in dieser Reihenfolge persistiert:
-
-```text
-aktiver Plan
-→ Checkpoint
-→ current.yaml
-→ activeContext.md
-→ RESUME.md
-→ CHANGELOG.md
-→ STOP
-```
-
-Damit bleiben Chat, Modell und Session austauschbar, während der relevante Arbeitszustand im Repository erhalten bleibt.
+Vorherige Dateien sind im [Ausgangscommit](https://github.com/MaikHo/OpenCodeBuch/tree/4350e6f370383551d1faf61fc902e8fcce98a698) abrufbar. Die [offizielle V1-Migration](https://opencode.ai/docs/migrate-v1/) erklärt Kompatibilitätsgrenzen, insbesondere alte Plugin-Implementierungen.

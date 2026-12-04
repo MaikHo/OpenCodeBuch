@@ -1,171 +1,28 @@
-# Quickstart – OpenCode Workflow Template
+# Quickstart
 
-Für das tägliche Nachschlagen siehe [BENUTZERHANDBUCH.md](BENUTZERHANDBUCH.md). Die vollständige Zuständigkeitsmatrix steht in [DATEI-REFERENZ.md](DATEI-REFERENZ.md).
+## 1. Version prüfen
 
-## 1. Template übernehmen
+`opencode --version` muss für diese Anleitung OpenCode 2 anzeigen; Zielstand ist **v2.4.4**. Die offizielle [Installation](https://opencode.ai/docs/) beschreibt die verfügbaren Plattformen. Wer bewusst npm nutzt, kann `npm install -g @opencode/cli@2.4.4` verwenden. Das V1-Paket heißt anders. V1 und V2 verwenden gemeinsame Konfigurationsorte; vor der Migration den bisherigen Zustand sichern.
 
-Übernimm die Workflow-Dateien aus `Template/` in dein Projektrepository. In einem bestehenden Repository vorhandene `README.md`, `.gitignore` und `AGENTS.md` nicht blind überschreiben, sondern bewusst zusammenführen. Passe danach zuerst an:
+## 2. In einem Testrepository übernehmen
 
-```text
-AGENTS.md
-.project/projekt.md
-.project/architecture.md
-.project/tech.md
-.project/entscheidungen.md
+Zuerst in einem eigenen, kleinen Git-Testprojekt ohne Secrets ausprobieren. Kopiere `AGENTS.md`, `opencode.json`, `.opencode/` und `.project/` aus `Template/` in die Projektwurzel; versteckte Verzeichnisse nicht vergessen. In einem vorhandenen Projekt nicht blind kopieren: Regeln, gleichnamige Agenten, bestehende Permissions und `.gitignore` bewusst zusammenführen. `config/`, `examples/`, `docs/` und `scripts/` sind optional.
+
+Prüfe vom Zielprojekt aus:
+
+```sh
+opencode debug config
+opencode debug agents
 ```
 
-Unbekannte Informationen bleiben unbekannt. Keine Gründe erfinden.
+Die Ausgabe kann lokale Einstellungen enthalten; nicht ungeprüft öffentlich teilen. Kontrolliere Standardrolle, geladene Agenten und zusätzliche globale Integrationen. Bei unbekannten Plugins oder Berechtigungen zuerst die Herkunft klären. Starte dann `opencode` im Projektordner und wähle unter `/models` ein [passendes Modell](../config/README.md).
 
-## 2. `opencode.json` vorbereiten
+## 3. Erste Aufgabe ohne Produktivzugriff
 
-Wähle unter `config/` das passende vollständige Beispiel und kopiere es als `opencode.json` in den Projektroot.
+- `/arbeit-plan Korrigiere einen absichtlichen Tippfehler in README.md; keine weiteren Dateien ändern.`
+- Scope, Akzeptanzkriterium und Verifikation prüfen. Den akzeptierten Plan selbst in `.project/work.md` übernehmen.
+- `/arbeit-step T-001` eingeben, den angezeigten Scope lesen und den Schritt in dieser Session ausdrücklich freigeben. Erst danach passende OpenCode-Tool-Freigaben erteilen. Unpassende Freigaben ablehnen.
+- `git diff -- README.md .project/work.md` selbst ansehen. Eine Änderung an der Arbeitsakte ist nur Ergebnisdokumentation, keine Genehmigung weiterer Arbeit.
+- Eine neue Session ohne den alten Chat starten und mit `/arbeit-status` feststellen, ob der Stand nachvollziehbar ist. Kein nächster Schritt ohne neue Freigabe.
 
-Ollama:
-
-```bash
-cp config/opencode.ollama.example.json opencode.json
-```
-
-LM Studio:
-
-```bash
-cp config/opencode.lmstudio.example.json opencode.json
-```
-
-Danach mindestens `MODEL-ID` ersetzen; bei Bedarf Host und Port anpassen. Die lokalen Beispiele enthalten bereits:
-
-- Provider,
-- Standardmodell im Format `provider/model-id`,
-- `workflow-guide-agent` als Default-Agent,
-- die allgemeinen Workflow-Permissions.
-
-Für einen Cloud-Provider kann stattdessen `.opencode/opencode.example.json` als providerneutrale Basis verwendet werden. Danach OpenCode starten, den Anbieter mit `/connect` verbinden und das gewünschte Modell über `/models` auswählen.
-
-## 3. OpenCode starten
-
-OpenCode im Projektroot starten. Bei Unsicherheit:
-
-```text
-/help-workflow Was ist für meine Aufgabe der richtige Einstieg?
-```
-
-Der Default-Agent `workflow-guide-agent` ist technologieunabhängig und empfiehlt bei Bedarf `net-*`, `cpp-*` oder `workflow-syncer`.
-
-## 4. Häufige Einstiege
-
-| Ich möchte ... | Command / Agent |
-|---|---|
-| Workflow-Hilfe | `/help-workflow` |
-| kleine .NET-Änderung | `/implement-change <Aufgabe>` |
-| .NET-Repository verstehen | `/repo-inventory` |
-| C++-Repository verstehen | Agent `cpp-context-retriever` |
-| kleine C++-Änderung | Agent `cpp-coder` |
-| größere .NET-Änderung spezifizieren und planen | `/create-spec-to-plan <Anforderung>` |
-| freigegebenen Plan aktivieren | `/work-start` |
-| aktuellen Stand sehen | `/work-status` |
-| nach neuer Session fortsetzen | `/work-continue` |
-| vor Context-Wechsel kompaktieren | `/context-compact` |
-| fertigen Step abschließen | `/complete-step T-xxx` |
-| längere Arbeit abschließen | `/work-finish` |
-
-## 5. Größere .NET-Änderung
-
-```text
-/create-spec-to-plan <Anforderung>
-```
-
-Ablauf:
-
-```text
-Spec-Vorschlag
-→ "Spec übernehmen"
-→ persistente Spec im Backlog
-→ Plan-Vorschlag
-→ "Plan übernehmen"
-→ Spec wechselt nach active + Plan wird aktiv
-→ STOP
-```
-
-Danach:
-
-```text
-/work-start
-```
-
-`/work-start` aktiviert nur den Work-State. Der erste Step wird **nicht** automatisch ausgeführt.
-
-Wenn du den aktuellen beziehungsweise nächsten Step nicht mehr im Kopf hast, frage zuerst den persistenten Zustand ab:
-
-```text
-/work-status
-```
-
-Beispielausgabe:
-
-```text
-Aktueller / nächster Step: T-001
-```
-
-Für .NET gibst du genau diesen Step bewusst frei und startest ihn:
-
-```text
-/next-step T-001
-```
-
-`/next-step` ohne Step-ID startet keinen Step. Ein in `.project/work/current.yaml` gespeicherter `next_step` ist nur Zustand und keine Freigabe.
-
-Für C++ den Agenten `cpp-coder` bewusst wählen und genau `T-001` freigeben.
-
-Nach realer Verifikation wird derselbe Step abgeschlossen:
-
-```text
-/complete-step T-001
-```
-
-Danach **STOP**. `T-002` benötigt eine neue Freigabe.
-
-## 6. Verify / Verified
-
-Ein Step enthält:
-
-```text
-Do:
-Verify:
-Verified: NOT RUN
-```
-
-`Verify` kann z. B. Build/Compiler, Linter, statische Analyse, Skript, Diff oder manuelle Prüfung sein. `Verified` darf nur das tatsächlich ausgeführte oder bestätigte Ergebnis enthalten.
-
-## 7. Neue Session / Context-Reset
-
-Vor dem Wechsel:
-
-```text
-/context-compact
-```
-
-Neue Session:
-
-```text
-/work-continue
-```
-
-`/work-continue` zeigt den nächsten möglichen Step, beginnt ihn aber nicht.
-
-## 8. `.project/` verstehen
-
-Die Kurzform:
-
-```text
-aktiver Plan     = Wahrheit über Step + Verify/Verified
-current.yaml     = Wahrheit über Work-State
-activeContext.md = kleines Dashboard
-RESUME.md        = Übergabe
-Git-Diff         = Wahrheit über Dateiänderungen
-```
-
-Details: [../.project/README.md](../.project/README.md)
-
-## 9. Plattformhinweis
-
-Die Workflow-Dateien selbst sind plattformunabhängig. Einige Commands verwenden zur Kontextgewinnung jedoch POSIX-Shell-Befehle. Diese sind für Linux, macOS oder WSL gedacht. Unter nativem Windows müssen solche Command-Blöcke auf PowerShell angepasst werden. Die Hilfsskripte unter `scripts/` liegen zusätzlich als PowerShell-/Batch-Varianten vor.
+Für kleine lokale Modelle: nur einen Schritt und wenige Dateien, diff-basierte Prüfung, kurze Eingaben. Wenn Tool Calls unzuverlässig sind, Vorschlag textuell erstellen lassen und selbst anwenden; keine Permissions lockern, um fehlende Modellfähigkeiten zu verdecken.

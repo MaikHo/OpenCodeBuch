@@ -1,135 +1,22 @@
-# Arbeitsweise mit dem OpenCode-Template
-
-## Grundidee
-
-Das Template trennt kleine One-shot-Aufgaben von größeren persistenten Arbeiten. Der Repository-Zustand trägt die Arbeit über Sessions hinweg; der Chat ist nur temporärer Kontext.
-
-## 1. Kleine Aufgabe
-
-Für eine kleine .NET-Änderung:
+# Workflow: nachvollziehbar statt autonom
 
 ```text
-/implement-change <Aufgabe>
+Auftrag → Befund → akzeptierte Spec und Plan → genau ein freigegebener Step
+       → tatsächliche Verifikation → Ergebnis im Arbeitsstand → STOP
 ```
 
-Klein bedeutet: überschaubarer Scope, kleiner Diff, keine neue Architekturentscheidung, kein erwarteter Context-Wechsel.
+## Planen
 
-Für C++ kann direkt `cpp-coder` gewählt werden.
+Ein kleiner Fix braucht keine separate Spezifikationsdatei. Ziel, Nicht-Ziel, erlaubte Pfade, Akzeptanz und Prüfung gehören in `.project/work.md`. Bei einem größeren Vorhaben mehrere unabhängige Schritte und Risiken notieren; nimm nur einen davon in Arbeit. `/arbeit-plan` liefert einen Vorschlag; der Mensch schreibt den akzeptierten Plan in die Arbeitsakte.
 
-## 2. Größere Änderung: Spec → Plan
+## Ausführen
 
-```text
-/create-spec-to-plan <Anforderung>
-```
+`/arbeit-step <ID>` liest Auftrag, Git-Stand und die passende Zeile. Falls der erwartete Kontext fehlt, der Branch abweicht oder sich fachliche Annahmen geändert haben, anhalten. Nach expliziter Freigabe nur den genannten Umfang bearbeiten. Eine Tool-Freigabe autorisiert eine konkrete Operation, nicht den Rest der Aufgabe. Ein fehlgeschlagener Test bleibt fehlgeschlagen, statt stillschweigend die Akzeptanzkriterien zu ändern.
 
-Der Ablauf enthält zwei Stop-Punkte:
+## Abschließen
 
-```text
-Spec-Vorschlag
-→ Benutzer prüft
-→ Spec übernehmen
-→ Plan-Vorschlag
-→ Benutzer prüft
-→ Plan übernehmen
-→ STOP
-```
+Verifikation mit Kommando oder Prüfmethode, Ergebnis und ggf. Exitcode dokumentieren. Unausgeführt heißt `not run`, nicht „vermutlich grün“. `/arbeit-review` vergleicht Anforderungen, Änderungen und Nachweise. Die lesende Rolle soll keine Reparatur einschleusen. Der Mensch entscheidet über Commit, Push und Integration. Bei Konflikten oder Testfehlern Blocker dokumentieren und **STOP**.
 
-Die Spec beschreibt **Was und Warum**. Der Plan beschreibt **Wie** in kleinen Steps. Planung autorisiert keine Implementierung.
+## Wo liegt die Wahrheit?
 
-## 3. Work-State aktivieren
-
-```text
-/work-start
-```
-
-`workflow-syncer` verbindet aktive Spec und aktiven Plan mit dem persistenten Work-State:
-
-- `current.yaml`,
-- `activeContext.md`,
-- `RESUME.md`.
-
-Der erste Step wird nur als nächster möglicher Step eingetragen. Er startet nicht automatisch.
-
-## 4. Genau einen Step bearbeiten
-
-Für .NET gibt der Benutzer exakt einen Step über den Command frei:
-
-```text
-/next-step T-003
-```
-
-Der Command wechselt auf `net-coder` und bearbeitet nur diesen Step. Für C++ wird `cpp-coder` bewusst ausgewählt und genau ein Step freigegeben.
-
-Ein Step enthält im aktiven Plan:
-
-```text
-Do:
-Verify:
-Verified: NOT RUN
-```
-
-`Verified` wird erst nach realer Verifikation geändert.
-
-## 5. Step abschließen
-
-```text
-/complete-step T-003
-```
-
-Synchronisationsreihenfolge:
-
-```text
-aktiver Plan
-→ Checkpoint
-→ current.yaml
-→ activeContext.md
-→ RESUME.md
-→ CHANGELOG.md
-→ STOP
-```
-
-Der nächste Step wird nicht begonnen.
-
-## 6. Fortsetzen nach neuer Session
-
-Vor Context-Wechsel:
-
-```text
-/context-compact
-```
-
-Neue Session:
-
-```text
-/work-continue
-```
-
-Der Command rekonstruiert den Zustand und zeigt nur den nächsten möglichen Step. Danach wartet er auf eine neue Freigabe.
-
-## 7. Source of Truth
-
-Siehe `.project/README.md`.
-
-Kurz:
-
-```text
-aktiver Plan = Step-Inhalt + Verify/Verified
-current.yaml = Work-State
-activeContext.md = Dashboard
-RESUME.md = Übergabe
-Git-Diff = Dateiänderungen
-```
-
-## 8. Review
-
-Review und Umsetzung bleiben getrennt. Für .NET steht `net-reviewer`, für C++ `cpp-reviewer` bereit. Reviewer ändern keine Dateien.
-
-## 9. Abschluss
-
-```text
-/work-finish
-```
-
-Der Command prüft zuerst, ob offene Steps/Verifikationen/Risiken bestehen. Erst nach `Abschließen` synchronisiert `workflow-syncer` den Abschluss und archiviert Plan/Spec kontrolliert.
-
-Commit und Push bleiben Benutzerentscheidungen.
+Git zeigt den tatsächlichen Code-Stand. `.project/context.md` hält nur stabile Regeln und Quellen fest. `.project/work.md` ist die führende Arbeitsakte. Ein Chat, Todo oder Compaction-Summary kann Kontext liefern, ist aber keine Freigabe oder dauerhafte Zustandsquelle.
