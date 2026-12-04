@@ -1,21 +1,22 @@
 # Optionale Aufgabenpflege in OpenCode
 
-Dieses Overlay trennt zwei Auftragsarten für die [transaktionale Aufgabenakte](../README.md): `projekt-aufgabenpflege` für Aufgaben und Status, `projekt-nachweispflege` ausschließlich für Prüfnachweise. Die Auswahl der Rolle legt fest, welche Operationen das Modell überhaupt aufrufen kann. Die Standardrolle im Template bleibt unverändert. Das Overlay ist kein Ersatz für die getrennte menschliche Freigabe und Abnahme.
+Dieses Overlay trennt drei Auftragsarten für die [transaktionale Aufgabenakte](../README.md): `projekt-aufgabenpflege` für Aufgaben und Status, `projekt-nachweispflege` ausschließlich für Prüfnachweise. Die Auswahl der Rolle legt fest, welche Operationen das Modell überhaupt aufrufen kann. Die Standardrolle im Template bleibt unverändert. Das Overlay ist kein Ersatz für die getrennte menschliche Freigabe und Abnahme.
 
 ## Bewusst aktivieren
 
 Für ein vertrauenswürdiges lokales Zielprojekt mit der restriktiven Standardkonfiguration, getestet unter Linux mit **OpenCode v2.4.4** und vorhandenem `python3`:
 
-1. Erst [Plugin](.opencode/plugins/aufgabenverwaltung/index.ts), [Aufgabenpflege](.opencode/agents/projekt-aufgabenpflege.md), [Nachweispflege](.opencode/agents/projekt-nachweispflege.md) und [Python-Programm](../task_admin.py) prüfen. Wenn eine Ziel-Datei bereits existiert, nicht überschreiben, sondern bewusst entscheiden. Der Projektordner muss bereits `.project/` enthalten.
-2. In das Zielprojekt übernehmen: beide Agentendateien nach `.opencode/agents/`, das Plugin nach `.opencode/plugins/aufgabenverwaltung/index.ts` und das Python-Programm nach `.opencode/task-admin/task_admin.py`. Das Plugin wird aus seinem Ordner nativ entdeckt. Verwende keine symbolischen Links für die übernommenen Pfade oder die Akte.
-3. Neue Sitzung im lokalen Zielprojekt starten und die passende Rolle **manuell** auswählen, nicht als Standard setzen. Prüfe das tatsächliche Werkzeugangebot. Die Aufgabenpflege sieht nur `aufgabenverwaltung`, `aufgabe_anlegen` und `aufgabe_status_setzen`; die Nachweispflege nur `nachweis_stand` und `nachweis_melden`. Keine Rolle bietet Shell, Edit, weitere Agenten oder Code Mode. Der Standardrolle bleiben die Overlay-Werkzeuge verborgen. Es gibt keinen Slash-Befehl, der fremde Texte über Host-Interpolation einspeist.
+1. Erst [Plugin](.opencode/plugins/aufgabenverwaltung/index.ts), [Aufgabenpflege](.opencode/agents/projekt-aufgabenpflege.md), [Nachweispflege](.opencode/agents/projekt-nachweispflege.md), [Aufnahmeplanung](.opencode/agents/projekt-aufnahmeplanung.md) und [Python-Programm](../task_admin.py) prüfen. Wenn eine Ziel-Datei bereits existiert, nicht überschreiben, sondern bewusst entscheiden. Der Projektordner muss bereits `.project/` enthalten.
+2. In das Zielprojekt übernehmen: die drei Agentendateien nach `.opencode/agents/`, das Plugin nach `.opencode/plugins/aufgabenverwaltung/index.ts` und das Python-Programm nach `.opencode/task-admin/task_admin.py`. Das Plugin wird aus seinem Ordner nativ entdeckt. Verwende keine symbolischen Links für die übernommenen Pfade oder die Akte.
+3. Neue Sitzung im lokalen Zielprojekt starten und die passende Rolle **manuell** auswählen, nicht als Standard setzen. Prüfe das tatsächliche Werkzeugangebot. Die Aufgabenpflege sieht nur `aufgabenverwaltung`, `aufgabe_anlegen` `aufgabe_status_setzen` und `aufgabe_naechste`; die Aufnahmeplanung nur `plan_stand`, `plan_aufgaben` und `plan_folge`; die Nachweispflege nur `nachweis_stand` und `nachweis_melden`. Keine dieser Rollen bietet Shell, Edit, weitere Agenten oder Code Mode. Der Standardrolle bleiben die Overlay-Werkzeuge verborgen. Es gibt keinen Slash-Befehl, der fremde Texte über Host-Interpolation einspeist.
 4. Zum Entfernen die bewusst übernommenen Plugin-/Agentendateien aus dem Discovery-Pfad nehmen. `.project/tasks.sqlite` enthält den fachlichen Stand und wird dabei weder gelöscht noch in eine zweite Akte gespiegelt. Diese SQLite-Akte nicht gleichzeitig mit dem optionalen JSON-Ledger oder `work.md` als Aufgabequelle verwenden.
 
 ## Was die Rollen tun können
 
 | Aktion | Folge | Grenze |
 |---|---|---|
-| `view`, `propose` | Stand und Revision lesen, nächsten sinnvollen Kandidaten ermitteln. | Ein Vorschlag startet nichts und ist keine Freigabe. |
+| `view`, `propose`, `aufgabe_naechste` | Stand und Revision lesen, nächsten sinnvollen Kandidaten ermitteln. | Ein Vorschlag startet nichts und ist keine Freigabe. |
+| `plan_stand`, `plan_aufgaben`, `plan_folge` | Für neue Fachaufträge in der Aufnahmeplanung den Stand lesen, stabile IDs automatisch vergeben, Abhängigkeiten erfassen und den nächsten Task begründet vorschlagen. | Nur geplante Aufgaben; keine Statusänderung, Nachweismeldung, Freigabe oder Abnahme. Ein Revisionskonflikt erfordert neues Lesen. |
 | `intake`, `refine` | Tasks mit stabilen IDs aufnehmen, unfertige und noch nicht freigegebene Tasks präzisieren oder priorisieren. | Änderungen brauchen eine aktuelle Revision; der Speicher prüft IDs, Abhängigkeiten und Zustände. |
 | `aufgabe_anlegen` | Genau eine neue Aufgabe erfassen. `revision`, `id`, `title`, `scope`, `check`, `priority` und `depends_on` stehen auf derselben Ebene; kein umschließendes `task`-Objekt. | Dieselben Validierungen, Task-Rechte und Revisionsgrenzen wie bei der Sammelaufnahme. |
 | `aufgabe_status_setzen` | Status einer einzelnen Aufgabe anhand von Revision, ID, Status und Begründung pflegen. | Gleiches `progress`-Verhalten wie in der Sammelschnittstelle. Kein Beginn ohne separate Freigabe und keine Selbstabnahme. |

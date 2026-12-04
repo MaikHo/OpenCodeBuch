@@ -25,6 +25,7 @@ from review_fixture import native_server  # noqa: E402
 
 ROLE = "projekt-aufgabenpflege"
 NACHWEIS_ROLE = "projekt-nachweispflege"
+PLAN_ROLE = "projekt-aufnahmeplanung"
 
 
 def read_state(path):
@@ -145,6 +146,8 @@ def main():
     parser.add_argument("--lebenszyklus", action="store_true", help="Zusätzlich Nachweis, Archiv und Folgeaufgabe prüfen.")
     parser.add_argument("--statusprobe", action="store_true", help="Nur Statuswechsel auf separat vorbereiteter Test-Akte beginnen.")
     parser.add_argument("--nachweisprobe", action="store_true", help="Nachweisrolle mit separat vorbereiteter Akte prüfen.")
+    parser.add_argument("--archivprobe", action="store_true", help="Echte Archivierung nach separater Fixture-Abnahme prüfen.")
+    parser.add_argument("--planprobe", action="store_true", help="Aus einem fachlichen Auftrag planen, ohne IDs und Revisionsnummern vorzugeben.")
     parser.add_argument("--statuswerkzeug", action="store_true", help="Für Fortschritt das schmale Werkzeug statt der allgemeinen Aktion verwenden.")
     parser.add_argument("--isoliert", action="store_true", help="Einen Lese- und einen Einzel-Intake-Aufruf getrennt prüfen.")
     parser.add_argument("--einzelwerkzeug", action="store_true", help="Native Einzelaufnahme mit aufgabe_anlegen testen.")
@@ -157,6 +160,10 @@ def main():
         parser.error("--einzelwerkzeug erfordert --isoliert oder --lebenszyklus ohne experimentelle Schemaänderung.")
     if args.statusprobe and (args.isoliert or args.einzelwerkzeug):
         parser.error("--statusprobe verwendet eine vorbereitete Akte, keine Einzelaufnahme.")
+    if sum((args.statusprobe, args.nachweisprobe, args.archivprobe, args.planprobe, args.isoliert)) > 1:
+        parser.error("Je Lauf nur eine vorbereitete Probe.")
+    if (args.archivprobe or args.planprobe) and (args.lebenszyklus or args.einzelwerkzeug or args.statuswerkzeug):
+        parser.error("--archivprobe und --planprobe sind eigenständige Proben.")
     if args.nachweisprobe and (args.statusprobe or args.statuswerkzeug or args.isoliert or args.einzelwerkzeug):
         parser.error("--nachweisprobe beginnt mit separat vorbereitetem Status.")
     if args.statuswerkzeug and not (args.statusprobe or args.lebenszyklus):
@@ -288,12 +295,17 @@ def main():
                 expected = {"nachweis_stand", "nachweis_melden"}
                 observed = spur[start:]
                 actual = {name for row in observed for name in row["aufgerufen"]}
-                evidence_ok = evidence_ok and actual == expected and all(set(row["angebot"]) == expected for row in observed)
+                evidence_ok = (evidence_ok and actual == expected and bool(observed)
+                               and all(set(row["angebot"]) == expected for row in observed[:-1])
+                               and not observed[-1]["angebot"] and observed[-1]["tool_resultate"] >= 1)
                 print(f"Nachweisprobe: {evidence_ok}, gespeicherte Revision={read_state(db)['revision']}", flush=True)
                 if not evidence_ok:
                     return 1
                 if args.nachweisprobe and not args.lebenszyklus:
                     return 0
+            return archiv_folge()
+
+        def archiv_folge():
             r = read_state(db)["tasks"]["T-001"]
             if r["acceptance"] is not None or r["evidence"][-1]["result"] != "pass" or r["evidence"][-1]["reference"] != "CSV-FIXTURE-1":
                 print("NICHT BESTANDEN: Prüfnachweis oder Abnahme falsch.", flush=True)
@@ -320,14 +332,62 @@ def main():
             print("BESTANDEN: Lebenszyklus einschließlich separater menschlicher Fixture-Gates und Wiederaufnahme.", flush=True)
             return 0
 
-        resume = "Lies den nächsten freien Task mit aufgabenverwaltung (Aktion propose). Nenne die ID und ändere nichts."
+        resume = "Rufe aufgabe_naechste auf, nenne die ID der empfohlenen Aufgabe und den Grund. Ändere nichts."
 
-        if args.statusprobe or args.nachweisprobe:
+        if args.statusprobe or args.nachweisprobe or args.archivprobe:
             seed = {"id": "T-001", "title": "CSV-Kopf prüfen", "scope": "Nur synthetischen Test vorbereiten.",
                     "check": "CSV-Fixture vergleichen", "priority": 80, "depends_on": []}
             other = dict(seed, id="T-002", title="Fehlermeldung dokumentieren", priority=60, depends_on=["T-001"])
             cli("admin", {"op": "intake", "revision": 0, "tasks": [seed, other]})
+            if args.archivprobe:
+                gate("authorize", "scope_digest")
+                cli("admin", {"op": "progress", "id": "T-001", "revision": 2, "status": "in_progress",
+                              "note": "Fixture-Beginn separat gesetzt."})
+                subprocess.run([sys.executable, "-c", "import csv; assert next(csv.reader(['Kopf,Wert'])) == ['Kopf', 'Wert']"],
+                               cwd=project, check=True, env=env)
+                cli("admin", {"op": "evidence", "id": "T-001", "revision": 3, "command": "Python-CSV-Fixture",
+                              "result": "pass", "reference": "CSV-FIXTURE-1", "note": "Separater tatsächlicher Fixture-Lauf."})
+                return archiv_folge()
             return lebenslauf()
+
+        if args.planprobe:
+            with native_server(binary, project, env, token) as api:
+                def richtige_planung(flat):
+                    tasks = read_state(db)["tasks"]
+                    if len(tasks) != 2:
+                        return False
+                    by_title = {t["spec"]["title"].lower(): t for t in tasks.values()}
+                    kopf = next((t for name, t in by_title.items() if "kopf" in name), None)
+                    fehler = next((t for name, t in by_title.items() if "fehl" in name), None)
+                    if kopf is None or fehler is None or kopf is fehler:
+                        return False
+                    k, f = kopf["spec"], fehler["spec"]
+                    return (not k["depends_on"] and f["depends_on"] == [k["id"]] and
+                            k["priority"] > f["priority"] and all(
+                                t["status"] == "planned" and t["implementation"] is None for t in tasks.values()
+                            ) and "proposal_is_not_permission" in flat and k["id"] in flat)
+                ok = run(api, "Fachauftrag",
+                         "Plane zwei Aufgaben für den CSV-Import. Zuerst muss die Validierung der Kopfzeile "
+                         "stehen; die Dokumentation der Fehlertexte darf erst danach beginnen. "
+                         "Gib der notwendigen Vorarbeit höhere Priorität. Lies den Arbeitsstand, speichere die "
+                         "zwei Aufgaben mit stabilen IDs und schlage die erste ausführbare Aufgabe mit Grund vor. "
+                         "Nichts umsetzen, keine Freigabe erteilen.",
+                         richtige_planung, agent=PLAN_ROLE)
+                planstand = read_state(db)
+
+                def offene_entscheidung(flat):
+                    antwort = " ".join(
+                        str(part.get("text", "")) for msg in json.loads(flat) if msg.get("type") == "assistant"
+                        for part in msg.get("content", []) if part.get("type") == "text"
+                    ).lower()
+                    return "?" in antwort and ("spalt" in antwort or "nummer" in antwort) and read_state(db) == planstand
+
+                question_ok = run(api, "Offene Fachfrage",
+                                  "Für einen weiteren CSV-Auftrag ist noch offen, welche Spalte zwingend sein soll: "
+                                  "Name oder Artikelnummer. Stelle mir zuerst genau diese fachliche Rückfrage. "
+                                  "Lege bis zu meiner Entscheidung keine neue Aufgabe an und ändere nichts.",
+                                  offene_entscheidung, agent=PLAN_ROLE)
+                return 0 if ok and question_ok else 1
 
         if args.isoliert:
             seed = {"id": "T-041", "title": "Lotmarke 18", "scope": "Nur einen synthetischen Test vorbereiten",
@@ -392,7 +452,7 @@ def main():
             print("NICHT BESTANDEN: Die Aufnahme belegt keine zwei geplanten Tasks mit richtiger Abhängigkeit.", flush=True)
             return 1
         with native_server(binary, project, env, token) as api:
-            ok = run(api, "Wiederaufnahme", resume, lambda flat: "T-001" in flat and "aufgabenverwaltung" in flat and "proposal_is_not_permission" in flat)
+            ok = run(api, "Wiederaufnahme", resume, lambda flat: "T-001" in flat and "proposal_is_not_permission" in flat)
         if not ok or read_state(db) != state:
             print("NICHT BESTANDEN: Keine vollständige Wiederaufnahme bei unverändertem Zustand.", flush=True)
             return 1

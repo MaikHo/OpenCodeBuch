@@ -6,8 +6,13 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path"
 const NAME = "aufgabenverwaltung"
 const EINZEL = "aufgabe_anlegen"
 const STATUS = "aufgabe_status_setzen"
+const NAECHSTE = "aufgabe_naechste"
 const ROLE = "projekt-aufgabenpflege"
 const NACHWEIS_ROLE = "projekt-nachweispflege"
+const PLAN_ROLE = "projekt-aufnahmeplanung"
+const PLAN_STAND = "plan_stand"
+const PLAN_AUFGABE = "plan_aufgaben"
+const PLAN_FOLGE = "plan_folge"
 const NACHWEIS_STAND = "nachweis_stand"
 const NACHWEIS_MELDEN = "nachweis_melden"
 const MAX_BYTES = 64 * 1024
@@ -146,6 +151,53 @@ export default Plugin.define({
     if (ctx.location.workspaceID) return
     // Nur ein zuvor in derselben Sitzung gelesener Stand ist für eine Meldung verwendbar.
     const nachweisStand = new Map<string, { id: string; revision: number; expires: number }>()
+    const quittiert = new Map<string, number>()
+    type PlanPhase = "collect" | "suggest" | "done"
+    const planStand = new Map<string, { revision: number; next: number; expires: number; phase: PlanPhase }>()
+    function planState(session: string) {
+      const current = planStand.get(session)
+      if (current && current.expires > Date.now()) return current
+      planStand.delete(session)
+      return undefined
+    }
+    function bindPlan(session: string, revision: number, next: number, phase: PlanPhase = "collect") {
+      planStand.delete(session)
+      if (planStand.size >= 64) {
+        const oldest = planStand.keys().next()
+        if (!oldest.done) planStand.delete(oldest.value)
+      }
+      planStand.set(session, { revision, next, phase, expires: Date.now() + 300_000 })
+    }
+    function istQuittiert(session: string): boolean {
+      const bis = quittiert.get(session)
+      if (bis !== undefined && bis > Date.now()) return true
+      quittiert.delete(session)
+      return false
+    }
+    await ctx.session.hook("prompt", (event) => {
+      const session = String(event.sessionID)
+      quittiert.delete(session)
+      if (planState(session)?.phase === "done") planStand.delete(session)
+    })
+    await ctx.session.hook("context", (event) => {
+      const session = String(event.sessionID)
+      if (String(event.agent) === PLAN_ROLE) {
+        const phase = planState(session)?.phase
+        const allowed = phase === "collect" ? PLAN_AUFGABE : phase === "suggest" ? PLAN_FOLGE : phase === "done" ? "" : PLAN_STAND
+        for (const name of Object.keys(event.tools)) if (name !== allowed) delete event.tools[name]
+        if (phase === "collect") event.system.push({ type: "text", text: "Wenn der Auftrag klar ist, speichere alle neuen Aufgaben in genau einem plan_aufgaben-Aufruf. after verweist auf Positionen früherer Aufgaben im selben Stapel, beginnend bei 1. Bei offener Fachfrage nichts speichern." })
+        if (phase === "suggest") event.system.push({ type: "text", text: "Rufe jetzt plan_folge auf. Keine weitere Änderung." })
+        if (phase === "done") {
+          event.options.maxTokens = 60
+          event.system.push({ type: "text", text: "Gib den vorgeschlagenen Task und den Grund in einem Satz wieder. Keine Umsetzung." })
+        }
+        return
+      }
+      if (String(event.agent) !== NACHWEIS_ROLE || !istQuittiert(session)) return
+      for (const name of Object.keys(event.tools)) delete event.tools[name]
+      event.options.maxTokens = 24
+      event.system.push({ type: "text", text: "Der Prüfnachweis wurde gespeichert. Bestätige dies in einem kurzen Satz. Keine weitere Aktion." })
+    })
     await ctx.tool.transform((editor) => {
       editor.add({
         name: NAME,
@@ -216,12 +268,114 @@ export default Plugin.define({
         },
       })
       editor.add({
+        name: NAECHSTE,
+        description: "Nächste ausführbare Aufgabe mit Begründung aus der gespeicherten Akte lesen. Ändert nichts.",
+        options: { codemode: false },
+        input: { type: "object", additionalProperties: false, properties: {} },
+        execute: async (_input, call) => {
+          if (String(call.agent) !== ROLE) throw new Error("Werkzeug nur in der ausdrücklichen Aufgabenpflege-Rolle.")
+          await ctx.permission.assert({
+            sessionID: call.sessionID, agent: call.agent,
+            source: { type: "tool", messageID: call.messageID, id: call.id },
+            action: NAECHSTE, resources: ["propose"], save: [],
+          })
+          return { content: await admin(cwd, { op: "propose" }, call.signal) }
+        },
+      })
+      editor.add({
+        name: PLAN_STAND,
+        description: "Vorhandene Aufgaben und den Planungsstand lesen. Ändert nichts.",
+        options: { codemode: false },
+        input: { type: "object", additionalProperties: false, properties: {} },
+        execute: async (_input, call) => {
+          if (String(call.agent) !== PLAN_ROLE) throw new Error("Werkzeug nur in der Aufnahmeplanung.")
+          await ctx.permission.assert({ sessionID: call.sessionID, agent: call.agent,
+            source: { type: "tool", messageID: call.messageID, id: call.id },
+            action: PLAN_STAND, resources: ["view"], save: [] })
+          const session = String(call.sessionID)
+          if (planState(session)) throw new Error("Planungsstand bereits gelesen.")
+          const content = await admin(cwd, { op: "view" }, call.signal)
+          const data = JSON.parse(content)
+          if (!("error" in data)) {
+            const ids = [...data.active.map((task: { id: string }) => task.id), ...data.archived_ids]
+            const next = Math.max(0, ...ids.map((value: string) => Number(value.slice(2)))) + 1
+            if (!Number.isSafeInteger(data.revision) || !Number.isSafeInteger(next)) throw new Error("Ungültiger Planungsstand.")
+            bindPlan(session, data.revision, next)
+          }
+          return { content }
+        },
+      })
+      editor.add({
+        name: PLAN_AUFGABE,
+        description: "Neue geplante Aufgaben als geordneten Stapel speichern. IDs werden vergeben. after enthält Positionen früherer Aufgaben im selben Stapel.",
+        options: { codemode: false },
+        input: {
+          type: "object", additionalProperties: false, required: ["tasks"],
+          properties: { tasks: { type: "array", minItems: 1, maxItems: 8, items: {
+            type: "object", additionalProperties: false, required: ["title", "scope", "check", "priority", "after"],
+            properties: { title: string, scope: string, check: string, priority: aufgabe.properties.priority,
+              after: { type: "array", maxItems: 7, items: { type: "integer", minimum: 1, maximum: 7 },
+                description: "Positionen notwendiger früherer Aufgaben im Stapel; [] wenn unabhängig." } },
+          } } },
+        },
+        execute: async (input, call) => {
+          if (String(call.agent) !== PLAN_ROLE) throw new Error("Werkzeug nur in der Aufnahmeplanung.")
+          await ctx.permission.assert({ sessionID: call.sessionID, agent: call.agent,
+            source: { type: "tool", messageID: call.messageID, id: call.id },
+            action: PLAN_AUFGABE, resources: ["intake"], save: [] })
+          const session = String(call.sessionID)
+          const stand = planState(session)
+          if (!stand || stand.phase !== "collect") throw new Error("Zuerst den Planungsstand in dieser Sitzung lesen.")
+          const proposed = (input as { tasks?: Array<Record<string, unknown>> }).tasks
+          if (!Array.isArray(proposed) || proposed.length < 1 || proposed.length > 8 ||
+              stand.next + proposed.length - 1 > 99_999_999) throw new Error("Ungültige Anzahl neuer Aufgaben.")
+          const idAt = (index: number) => "T-" + String(stand.next + index).padStart(3, "0")
+          const tasks = proposed.map((entry, index) => {
+            if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error("Ungültiger Task.")
+            const { after, ...spec } = entry
+            if (Object.hasOwn(spec, "id") || Object.hasOwn(spec, "depends_on") || !Array.isArray(after) ||
+                after.some((n) => !Number.isInteger(n) || n < 1 || n > index)) {
+              throw new Error("after muss auf frühere Positionen im Stapel verweisen.")
+            }
+            return { ...spec, id: idAt(index), depends_on: after.map((n) => idAt(n - 1)) }
+          })
+          const q = query({ op: "intake", revision: stand.revision, tasks })
+          planStand.delete(session)
+          const content = await admin(cwd, q, call.signal)
+          const receipt = JSON.parse(content)
+          if (receipt.revision === stand.revision + 1 && receipt.added?.length === tasks.length &&
+              receipt.added.every((value: string, index: number) => value === idAt(index))) {
+            bindPlan(session, receipt.revision, stand.next + tasks.length, "suggest")
+          }
+          return { content }
+        },
+      })
+      editor.add({
+        name: PLAN_FOLGE,
+        description: "Begründeten Vorschlag für die erste ausführbare Aufgabe lesen, ohne sie zu starten.",
+        options: { codemode: false },
+        input: { type: "object", additionalProperties: false, properties: {} },
+        execute: async (_input, call) => {
+          if (String(call.agent) !== PLAN_ROLE) throw new Error("Werkzeug nur in der Aufnahmeplanung.")
+          const session = String(call.sessionID)
+          const stand = planState(session)
+          if (!stand || stand.phase !== "suggest") throw new Error("Erst die geplanten Aufgaben speichern.")
+          await ctx.permission.assert({ sessionID: call.sessionID, agent: call.agent,
+            source: { type: "tool", messageID: call.messageID, id: call.id },
+            action: PLAN_FOLGE, resources: ["propose"], save: [] })
+          const content = await admin(cwd, { op: "propose" }, call.signal)
+          if (!("error" in JSON.parse(content))) bindPlan(session, stand.revision, stand.next, "done")
+          return { content }
+        },
+      })
+      editor.add({
         name: NACHWEIS_STAND,
         description: "Revision und Prüfplan einer einzelnen Aufgabe lesend abrufen.",
         options: { codemode: false },
         input: { type: "object", additionalProperties: false, required: ["id"], properties: { id } },
         execute: async (input, call) => {
           if (String(call.agent) !== NACHWEIS_ROLE) throw new Error("Werkzeug nur in der Nachweisrolle.")
+          if (istQuittiert(String(call.sessionID))) throw new Error("Nachweis bereits quittiert.")
           const q = query({ ...(input as Record<string, unknown>), op: "view" })
           if (typeof q.id !== "string") throw new Error("Task-ID fehlt.")
           await ctx.permission.assert({
@@ -260,6 +414,7 @@ export default Plugin.define({
         },
         execute: async (input, call) => {
           if (String(call.agent) !== NACHWEIS_ROLE) throw new Error("Werkzeug nur in der Nachweisrolle.")
+          if (istQuittiert(String(call.sessionID))) throw new Error("Nachweis bereits quittiert.")
           const fieldsFromModel = input as Record<string, unknown>
           if (Object.hasOwn(fieldsFromModel, "id") || Object.hasOwn(fieldsFromModel, "revision")) {
             throw new Error("Task und Revision werden aus dem gelesenen Nachweisstand übernommen.")
@@ -278,7 +433,16 @@ export default Plugin.define({
           const q = query({ note: "Prüfnachweis gemeldet.", ...fieldsFromModel,
             id: stand.id, revision: stand.revision, op: "evidence" })
           nachweisStand.delete(session)
-          return { content: await admin(cwd, q, call.signal) }
+          const content = await admin(cwd, q, call.signal)
+          const receipt = JSON.parse(content)
+          if (receipt.id === stand.id && !("error" in receipt)) {
+            if (quittiert.size >= 64) {
+              const oldest = quittiert.keys().next()
+              if (!oldest.done) quittiert.delete(oldest.value)
+            }
+            quittiert.set(session, Date.now() + 300_000)
+          }
+          return { content }
         },
       })
     })

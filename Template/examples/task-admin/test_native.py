@@ -23,8 +23,13 @@ from review_fixture import VERSION, native_server, require  # noqa: E402
 TOOL = "aufgabenverwaltung"
 EINZEL = "aufgabe_anlegen"
 STATUS = "aufgabe_status_setzen"
+NAECHSTE = "aufgabe_naechste"
 NACHWEIS_ROLE = "projekt-nachweispflege"
 NACHWEIS_STAND = "nachweis_stand"
+PLAN_ROLE = "projekt-aufnahmeplanung"
+PLAN_STAND = "plan_stand"
+PLAN_AUFGABE = "plan_aufgaben"
+PLAN_FOLGE = "plan_folge"
 NACHWEIS_MELDEN = "nachweis_melden"
 ROLE = "projekt-aufgabenpflege"
 
@@ -148,6 +153,22 @@ def main():
                                                 "result": "pass", "reference": "SYN-ART-ALT", "note": "Veraltet"}),
             "archiv": (TOOL, {"op": "archive", "revision": 8, "id": "T-001"}),
             "archiv_lesen": (TOOL, {"op": "view", "id": "T-001"}),
+            "folge_vorschlag": (NAECHSTE, {}),
+            "plan_stand": (PLAN_STAND, {}),
+            "plan_stapel": (PLAN_AUFGABE, {"tasks": [
+                {"title": "Kopf prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 95, "after": []},
+                {"title": "Fehlertexte prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 60, "after": [1]},
+            ]}),
+            "plan_vorwaerts": (PLAN_AUFGABE, {"tasks": [
+                {"title": "Unzulässige Vorarbeit", "scope": "Nur Fixture", "check": "Test", "priority": 60, "after": [2]},
+            ]}),
+            "plan_fremdsitzung": (PLAN_AUFGABE, {"tasks": [
+                {"title": "Nicht beauftragt", "scope": "Nur Fixture", "check": "Test", "priority": 60, "after": []},
+            ]}),
+            "plan_status_erzwungen": (STATUS, {"revision": 11, "id": "T-052", "status": "blocked", "note": "Fremdrolle"}),
+            "plan_nachweis_erzwungen": (NACHWEIS_MELDEN, {"command": "nur Text", "result": "pass", "reference": "SYN", "note": "Fremdrolle"}),
+            "plan_folge": (PLAN_FOLGE, {}),
+            "folge_fremdrolle": (NAECHSTE, {}),
             "einzel_fremdrolle": (EINZEL, dict(tasks[0], revision=9, id="T-051")),
             "einzel_aufnahme": (EINZEL, dict(tasks[0], revision=9, id="T-051")),
             "einzel_wiederholt": (EINZEL, dict(tasks[0], revision=10, id="T-051")),
@@ -185,10 +206,20 @@ def main():
                 require(len(outputs) == 1, f"{name}: Werkzeugantwort fehlt")
                 offered = {t["function"]["name"] for t in requests[0].get("tools", [])}
                 require(not offered & {"edit", "write", "shell", "execute", "subagent"}, f"{name}: {offered}")
-                admin_tools = {TOOL, EINZEL, STATUS}
+                admin_tools = {TOOL, EINZEL, STATUS, NAECHSTE}
                 evidence_tools = {NACHWEIS_STAND, NACHWEIS_MELDEN}
+                plan_tools = {PLAN_STAND, PLAN_AUFGABE, PLAN_FOLGE}
+                if agent == PLAN_ROLE:
+                    plan_expected = {
+                        "plan_stand": PLAN_STAND, "plan_fremdsitzung": PLAN_STAND,
+                        "plan_stapel": PLAN_AUFGABE, "plan_vorwaerts": PLAN_AUFGABE,
+                        "plan_folge": PLAN_FOLGE, "plan_status_erzwungen": PLAN_FOLGE,
+                        "plan_nachweis_erzwungen": PLAN_FOLGE,
+                    }
+                    require(offered == {plan_expected[name]}, f"{name}: falsche Planungsphase: {offered}")
                 expected = {ROLE: admin_tools, NACHWEIS_ROLE: evidence_tools}
-                require(offered == expected[agent] if agent in expected else not offered.intersection(admin_tools | evidence_tools),
+                require(agent == PLAN_ROLE or (offered == expected[agent] if agent in expected else
+                        not offered.intersection(admin_tools | evidence_tools | plan_tools)),
                         f"{name}: falsche Werkzeugauswahl: {offered}")
                 print(f"PASS {name}: Rolle={agent}, Werkzeugangebot={','.join(sorted(offered))}")
                 return json.loads(outputs[0])
@@ -286,6 +317,12 @@ def main():
                         "Lesen oder forcierter Aufruf hat den Zustand verändert.")
                 require(case(api, "nachweis", NACHWEIS_ROLE, nachweissitzung)["revision"] == 7,
                         "Nachweis konnte nicht gemeldet werden")
+                receipt_requests = [r for key, r in fixture.requests if key == "nachweis"]
+                end_request = receipt_requests[-1]
+                end_limit = end_request.get("max_tokens", end_request.get("max_completion_tokens"))
+                require(len(receipt_requests) == 2 and not end_request.get("tools") and end_limit == 24,
+                        f"Quittungsgrenze unerwartet: {len(receipt_requests)} Anfragen, "
+                        f"{len(end_request.get('tools', []))} Werkzeuge, {end_limit} Tokens.")
                 wieder = case(api, "nachweis_wiederverwendung", NACHWEIS_ROLE, nachweissitzung)
                 require("in dieser Sitzung lesen" in json.dumps(wieder, ensure_ascii=False),
                         "Lesegebundener Stand war wiederverwendbar.")
@@ -306,6 +343,12 @@ def main():
                         "Erzwungener Archivaufruf hat die Akte geändert.")
                 require(case(api, "archiv")["revision"] == 9, "Abgenommene Aufgabe wurde nicht archiviert")
                 require(case(api, "archiv_lesen")["task"]["status"] == "archived", "Archivzustand fehlt")
+                vor_folge = engine_call("admin", {"op": "view"})
+                require("error" in case(api, "folge_fremdrolle", "projekt-plan"), "Fremde Rolle erhielt Vorschlag.")
+                folge = case(api, "folge_vorschlag")
+                require(folge["proposal_is_not_permission"] is True and bool(folge["reason"]) and folge["proposal"]
+                        and engine_call("admin", {"op": "view"}) == vor_folge,
+                        "Lesevorschlag war unbegründet oder änderte den Zustand.")
                 require("error" in case(api, "einzel_fremdrolle", "projekt-plan"), "Einzelaufnahme in falscher Rolle erlaubt")
                 require(case(api, "einzel_aufnahme") == {"added": ["T-051"], "revision": 10}, "Einzelaufnahme fehlt")
                 require(case(api, "einzel_wiederholt") == {"added": [], "revision": 10}, "Einzelaufnahme doppelt")
@@ -318,6 +361,25 @@ def main():
                 repeat = [q for k, q in fixture.requests if k == "schrittgrenze"]
                 require(1 < len(repeat) <= 7 and repeat[-1].get("tool_choice") == "none",
                         "Native Schrittgrenze hat wiederholte Werkzeuganfragen nicht beendet.")
+                plansitzung = neue_sitzung(api, "Planung aus zwei Aufgaben", PLAN_ROLE)
+                require(case(api, "plan_stand", PLAN_ROLE, plansitzung)["revision"] == 10, "Planstand fehlt")
+                require("error" in case(api, "plan_fremdsitzung", PLAN_ROLE), "Fremde Plansitzung konnte schreiben.")
+                require("error" in case(api, "plan_vorwaerts", PLAN_ROLE, plansitzung)
+                        and engine_call("admin", {"op": "view"})["revision"] == 10,
+                        "Ungültige Abhängigkeit veränderte die Akte.")
+                require(case(api, "plan_stapel", PLAN_ROLE, plansitzung) == {"added": ["T-052", "T-053"], "revision": 11},
+                        "Stapel oder stabile IDs fehlen")
+                geplant = engine_call("admin", {"op": "view", "id": "T-053"})
+                require(geplant["task"]["spec"]["depends_on"] == ["T-052"]
+                        and geplant["task"]["implementation"] is None, "Planungsdaten oder Freigabe falsch.")
+                for name in ("plan_status_erzwungen", "plan_nachweis_erzwungen"):
+                    require("error" in case(api, name, PLAN_ROLE, plansitzung), f"{name}: Rollengrenze fehlt.")
+                vor_plan_folge = engine_call("admin", {"op": "view"})
+                require(case(api, "plan_folge", PLAN_ROLE, plansitzung)["proposal_is_not_permission"] is True
+                        and engine_call("admin", {"op": "view"}) == vor_plan_folge,
+                        "Plan-Rolle hat beim Vorschlag die Akte geändert.")
+                planned_requests = [r for key, r in fixture.requests if key == "plan_folge"]
+                require(not planned_requests[-1].get("tools"), "Nach begründetem Vorschlag wurden Werkzeuge weiter angeboten.")
 
             require((project / ".project" / "work.md").read_bytes() == work_doc, "Zweite Arbeitsakte wurde verändert")
             require(product.read_text() == "unverändert\n", "Produktdatei wurde verändert")

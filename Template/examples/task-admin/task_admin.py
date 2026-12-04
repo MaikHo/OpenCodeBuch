@@ -2,11 +2,14 @@
 """Transaktionale Arbeitsakte; die Modell-Schnittstelle enthält keine Freigaben."""
 import argparse
 import hashlib
+from html import escape
 import json
-from pathlib import Path
+import os
+from pathlib import Path, PurePosixPath
 import re
 import sqlite3
 import sys
+import tempfile
 
 
 class Regel(ValueError):
@@ -273,21 +276,123 @@ def operate(db, actor, q):
         return {"revision": state["revision"]} | data
 
 
+# Die bytegenaue leere Arbeitsakte der unveränderten Kernvorlage.
+LEERE_ARBEITSAKTE = "7126213d20a6d6d5446545b27f318f4f14beaad56ec77622632ac3aab5bb6953"
+PROJEKTIONSKOPF = re.compile(rb"<!-- aufgabenakte-projektion-v1 (T-[0-9]{3,8}) ([0-9a-f]{64}) -->")
+
+
+def handoff_paths(root, names):
+    if not 1 <= len(names) <= 12 or len(set(names)) != len(names):
+        raise Regel("Für den Arbeitsplan 1 bis 12 verschiedene, konkrete Projektdateien angeben.")
+    for name in names:
+        if not re.fullmatch(r"[a-zA-Z0-9_.-]+(?:/[a-zA-Z0-9_.-]+)*", name):
+            raise Regel("Nur relative Dateipfade ohne Leerzeichen und Platzhalter sind möglich.")
+        parts = PurePosixPath(name).parts
+        if (not parts or str(PurePosixPath(name)) != name or
+                any(x in (".", "..", ".git", ".project", ".opencode") or x.startswith(".env") for x in parts) or
+                parts[-1] in ("AGENTS.md", "opencode.json", "opencode.jsonc")):
+            raise Regel("Eine angegebene Datei liegt außerhalb des erlaubten Produktumfangs.")
+        candidate = root
+        for part in parts:
+            candidate = candidate / part
+            if candidate.is_symlink():
+                raise Regel("Symlink im angegebenen Produktpfad.")
+        if candidate.exists() and (not candidate.is_file() or candidate.stat().st_nlink != 1):
+            raise Regel("Der angegebene Produktpfad ist keine einzelne reguläre Datei.")
+    return names
+
+
+def handoff_old(path):
+    if path.is_symlink():
+        raise Regel("Arbeitsplan darf kein Symlink sein.")
+    if not path.exists():
+        return None
+    if not path.is_file() or path.stat().st_nlink != 1 or path.stat().st_size > 32_000:
+        raise Regel("Arbeitsakte ist keine geeignete reguläre Datei.")
+    return path.read_bytes()
+
+
+def handoff_prepare(db, view, names):
+    if db != Path(".project/tasks.sqlite").absolute() or db.parent.is_symlink():
+        raise Regel("Arbeitsplan nur für die Standardakte im tatsächlichen Projektordner.")
+    names = handoff_paths(db.parent.parent, names)
+    path = db.parent / "work.md"
+    old = handoff_old(path)
+    if old is not None and hashlib.sha256(old).hexdigest() != LEERE_ARBEITSAKTE:
+        head, _, old_body = old.partition(b"\n")
+        stamp = PROJEKTIONSKOPF.fullmatch(head)
+        if stamp is None or hashlib.sha256(old_body).hexdigest().encode() != stamp[2]:
+            raise Regel("Eine manuell gepflegte oder veränderte Arbeitsakte wird nicht überschrieben.")
+        prior = operate(db, "admin", {"op": "view", "id": stamp[1].decode()})["task"]
+        if prior["status"] not in ("accepted", "archived"):
+            raise Regel("Die vorhandene Arbeitsplan-Projektion ist noch nicht menschlich abgenommen.")
+    spec = view["task"]["spec"]
+
+    def safe(value):
+        return escape(value).replace("|", "&#124;").replace("[", "&#91;").replace("]", "&#93;").replace(chr(96), "&#96;")
+
+    scope = f"Nur {', '.join(names)}; {safe(spec['scope'])}"
+    body = (
+        "# Aktiver Arbeitsstand\n\n"
+        f"- **Auftrags-ID:** {spec['id']}\n- **Status:** idle\n- **Ziel:** {safe(spec['title'])}\n"
+        f"- **Umfang und Nicht-Ziele:** {scope}\n- **Akzeptanzkriterien:** {safe(spec['check'])}\n"
+        f"- **Quelle:** SQLite-Aufgabenakte, geprüfter Umfang {view['scope_digest']}.\n\n"
+        "## Plan und Nachweis\n\n"
+        "| Schritt-ID | Änderung und Umfang | Geplante Prüfung | Status | Tatsächlicher Nachweis |\n"
+        "|---|---|---|---|---|\n"
+        f"| {spec['id']} | {scope} | {safe(spec['check'])} | planned | — |\n\n"
+        f"**Nächster möglicher Schritt:** {spec['id']}\n\n"
+        "> Abgeleitete Momentaufnahme. Erteilt keine Freigabe und ist keine zweite Statusakte.\n"
+    ).encode()
+    stamp = f"<!-- aufgabenakte-projektion-v1 {spec['id']} {hashlib.sha256(body).hexdigest()} -->\n".encode()
+    return path, old, stamp + body
+
+
+def handoff_write(prepared):
+    path, old, body = prepared
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        tmp = Path(stream.name)
+        try:
+            stream.write(body)
+            stream.flush()
+            os.fsync(stream.fileno())
+            stream.close()
+            if handoff_old(path) != old:
+                raise Regel("Arbeitsakte wurde seit der Vorschau geändert; keine Überschreibung.")
+            if old is None:
+                os.link(tmp, path)  # Atomar und ohne Überschreiben beim erstmaligen Anlegen.
+            else:
+                os.replace(tmp, path)  # Kooperativer lokaler Betrieb, keine parallele Handbearbeitung.
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=Path(".project/tasks.sqlite"), help="Pfad zur lokalen Task-Akte")
     parser.add_argument("rolle", choices=("admin", "human"), help="Administrative oder bewusst menschliche Schnittstelle")
     parser.add_argument("entscheidung", nargs="?", choices=sorted(HUMAN), help="Optionale interaktive Entscheidung")
     parser.add_argument("task", nargs="?", help="Task-ID für die interaktive Entscheidung")
+    parser.add_argument("--arbeitsplan", action="store_true", help="Bei menschlicher Scope-Freigabe eine abgeleitete Arbeitsakte erzeugen.")
+    parser.add_argument("--datei", action="append", default=[], help="Konkrete Produktdatei für den optionalen Arbeitsplan.")
     args = parser.parse_args()
     try:
         db = args.db.absolute()
+        projektion = None
+        if args.arbeitsplan and (args.rolle != "human" or args.entscheidung != "authorize"):
+            raise Regel("Arbeitsplan nur zusammen mit einer menschlichen Scope-Freigabe.")
+        if args.datei and not args.arbeitsplan:
+            raise Regel("--datei ist nur für --arbeitsplan vorgesehen.")
         if args.entscheidung:
             if args.rolle != "human" or not args.task or not sys.stdin.isatty():
                 raise Regel("Interaktive Entscheidung nur im menschlichen Modus an einem Terminal.")
             view = operate(db, "admin", {"op": "view", "id": args.task})
             # JSON hält auch Steuer-/Formatzeichen als Daten sichtbar; es wird kein Befehl ausgeführt.
             print(json.dumps(view, ensure_ascii=True, indent=2))
+            if args.arbeitsplan:
+                projektion = handoff_prepare(db, view, args.datei)
+                print("Vorgesehene Änderung in .project/work.md:")
+                print(projektion[2].decode())
             if input(f"{args.entscheidung} für {args.task}? Zum Bestätigen Task-ID wiederholen: ") != args.task:
                 raise Regel("Entscheidung abgebrochen.")
             checksum = "acceptance_digest" if args.entscheidung == "accept" else "scope_digest"
@@ -298,7 +403,15 @@ def main():
             if len(raw) > 48000:
                 raise Regel("Antrag überschreitet 48.000 Bytes.")
             q = json.loads(raw)
-        print(kanon(operate(db, args.rolle, q)))
+        result = operate(db, args.rolle, q)
+        if projektion is not None:
+            try:
+                handoff_write(projektion)
+            except (OSError, Regel):
+                print(kanon(result | {"error": "Freigabe gespeichert, Arbeitsplan nicht geschrieben. Arbeitsakte prüfen."}))
+                return 2
+            result["arbeitsplan"] = ".project/work.md"
+        print(kanon(result))
     except (OSError, sqlite3.Error, ValueError, RecursionError, KeyError, EOFError) as err:
         detail = str(err) if isinstance(err, Regel) else "Eingabe oder Task-Akte konnte nicht verarbeitet werden."
         print(kanon({"error": detail}))

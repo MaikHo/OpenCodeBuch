@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Abnahme über die echte CLI mit separatem Prozess je Antrag."""
 import json
+import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -44,6 +46,95 @@ class Arbeitsakte(unittest.TestCase):
         field = "acceptance_digest" if op == "accept" else "scope_digest"
         params = {"digest": v[field], "note": "Fachlich am geprüften Stand bestätigt.", **kw}
         return self.call(op, "human", revision=v["revision"], id=id, **params)
+
+    def vorbereite_arbeitsplan(self, *, extra=False):
+        projekt = self.root / ".project"
+        projekt.mkdir()
+        self.db = projekt / "tasks.sqlite"
+        work = projekt / "work.md"
+        shutil.copyfile(SCRIPT.parents[2] / ".project" / "work.md", work)
+        self.change("intake", tasks=[spec(1), spec(2)] if extra else [spec(1)])
+        return work
+
+    def authorize_mit_plan(self, id="T-001", target="produkt.txt"):
+        if os.name != "posix":
+            self.skipTest("Interaktive Bestätigung über Pseudoterminal nur auf POSIX geprüft.")
+        import pty
+
+        master, slave = pty.openpty()
+        try:
+            with subprocess.Popen([sys.executable, str(SCRIPT), "human", "authorize", id,
+                                   "--arbeitsplan", "--datei", target], cwd=self.root, stdin=slave,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
+                os.write(master, (id + "\nFachlich als Fixture bestätigt.\n").encode())
+                try:
+                    output = proc.communicate(timeout=10)[0].decode()
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                    raise
+                return proc.returncode, output
+        finally:
+            os.close(slave)
+            os.close(master)
+
+    def test_handoff_after_terminal_approval_is_readable_without_new_permission(self):
+        work = self.vorbereite_arbeitsplan()
+        returncode, output = self.authorize_mit_plan()
+        self.assertEqual(returncode, 0, output)
+        self.assertIn("Vorgesehene Änderung in .project/work.md", output)
+        self.assertIsNotNone(self.call("view", id="T-001")["task"]["implementation"])
+        preview = SCRIPT.parents[1] / "step-preview" / "preview.py"
+        result = subprocess.run([sys.executable, str(preview), "T-001", "--file", str(work)],
+                                capture_output=True, check=True, timeout=10)
+        data = json.loads(result.stdout)
+        self.assertFalse(data["authorized"])
+        self.assertIn("produkt.txt", data["change_scope_verbatim"])
+        self.assertEqual(data["expected_verification_verbatim"], "Prüfung 1")
+        self.assertEqual(self.product.read_text(), "unverändert\n")
+
+    def test_handoff_rejects_manual_work_without_approval_side_effect(self):
+        work = self.vorbereite_arbeitsplan()
+        own = b"# Bewusst manuell bearbeitete Arbeitsakte\n"
+        work.write_bytes(own)
+        returncode, output = self.authorize_mit_plan()
+        self.assertEqual(returncode, 2, output)
+        self.assertIn("manuell gepflegte", output)
+        self.assertEqual(work.read_bytes(), own)
+        self.assertIsNone(self.call("view", id="T-001")["task"]["implementation"])
+
+    def test_handoff_rejects_path_escape_and_protected_paths(self):
+        work = self.vorbereite_arbeitsplan()
+        empty = work.read_bytes()
+        for target in (".", "../extern.txt", ".project/work.md", "src/.env.local", "src/.git/config"):
+            returncode, output = self.authorize_mit_plan(target=target)
+            self.assertEqual(returncode, 2, output)
+        self.assertEqual(work.read_bytes(), empty)
+        self.assertIsNone(self.call("view", id="T-001")["task"]["implementation"])
+
+    def test_handoff_replaces_only_a_completed_unchanged_generated_plan(self):
+        work = self.vorbereite_arbeitsplan(extra=True)
+        returncode, output = self.authorize_mit_plan()
+        self.assertEqual(returncode, 0, output)
+        before = work.read_bytes()
+        returncode, output = self.authorize_mit_plan(id="T-002")
+        self.assertEqual(returncode, 2, output)
+        self.assertEqual(before, work.read_bytes())
+        self.change("progress", id="T-001", status="in_progress", note="Separat begonnen")
+        self.change("evidence", id="T-001", command="Fixture", result="pass", reference="Test", note="Ergebnis vorhanden")
+        self.decision("accept")
+        returncode, output = self.authorize_mit_plan(id="T-002")
+        self.assertEqual(returncode, 0, output)
+        self.assertIn("| T-002 |", work.read_text())
+
+    def test_model_channel_cannot_request_handoff_flag(self):
+        work = self.vorbereite_arbeitsplan()
+        before = work.read_bytes()
+        denied = subprocess.run([sys.executable, str(SCRIPT), "admin", "--arbeitsplan", "--datei", "produkt.txt"],
+                                input=b"{}", cwd=self.root, capture_output=True, timeout=10)
+        self.assertEqual(denied.returncode, 2)
+        self.assertEqual(before, work.read_bytes())
+        self.assertIsNone(self.call("view", id="T-001")["task"]["implementation"])
 
     def run_to_evidence(self):
         self.change("intake", tasks=[spec(1), spec(2, ["T-001"], 95)])
