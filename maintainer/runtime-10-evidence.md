@@ -43,3 +43,9 @@ Die Fixture sendet deterministisch harmlose Toolvorschläge, auch wenn sie in de
 - [Command-Backend und Rollenwechsel](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/config/plugin/command.ts#L74-L110)
 - [Native Permission-Antwort `decision`](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/protocol/src/groups/permission.ts#L144-L159) und [Reply-Werte](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/schema/src/permission.ts#L40-L44)
 - [Gebündeltes Worktree-Remove mit Permission `edit`](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/tool/plugin/opencode.ts#L213-L236) und [Plugin-Ausschluss](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/plugins.mdx#control)
+
+## Ergänzte menschliche Gegenkontrolle bei fehlerhafter Modellvorschau
+
+Der echte kleine Ollama-Kandidat hat im verkürzten Versuch Scope und offene Freigabe wiedergegeben, aber die Spalte für das Akzeptanzkriterium mit dem geplanten Prüfschritt verwechselt. Die Konsequenz ist keine großzügigere Policy, sondern eine unabhängig lesbare, exakte Quelle vor der menschlichen Freigabe. Der optionale [Step-Reader](../Template/examples/step-preview/README.md) gibt die tatsächlich gespeicherte Scope- und Prüfzeile mit Quellzeile und Digest aus, immer `authorized: false`. Fehlende oder mehrdeutige Zeilen, blockierte bzw. bereits verifizierte Steps und unlesbare Daten werden abgelehnt. Die Übergabe bleibt bewusst menschlich; der Reader erzwingt im Agenten weder Scope noch STOP.
+
+**Ausgeführt:** Vier echte CLI-Testfälle für exakte getrennte Akzeptanz/Prüfung, keine implizite Freigabe, fehlende/inkonsistente Zeilen und ignorierte Beispieltabelle. Zusätzlich alle zwölf nativen Runtime-Fälle auf dem neuen Stand wiederholt. Aus dem Modellfehler folgt eine Benutzungsgrenze, keine produktive Mutation oder Freigabewirkung.

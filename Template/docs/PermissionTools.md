@@ -27,3 +27,7 @@ Primärquellen: [Permissions im Ziel-Tag](https://github.com/anomalyco/opencode/
 ## Slash-Eingabe ist kein Kanal für Fremdtexte
 
 Bei v2.4.4 expandiert der Command-Parser zuerst Vorlagen und Benutzereingabe und untersucht anschließend den zusammengesetzten Text auf Shell-Blöcke. Das geschieht vor dem Agenten und außerhalb seiner Tool-Permissions. Keine fremden Texte, rohe Issues, Logs, Diffs oder JSON-Blöcke an Slash-Befehle anhängen, auch wenn deren Markdown keinen Shell-Block enthält. Nutze selbst geschriebene kurze Parameter wie eine Step-ID; externe oder unbekannte Inhalte als normaler Chattext **nach** dem Aufruf oder als bewusst bereitgestellte Datei einbringen. Die Projektpolicy ist keine Sandbox für den vorgelagerten Parser. Siehe [getaggter Command-Quellcode](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/config/plugin/command.ts#L168-L224) und die [offizielle Warnung](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/commands.mdx#shell).
+
+## Wenn die Vorschau fachlich nicht stimmt
+
+Der Mensch kann optional den [deterministischen Step-Reader](../examples/step-preview/README.md) verwenden: Er zeigt die Originalzeile mit Scope und genauem geplanten Prüfbeleg, bindet sie an den gelesenen SHA-256-Stand und erteilt keine Freigabe. Bei Abweichung gibt es keine fachliche Freigabe; erst den aktuellen Stand erneut prüfen. Der Reader ist kein vorgeschalteter Autorisierungsdienst und verändert weder aktive Rolle noch Tool-Permissions.

@@ -41,6 +41,7 @@ jobs:
           python3 tools/check.py
           python3 Template/examples/task-ledger/test_ledger.py
           python3 Template/examples/ticket-intake/test_preview.py
+          python3 Template/examples/step-preview/test_preview.py
           python3 maintainer/fixtures/context/probe.py katalog-zugriff
           python3 maintainer/fixtures/context/probe.py mahngebuehr-restart
 

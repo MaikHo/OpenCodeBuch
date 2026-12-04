@@ -10,3 +10,4 @@ Beispiele nur mit Testmaterial in einer Wegwerfkopie ausprobieren. Sie werden vo
 - [Task-Ledger mit 20 Aufgaben](task-ledger/README.md): optionaler, manuell bedienter Aufgabenbestand; kein zweiter Status neben der Arbeitsakte und keine automatische Freigabe.
 - [Ticket-Entwürfe und Dublettenprüfung](ticket-intake/README.md): optionaler lesender Skill und lokaler Trockenlauf vor bewusstem Ledger-Import; externe Tracker nur als Referenz.
 - [Optionale Rolle für Statuspflege](state-writer/README.md): nur ein möglicher Schreibpfad für das Work.md-Modell; das Ledger nutzt diese Rolle nicht.
+- [Deterministische Step-Vorschau](step-preview/README.md): die genaue Scope- und Prüfzeile aus der Arbeitsakte lesen, ohne sie vom Modell umformulieren zu lassen.
