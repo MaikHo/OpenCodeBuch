@@ -14,3 +14,14 @@ Project `opencode.json` holds rules that should be visible to collaborators. Per
 If the reported version is not the expected client, first check for another installation on the search path. Both V1 and V2 call their CLI `opencode`, but their native configuration shapes and plugin contracts differ. Do not migrate provider access and project permissions together: first verify an isolated installation with a disposable project, then compare your configuration layers deliberately.
 
 V2 configuration comes from personal, project and potentially managed sources. A repository file alone neither proves an effective deny nor proves that the user profile lacks external integrations. `opencode debug config` shows participating configuration sources and `opencode debug agents` shows resolved roles. Inspect locally; do not publish secrets or private paths from those outputs. Then test the role, command and one allowed, harmless read. Sources: [V2 configuration](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/config.mdx), [V1 migration](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/migrate-v1.mdx).
+
+### When setup produces a different result
+
+| Observation | Next step |
+|---|---|
+| `opencode --version` reports a different version | Find which binary your terminal launches before changing project permissions. |
+| `/models` stays empty | Test the provider independently. Check local discovery before silently switching to a cloud provider. |
+| `/arbeit-status` is missing or selects an unexpected role | Check the working directory, command filename, and loaded project configuration; do not hide the problem behind a global copy. |
+| A fresh session lacks the latest state | Compare the work record with actual Git state; an old chat is at most a hint. |
+
+A read-only check does not attest to an approved write path. Verify the interactive procedure separately as in [chapter 15](15-governance-and-permissions.md).

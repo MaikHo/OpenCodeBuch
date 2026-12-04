@@ -1,11 +1,13 @@
 # 1. Das Grundprinzip
 
-**Ziel → Beleg → Vorschlag → Freigabe → ein Step → Prüfung → STOP.** Ein guter Agent kann erklären, welche Änderung vorgesehen ist, welche Pfade betroffen sind und woran man ein korrektes Ergebnis erkennt. Ob diese Änderung jetzt passieren soll, entscheidet der Mensch.
+**Ziel → Beleg → lesende Vorschau → Freigabe → ein Step → menschlicher Prüfnachweis → STOP.** Ein guter Agent kann erklären, welche Änderung vorgesehen ist, welche Pfade betroffen sind und woran man ein korrektes Ergebnis erkennt. Ob diese Änderung jetzt passieren soll, entscheidet der Mensch.
 
 ## Was die Freigabe umfasst
 
-Eine Freigabe gilt für den ausdrücklich genannten Step **in der aktuellen Session**, nicht für den Plan als Ganzes. Ein Command, ein Step-Status oder die Aussage eines früheren Modells sind keine Freigabe. Tool-Abfragen sind eine zusätzliche technische Hürde; sie ersetzen nicht die fachliche Freigabe. Ändert sich der Scope, ist eine neue Entscheidung nötig.
+Eine Freigabe gilt für den ausdrücklich genannten Step **in der aktuellen Session**, nicht für den Plan als Ganzes. In dieser Vorlage ist `/arbeit-step T-003` eine lesende Vorschau. Erst nach ihrem Abgleich startet der Mensch mit `/arbeit-ausfuehren T-003` die fachliche Freigabe. Ein gespeicherter Step-Status, die direkte Auswahl der Umsetzungsrolle oder die Aussage eines früheren Modells reichen nicht. Tool-Abfragen bleiben Einzelentscheidungen: Einen überraschenden Dateipfad ablehnen, auch wenn der Step freigegeben ist.
+
+T-003 zu genehmigen bedeutet nicht, danach T-004 anzufangen. Am Ende prüft der Mensch und hält den beobachteten Stand fest. Nach Abbruch, Konflikt oder Scope-Änderung zuerst Diff und Akte abgleichen; kein stilles Zurücksetzen und kein Wiederanlauf alter Freigaben. Diese Vorlage setzt den Ablauf über Anweisungen und Tool-Rechte um, nicht als fälschungssichere Autorisierungsinstanz.
 
 ## Wann ein kurzer Ablauf reicht
 
-Ein winziger, gut überprüfbarer Fix braucht keinen umfangreichen Plan. Ein Ziel, ein erlaubter Änderungsbereich und ein realer Nachweis reichen. Für mehrere Schritte oder eine übergebene Aufgabe bleibt [die Arbeitsakte](18-persistenter-arbeitszustand.md) nötig. Architekturentscheidungen und Belege dürfen nicht nur im Chat existieren.
+Ein winziger, gut überprüfbarer Fix braucht keinen umfangreichen Plan. Ein Ziel, erlaubte Pfade, eine Prüfung und ein einziger Step in [der Arbeitsakte](18-persistenter-arbeitszustand.md) reichen. Auch der kurze Weg braucht Vorschau und Freigabe; er ist keine Hintertür um die Arbeitsakte. Architekturentscheidungen und Belege dürfen nicht nur im Chat existieren.

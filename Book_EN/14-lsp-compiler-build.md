@@ -10,7 +10,7 @@
 
 For a .NET change, a targeted `dotnet test <project-path>` may be efficient; for C++, use existing presets and tests instead of invented compiler flags. Link and consistency checks may be more appropriate for documentation. Record command, environment, result, exit code, and limitations. CI is an independent gate on the correct commit, not a substitute for local evidence if it did not run.
 
-Tool capabilities such as language servers, Windows support, and SDKs depend on installation and version. The template does not install an LSP or demand an incompatible platform build.
+**Version boundary:** An external editor can provide LSP. OpenCode v2.4.4 accepts and preserves legacy `lsp` settings but does not run language servers, expose LSP tools, or produce LSP diagnostics. A retained V1 setting is therefore not evidence of an available capability. Replace it with a specific project lint, type-check, or compiler run. [Tagged V1 migration guide](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/migrate-v1.mdx#L450-L458).
 
 ## Case: A Public Method Changes Its Contract
 
@@ -20,3 +20,5 @@ Tool capabilities such as language servers, Windows support, and SDKs depend on 
 4. **Evidence:** Record the run, commit or diff, project/filter, environment, exit code and relevant test count. Separate a failure or test gap from the agent's proposal.
 
 In the current default template, the human executes verification; the read-only reviewer receives a sanitized excerpt. Test tools cross a different trust boundary from code reading: run packages, build hooks and test processes only in an appropriate environment.
+
+A compiler invocation is only one part of a build: project resolution, dependencies, code generation, resources, and platform-specific stages can fail independently. If the plan specifies `dotnet build` for the relevant target, an editor hint or an unrelated successful check is not evidence for it. Run the planned check, or agree on a justified alternative and record the deviation and result.

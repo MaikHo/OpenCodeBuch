@@ -20,3 +20,15 @@ Für den Ein-Datei-Fix genügt die Arbeitsakte. Wenn ein Projekt 20 wechselnde A
 Nach Abbruch zuerst prüfen, ob Git-Diff, Zieldatei und letzter Nachweis zur ausgewählten Task passen. Arbeitet der Mensch mit dem Ledger, kontrolliert dessen Revision veraltete kooperative Schreibvorgänge; sie erkennt nicht, ob ein externes Tool bereits einen Effekt hatte. Ein explizit geplanter oder ausgewählter Step bleibt **nicht freigegeben**. Eine verwaiste Auswahl wird gemeldet, nicht durch eine neue „beste“ Aufgabe ersetzt.
 
 **Abnahmepunkt:** Frischer Prozess rekonstruiert ausgewählte Task, derzeitige Blockade bzw. offenen Step und gespeicherten Nachweis. Das [20-Task-Beispiel](../maintainer/design-04-tasks.md) demonstriert das deterministisch; es allein ist kein Modelltest und keine Gewähr paralleler Commit- oder Netzlaufwerkschreiber.
+
+## Einen alten Arbeitsstand übernehmen
+
+Übernimm Inhalte, keine parallelen Statuskopien. Der damalige aktive Plan enthält Step-Ziele und Prüfungen; `current.yaml`, `activeContext.md` und `RESUME.md` bieten Hinweise auf den zuletzt bekannten Stand. Historische Checkpoints und `CHANGELOG.md` bleiben im Git-Verlauf als Belege erhalten. Der tatsächliche Zustand wird gegen Git und betroffene Dateien abgeglichen, nicht durch Mehrheitsentscheid zwischen alten Dateien.
+
+| Altes Artefakt | Übernahme |
+|---|---|
+| Spec und aktiver Plan | Ziel, Nicht-Ziele, Step-ID, erlaubte Pfade und akzeptierte Prüfung in die führende Akte oder das Ledger übernehmen. |
+| `current.yaml` und `RESUME.md` | Letzten belegten Step, konkrete Blocker und nächsten Kandidaten abgleichen; frühere Freigaben nicht übertragen. |
+| `activeContext.md`, Checkpoints und `CHANGELOG.md` | Stabile Fakten nach `.project/context.md`; abgeschlossene Ergebnisse, betroffene Dateien, Prüfung und offene Risiken als Beleg mit Git-Referenz erhalten. Arbeitspuffer nicht als zusätzliche Wahrheit pflegen. |
+
+`idle` bezeichnet einen Auftrag ohne laufende Arbeit, nicht einen geprüften Step. Werte wie `planned`, `blocked` und `verified` gehören zur Step-Zeile. Beispiel: Ein alter Checkpoint behauptet „Build bestanden“, aber der Arbeitsdiff enthält nachweislich eine spätere Änderung. Den alten Lauf mit seiner Revision behalten; die neue Version bleibt für diese Prüfung `not_run`, bis der relevante Lauf wiederholt wurde. Details: [Verifikation](19-verifikation-und-step-abschluss.md) und [Template-Migration](../Template/docs/MODERNISIERUNG.md).

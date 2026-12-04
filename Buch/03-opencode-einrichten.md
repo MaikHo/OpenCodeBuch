@@ -14,3 +14,14 @@ Die Projektdatei `opencode.json` enthält gemeinsam nachvollziehbare Regeln. Per
 Stimmen Versionsnummer und erwarteter Client nicht, suche zuerst nach einer zweiten Installation im Pfad. Die V1- und V2-CLI heißen beide `opencode`, haben aber unterschiedliche native Konfigurationsformen und Plugin-Verträge. Anbieterzugang und Projektberechtigungen nicht gemeinsam migrieren: Erst eine isolierte Installation mit Wegwerfprojekt prüfen, dann eigene Konfigurationsschichten gezielt vergleichen.
 
 Die V2-Konfiguration wird aus persönlichen, projektbezogenen und gegebenenfalls verwalteten Quellen gebildet. Eine Repository-Datei allein beweist weder einen effektiven Denial noch, dass im Benutzerprofil keine externen Integrationen aktiv sind. `opencode debug config` zeigt beteiligte Konfigurationsquellen; `opencode debug agents` zeigt wirksame Rollen. Diese Ausgaben nur lokal prüfen und keine Geheimnisse oder privaten Pfade ungeprüft veröffentlichen. Danach Rolle, Command und einen erlaubten harmlosen Read praktisch prüfen. Quellen: [V2-Konfiguration](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/config.mdx), [V1-Migration](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/migrate-v1.mdx).
+
+### Wenn der Einstieg anders ausgeht
+
+| Beobachtung | Nächster Schritt |
+|---|---|
+| `opencode --version` zeigt den falschen Stand | Zuerst klären, welches Binary dein Terminal aufruft; nicht an Projekt-Permissions drehen. |
+| `/models` bleibt leer | Provider separat prüfen. Bei einem lokalen Server erst dessen Erkennung prüfen, nicht still einen Cloud-Anbieter wechseln. |
+| `/arbeit-status` fehlt oder zeigt eine unerwartete Rolle | Arbeitsverzeichnis, Name der Command-Datei und geladene Projektkonfiguration prüfen; den Fehler nicht durch eine globale Kopie kaschieren. |
+| In einer neuen Session fehlt der letzte Stand | Arbeitsakte und tatsächlichen Git-Stand vergleichen; ein alter Chat ist höchstens ein Hinweis. |
+
+Die lesende Probe bescheinigt keinen freigegebenen Schreibweg. Den interaktiven Ablauf separat nach [Kapitel 15](15-governance-und-permissions.md) abnehmen.

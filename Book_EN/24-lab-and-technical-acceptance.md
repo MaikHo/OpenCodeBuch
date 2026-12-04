@@ -4,11 +4,19 @@ A CLI that starts is not proof that the model, tool adapter, and human control w
 
 | Layer | Measurement | Interpretation |
 |---|---|---|
-| Repository | `python3 tools/check.py` | Structure, paths, paired chapters, JSON, and deterministic Shell/Python examples. |
+| Repository | `python3 tools/check.py` | Structure, paths, formal chapter pairing, and JSON; Bash syntax plus executed text chunking and log filter. Formal pairing is not a semantic translation review; syntax is not execution of every script. |
 | OpenCode runtime | `python3 tools/check.py --opencode /path/to/opencode` | V2.4.4 loads project configuration and discovers registered extension points. The checks inspect resolved rules rather than attempting harmful operations. |
 | Adapter | Local streaming fixture in the same run | A real CLI processes streamed responses. The fixture is not a model and does not learn tool or approval policy. |
 | Model | A harmless read request in a clean session | Use the actual model/provider combination; text-only chat is not sufficient. |
 | Workflow | Approval and STOP across two separate sessions | Check the diff and filesystem. Do not rely on how convincingly the agent says it is done. |
+
+## Read Measurements Separately
+
+- [Governance runtime fixture](../maintainer/runtime-10-evidence.md): real OpenCode v2.4.4 CLI with a deterministic loopback provider; role switch, native one-shot request, and file bytes checked. It does not establish model compliance or automatic enforcement of a prior preview or STOP.
+- [Review runtime fixture](../maintainer/audit-11-review.md): real backend command, read-only child, supplied artifacts, and native result delivery. No real model or TUI rendering.
+- [Real model runs](../maintainer/design-12-modelle.md): local Ollama 0.40.21 on Linux/CPU with OpenCode v2.4.4, Qwen3 Q4_K_M with runtime context 8192. With the short read prompt, `qwen3:0.6b` passed only **1/2** fresh sessions, `qwen3:1.7b` **2/2**. These runs cover only native reading of the current record. The 1.7B model's native preview still failed acceptance after an explicit read instruction: step and scope were right, but it returned the acceptance criterion instead of the agreed check path. No file changed. The separately successful ledger run received a precomputed view; it does not establish autonomous selection across all tasks.
+
+**Consequence:** A successful read does not qualify a model for execution. If the preview is missing or incorrect, keep the step blocked and examine the record yourself. Do not loosen permissions to compensate. These runs did not test positive execution or review with real models, LM Studio, or cloud providers. The matrix below is a test proposal, not a results table.
 
 ## Candidate Matrix for a Smaller Model
 

@@ -23,3 +23,7 @@ Selected file bytes, reported input tokens and quality are three different measu
 The official [compaction documentation in the release tag](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/compaction.mdx) covers `compaction.auto`, `compaction.background`, `compaction.keep.tokens` and `buffer`. `keep.tokens` is approximately the recent conversation retained **alongside** the summary. The buffer reserves room; it is not the summary length. For a smaller model, check actual runtime context and fixed tools before tuning. Older V1 templates with `prune` or tail-turn rules are not native V2 references.
 
 A compacted chat may still retain older exchanges in storage. Do not treat compaction as deletion of sensitive material or as approval. Before a new session, verify the relevant approval-free work data in the repository.
+
+## One question, two smaller inputs
+
+For “Why does an empty line get imported?”, start with the known entry `importer.py#import_rows`, the three synthetic test lines, and the actual failure. Run only the minimal reproducible fixture from [chapter 8](08-small-steps-spec-plan-step.md) first. Load the persistence layer only if the finding points there. Load skills on demand, not as a whole handbook in the system prompt. For long logs, first filter deterministically for relevant lines and their context, keeping the original location. This updates the current focus without turning the work record into a journal of every model response.

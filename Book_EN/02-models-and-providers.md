@@ -4,11 +4,17 @@ OpenCode is the client that selects models, assembles context, and controls tool
 
 | Option | Check first | Limitation |
 |---|---|---|
-| Ollama | Start the server and select an installed chat model in `/models`. The usual loopback endpoint is `127.0.0.1:11434`. | Native discovery queries Ollama metadata. An arbitrary OpenAI-compatible proxy is not interchangeable. |
-| LM Studio | Start the local API server, make a chat model available, and select it in `/models`. The usual loopback endpoint is `127.0.0.1:1234`. | Native discovery uses an LM Studio endpoint, not merely the OpenAI-compatible model catalog. |
+| Ollama | Start the server and select an installed chat model in `/models`. The usual loopback endpoint is `127.0.0.1:11434`. | Native discovery queries Ollama through `/api/tags` and model metadata through `/api/show`. An arbitrary OpenAI-compatible proxy is not interchangeable. |
+| LM Studio | Start the local API server, make a chat model available, and select it in `/models`. The usual loopback endpoint is `127.0.0.1:1234`. | Native discovery uses `/api/v1/models`, not merely the OpenAI-compatible model catalog. |
 | Cloud | Connect a supported provider with `/connect`, then use `/models`. | Check data transit, telemetry, retention, and billing beforehand; never commit credentials. |
 
 For alternate URLs, see [provider examples](../Template/config/README.md). Native V2 uses `providers.<id>.settings`; a custom OpenAI-compatible adapter also declares a `package` and models. Choose the host and model ID deliberately; the template core does not force a provider.
+
+## How I weigh local and cloud options
+
+The previous edition described Qwen3.8:27b with 64k as a personal configuration. It was neither a template requirement nor a benchmark. First ask what data may leave your environment, whether the model and runtime context fit available memory, and how reliably that particular model reads files and supplies tool arguments. A local model server does not automatically make the client, provider selection, and extensions offline. When switching to a stronger or hosted provider, the work record remains the same; past behavior is no substitute for checking the new configuration.
+
+Source at v2.4.4: [Ollama integration](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/plugin/provider/ollama.ts) · [LM Studio integration](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/plugin/provider/lmstudio.ts).
 
 ## Select a small model systematically
 

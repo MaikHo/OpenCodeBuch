@@ -4,11 +4,19 @@ Eine CLI, die startet, beweist noch nicht, dass Modell, Tool-Adapter und menschl
 
 | Schicht | Messung | Interpretation |
 |---|---|---|
-| Repository | `python3 tools/check.py` | Struktur, Pfade, Kapitelpaare, JSON und deterministische Shell-/Python-Beispiele. |
+| Repository | `python3 tools/check.py` | Struktur, Pfade, Kapitelpaar-Formalia und JSON; Bash-Syntax plus ausgeführtes Text-Chunking und Logfilter. Formale Paarprüfung ist kein semantisches Sprachreview; Syntax ist kein Lauf aller Skripte. |
 | OpenCode-Laufzeit | `python3 tools/check.py --opencode /pfad/zu/opencode` | V2.4.4 lädt die Projektkonfiguration und die registrierten Erweiterungspunkte. Die Stichproben werten geladene Regeln aus, statt echte riskante Operationen zu versuchen. |
 | Adapter | Lokale Streaming-Fixture im selben Lauf | Ein echtes CLI-Programm verarbeitet gestreamte Antworten. Die Fixture ist kein Modell und lernt keine Tool- oder Freigabepolitik. |
 | Modell | Eine harmlose Lesefrage in einer frischen Session | Mit der tatsächlich beabsichtigten Modell-/Provider-Kombination prüfen; ein Text-Chat allein reicht nicht. |
 | Workflow | Freigabe und STOP in zwei getrennten Sessions | Prüfe Diff und Dateisystem. Bewerte nicht allein, wie überzeugend der Agent „fertig“ meldet. |
+
+## Gemessene Befunde getrennt lesen
+
+- [Governance-Laufzeit-Fixture](../maintainer/runtime-10-evidence.md): echte OpenCode-v2.4.4-CLI mit deterministischem Loopback-Provider; Rollenwechsel, native Einzelanfrage und reale Dateibytes geprüft. Bestätigt weder Modellbefolgung noch automatische Durchsetzung der vorherigen Vorschau oder von STOP.
+- [Review-Laufzeit-Fixture](../maintainer/audit-11-review.md): echter Backend-Command, lesender Kindagent, bereitgestellte Artefakte und native Rückmeldung. Kein echtes Modell oder TUI-Rendering.
+- [Reale Modellläufe](../maintainer/design-12-modelle.md): lokal Ollama 0.40.21 unter Linux/CPU und OpenCode v2.4.4, Qwen3 Q4_K_M bei einem Runtime-Kontext von 8192. `qwen3:0.6b` bestand unter dem kurzen Lese-Prompt nur **1/2** frische Sessions, `qwen3:1.7b` **2/2**. Diese Serie betrifft nur das native Lesen der aktuellen Akte. Die native Vorschau des 1.7B-Modells scheiterte auch nach Ergänzung eines ausdrücklichen Lesehinweises fachlich: Step und Scope stimmten, aber statt des vereinbarten Prüfpfads wurde das Akzeptanzkriterium ausgegeben. Keine Datei wurde geändert. Der separat bestandene Ledger-Versuch enthielt eine schon berechnete Ansicht; das belegt keine autonome Auswahl aus allen Tasks.
+
+**Konsequenz:** Ein Leseerfolg ist keine Freigabe zur Umsetzung. Bei fehlender oder fehlerhafter Vorschau den Step blockiert lassen und die Akte menschlich prüfen. Keine gelockerte Tool-Policy als Abhilfe. Positive Umsetzungs- und Review-Aufgaben mit echten Modellen, LM Studio und Cloud wurden in diesen Läufen nicht geprüft. Die folgende Matrix ist ein Prüfvorschlag, keine Ergebnistabelle.
 
 ## Auswahlmatrix für ein kleines Modell
 

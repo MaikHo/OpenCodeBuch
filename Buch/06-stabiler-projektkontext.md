@@ -16,3 +16,9 @@ Beispiel: `Importer.cs` ruft einen Adapter auf (**observed**); warum keine Queue
 Für kleine Projekte bleibt eine Datei ausreichend. Für unabhängig gepflegte Domänen kann `.project/context.md` als kurzer Index auf optionale `.project/context/<domäne>.md` verweisen. Nur die zur Frage gehörenden Module und Originalbelege lesen, nicht den gesamten Ordner automatisch in Anweisungen umwandeln. Die Arbeitsakte bleibt getrennt.
 
 Die [reproduzierbare Kontextprobe](../maintainer/design-09-kontext.md) verglich vollständiges Lesen mit beiden selektiven Fragen: in der synthetischen großen Vorlage 44–46 % weniger UTF‑8-Inhaltsbytes, trotz mehr gelesener Dateien. Das ist keine Aussage über Token oder Modellqualität. In zwei unabhängigen OpenCode-Sessions waren die gezielten Read-Aufrufe und die Wiederaufnahme ohne vorherigen Chat tatsächlich messbar; die Auswahl wurde vom Test vorgegeben, nicht von einem echten Modell erlernt.
+
+## Kleines, belegbares Kontextprofil
+
+Für den Importer aus [Kapitel 8](08-kleine-schritte-spec-plan-step.md) reicht ein Absatz: Zweck ist zeilenbasierter Import, Einstieg `importer.py#import_rows`, Goldstandard ist ein reproduzierbarer Test mit drei Zeilen. **Observed:** Der Test belegt Reihenfolge und Warnzahl für diese Stichprobe. **Unknown:** Daraus wissen wir nicht, ob die reale Anwendung leere Zeilen aus demselben Grund ignoriert. Für ein größeres Projekt könnten Herkunft und Datenspeicherung eigene Module bekommen; die Navigation zeigt dann auf Dateien, nicht auf synchronisierte Kopien derselben Fakten.
+
+Ein Widerspruch bleibt sichtbar, z. B. „ADR sagt vor Persistenz filtern, Config belegt Filter erst im Client“. Verlinke beide Stellen und ihren Stand, statt eines der Dokumente aufgrund des Namens als Wahrheit anzunehmen. Ändere das Modul, in dem der Befund erklärt wird, nicht zusätzlich einen zweiten Architektur-Fingerprint mit demselben Inhalt.

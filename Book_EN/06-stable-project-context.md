@@ -16,3 +16,9 @@ Example: `Importer.cs` calls an adapter (**observed**); why no queue is used rem
 One file is enough for smaller projects. For independently maintained domains, `.project/context.md` can be a short index of optional `.project/context/<domain>.md` modules. Read only modules and original evidence relevant to the question; do not make an entire directory automatic instructions. Keep the work record separate.
 
 The [reproducible context experiment](../maintainer/design-09-kontext.md) compared a complete read against two focused queries: the synthetic large project used 44–46% fewer UTF-8 content bytes despite reading more files. That is not a token or model-quality claim. Two independent OpenCode sessions demonstrated selected native reads and resumption without prior chat; the fixture specified the selections rather than measuring an actual model choosing them.
+
+## A small, evidenced context profile
+
+For the importer in [chapter 8](08-small-steps-spec-plan-step.md), one paragraph is enough: it imports lines, the entry is `importer.py#import_rows`, and the reference is a reproducible three-line test. **Observed:** the test establishes order and warning count for this sample. **Unknown:** it does not tell us whether the real application ignores empty lines for the same reason. In a larger project, provenance and storage might warrant separate modules; navigation should point at files, not synchronized copies of those facts.
+
+Keep a contradiction visible: “An ADR says to filter before persistence; configuration shows filtering on the client.” Link both locations and their revisions rather than assuming a document is correct because of its name. Update the module that describes the finding, not a second architecture fingerprint containing the same material.

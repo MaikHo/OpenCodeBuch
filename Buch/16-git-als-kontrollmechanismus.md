@@ -15,6 +15,12 @@ Wer mehrere Arbeitsläufe braucht, kann separate Branches oder Worktrees nutzen.
 
 - `git status --short` zeigt auch neue nicht verfolgte Dateien.
 - `git diff` und `git diff --cached` beantworten unterschiedliche Fragen zu Arbeitsbaum und Index. Das eine ersetzt das andere nicht.
-- `git diff --check` prüft bestimmte Diff-Formatprobleme, keine fachliche Korrektheit. Ein Testbeleg braucht seinen geprüften Commit oder Diff.
+- `git diff --check` prüft bestimmte Formatprobleme im nicht gestagten Diff, `git diff --cached --check` in der gestagten Sicht. Kein Befehl beweist fachliche Korrektheit. Ein Testbeleg braucht seinen geprüften Commit oder Diff.
 
 Ein schon zu Beginn vorhandener Fremd-Diff ist kein Agentenergebnis. Vor dem Step benennen, welche Pfade zum Auftrag gehören, und den Rest unverändert lassen. Für `/git-checkpoint` oder `/arbeit-review` einen bereinigten Ausschnitt und die tatsächlich geprüfte Sicht bereitstellen. Die Commands prüfen Nachweise lesend; die Git-Operationen und die Integration bleiben beim Menschen. Niemals einen fremden Diff zur Wiederherstellung eines „sauberen“ Zustands zurücksetzen.
+
+## Prüfbeispiel: dieselbe Datei ist gestagt und noch geändert
+
+Der Mensch liest in einem lokalen Testrepo `git status --short`, `git diff -- sample` und `git diff --cached -- sample`. Bei `MM sample` gibt es eine Änderung gegenüber HEAD **im Index** und eine weitere **im Arbeitsbaum**. `?? untracked` bezeichnet einen neuen Pfad, der in keinem der beiden gewöhnlichen Diffs auftaucht. Beides wurde in einer isolierten Git-2.56.1-Fixture reproduziert. Der optionale [Shell-Checkpoint](../Template/scripts/README.md#git-checkpoint) zeigte Status sowie unstaged Diff-Check und -Statistik; er ist kein vollständiger Nachweis für den Index. Die Windows-Varianten wurden hier nicht ausgeführt.
+
+Den relevanten Scope und bereinigte Evidenz für jede benötigte Sicht beim Review angeben, nicht einen beliebigen „letzten Diff“. Git zeigt Änderungen und erhält Historie; der Mensch entscheidet erst danach, was er tatsächlich stagen, committen oder integrieren will. Siehe [Git: diff](https://git-scm.com/docs/git-diff) und [Git: status](https://git-scm.com/docs/git-status).

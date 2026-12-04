@@ -1,6 +1,6 @@
 # Buch
 
-[Inhaltsverzeichnis](INHALT.md) · [Quellen](QUELLEN.md) · [English edition](../Book_EN/CONTENTS.md)
+[Inhaltsverzeichnis](INHALT.md) · [Quellen](QUELLEN.md) · [Englische Buchfassung](../Book_EN/CONTENTS.md)
 
 Dieser Leitfaden für OpenCode **2.4.4** erklärt einen kontrollierten Workflow für kleine, überprüfbare Steps. Die Kapitel begründen, warum Rollen, Kontext und dauerhafter Zustand getrennt sind, und wo OpenCode-Mechanismen nicht ausreichen.
 
