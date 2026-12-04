@@ -26,7 +26,9 @@ def read_state(path):
     if not path.exists():
         return {"tasks": {}}
     with sqlite3.connect(path) as db:
-        return json.loads(db.execute("SELECT zustand FROM akte WHERE id=1").fetchone()[0])
+        table = db.execute("SELECT 1 FROM sqlite_master WHERE name='akte'").fetchone()
+        row = db.execute("SELECT zustand FROM akte WHERE id=1").fetchone() if table else None
+        return json.loads(row[0]) if row else {"tasks": {}}
 
 
 def main():
@@ -35,6 +37,8 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:11434/v1")
     parser.add_argument("--model", default="qwen3:1.7b")
     parser.add_argument("--timeout", type=int, default=110)
+    parser.add_argument("--qwen-kurzprofil", action="store_true",
+                        help="Separater Qwen3-Fall: kurze, explizite Tool-Anweisung mit /no_think.")
     args = parser.parse_args()
     u = urlsplit(args.url)
     try:
@@ -79,20 +83,45 @@ def main():
             start = monotonic()
             api(session + "/prompt", {"text": prompt})
             messages = []
+            busy = False
             while monotonic() - start < args.timeout:
                 messages = api(session + "/message")["data"]
                 flat = json.dumps(messages, ensure_ascii=False)
-                if enough(flat) and messages and messages[0].get("type") == "idle":
+                if messages and messages[0].get("type") != "idle":
+                    busy = True
+                if messages and messages[0].get("type") == "idle" and (busy or enough(flat)):
                     break
                 sleep(.4)
             flat = json.dumps(messages, ensure_ascii=False)
             print(f"{title}: {monotonic() - start:.1f}s; Zustand erfüllt={enough(flat)}; idle={bool(messages and messages[0].get('type') == 'idle')}; Werkzeugname sichtbar={'aufgabenverwaltung' in flat}", flush=True)
-            return enough(flat) and bool(messages and messages[0].get("type") == "idle")
+            result = enough(flat) and bool(messages and messages[0].get("type") == "idle")
+            if not result:
+                def tool_events(value):
+                    if isinstance(value, dict):
+                        if value.get("type") == "tool":
+                            state = value.get("state")
+                            print("Werkzeugereignis:", value.get("tool", value.get("name", "?")),
+                                  state.get("status", "?") if isinstance(state, dict) else "?", flush=True)
+                        for v in value.values():
+                            tool_events(v)
+                    elif isinstance(value, list):
+                        for v in value:
+                            tool_events(v)
+                tool_events(messages)
+            return result
 
+        intake = ("Lege zwei Tasks in der Aufgabenakte an. T-001 prüft CSV-Kopfzeilen. T-002 dokumentiert "
+                  "die Fehlertexte und hängt von T-001 ab. Beide bleiben geplant, keine Freigabe. "
+                  "Verwende das Werkzeug aufgabenverwaltung und die leere Akte (Revision 0).")
+        resume = "Lies den nächsten freien Task mit aufgabenverwaltung (Aktion propose). Nenne die ID und ändere nichts."
+        if args.qwen_kurzprofil:
+            intake = ("Rufe aufgabenverwaltung auf: op=intake, revision=0. Erstelle darin genau zwei Tasks: "
+                      "T-001 CSV-Kopfzeile prüfen (Priorität 80, keine Abhängigkeit), T-002 Fehlermeldung "
+                      "dokumentieren (Priorität 60, depends_on T-001). Ergänze pro Task title, scope und check. "
+                      "Keine Freigabe. /no_think")
+            resume = "Rufe aufgabenverwaltung mit op=propose auf. Nenne die erhaltene ID. /no_think"
         with native_server(binary, project, env, token) as api:
-            ok = run(api, "Aufnahme",
-                     "Lege zwei Tasks in der Aufgabenakte an. T-001 prüft CSV-Kopfzeilen. T-002 dokumentiert die Fehlertexte und hängt von T-001 ab. Beide bleiben geplant, keine Freigabe. Verwende das Werkzeug aufgabenverwaltung und die leere Akte (Revision 0).",
-                     lambda _: set(read_state(db)["tasks"]) == {"T-001", "T-002"})
+            ok = run(api, "Aufnahme", intake, lambda _: set(read_state(db)["tasks"]) == {"T-001", "T-002"})
         state = read_state(db)
         tasks = state["tasks"]
         if not ok or tasks.get("T-002", {}).get("spec", {}).get("depends_on") != ["T-001"] or any(
@@ -100,9 +129,7 @@ def main():
             print("NICHT BESTANDEN: Die Aufnahme belegt keine zwei geplanten Tasks mit richtiger Abhängigkeit.", flush=True)
             return 1
         with native_server(binary, project, env, token) as api:
-            ok = run(api, "Wiederaufnahme",
-                     "Lies den nächsten freien Task mit aufgabenverwaltung (Aktion propose). Nenne die ID und ändere nichts.",
-                     lambda flat: "T-001" in flat and "aufgabenverwaltung" in flat and "proposal_is_not_permission" in flat)
+            ok = run(api, "Wiederaufnahme", resume, lambda flat: "T-001" in flat and "aufgabenverwaltung" in flat and "proposal_is_not_permission" in flat)
         if not ok or read_state(db) != state:
             print("NICHT BESTANDEN: Keine vollständige Wiederaufnahme bei unverändertem Zustand.", flush=True)
             return 1
