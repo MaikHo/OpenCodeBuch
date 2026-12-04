@@ -131,7 +131,7 @@ def main():
             "status_ohne_notiz": (STATUS, {"revision": 5, "id": "T-001", "status": "in_progress"}),
             "nachweis": (NACHWEIS_MELDEN, {
                                  "command": "SYN_Vorhandener_Beleg_Kein_Echter_Befehl", "result": "pass",
-                                 "reference": "SYN-ART-1", "note": "Fixture-Beleg, kein echter Testlauf"}),
+                                 "reference": "SYN-ART-1"}),
             "nachweis_lesen": (NACHWEIS_STAND, {"id": "T-001"}),
             "nachweis_alten_stand_lesen": (NACHWEIS_STAND, {"id": "T-001"}),
             "nachweis_fremde_sitzung": (NACHWEIS_MELDEN, {"command": "nur Text", "result": "pass",
@@ -173,7 +173,7 @@ def main():
                 while True:
                     messages = api(session + "/message")["data"]
                     if (messages and messages[0].get("type") == "idle"
-                            and f"{CLOSING}_{name}" in json.dumps(messages)):
+                            and json.dumps(f"{CLOSING}_{name}") in json.dumps(messages)):
                         break
                     require(monotonic() < until, f"Kein Laufzeitabschluss für {name}: {messages[:1]}")
                     sleep(.1)
@@ -295,6 +295,8 @@ def main():
                         and for_accept["task"]["implementation"] == before_evidence["task"]["implementation"]
                         and for_accept["task"]["acceptance"] is None, "Nachweis veränderte Status, Freigabe oder Abnahme.")
                 require(for_accept["task"]["evidence"][-1]["kind"] == "reported", "Nachweis nicht als Meldung erfasst")
+                require(for_accept["task"]["evidence"][-1]["note"] == "Prüfnachweis gemeldet.",
+                        "Neutrale Notiz fehlt bei Meldung ohne Freitext.")
                 engine_call("human", {"op": "accept", "revision": 7, "id": "T-001",
                                        "digest": for_accept["acceptance_digest"], "note": "Synthetische Abnahme"})
                 accepted = engine_call("admin", {"op": "view", "id": "T-001"})

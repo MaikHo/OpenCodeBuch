@@ -253,7 +253,7 @@ export default Plugin.define({
         options: { codemode: false },
         input: {
           type: "object", additionalProperties: false,
-          required: ["command", "result", "reference", "note"],
+          required: ["command", "result", "reference"],
           properties: { command: { type: "string", description: "Befehl als Text; wird nicht ausgeführt." },
             result: { type: "string", enum: ["pass", "fail", "not_run"], description: "Gemeldetes Ergebnis: pass bei bestandenem Test, fail bei Fehlschlag, not_run ohne Ausführung." },
             reference: { ...string, description: "Referenz des Belegs, niemals die Task-ID." }, note: string },
@@ -275,7 +275,8 @@ export default Plugin.define({
             nachweisStand.delete(session)
             throw new Error("Zuerst den Task mit nachweis_stand in dieser Sitzung lesen.")
           }
-          const q = query({ ...fieldsFromModel, id: stand.id, revision: stand.revision, op: "evidence" })
+          const q = query({ note: "Prüfnachweis gemeldet.", ...fieldsFromModel,
+            id: stand.id, revision: stand.revision, op: "evidence" })
           nachweisStand.delete(session)
           return { content: await admin(cwd, q, call.signal) }
         },
