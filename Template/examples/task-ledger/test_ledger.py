@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise real CLI calls with temporary ledgers, including the 20-task fixture."""
+"""Prüft echte CLI-Aufrufe mit temporären Aufgabenbüchern und einer Testdatei mit 20 Aufgaben."""
 import copy
 import json
 from pathlib import Path
@@ -55,7 +55,7 @@ class LedgerCLI(unittest.TestCase):
         self.assertEqual([x["id"] for x in self.run_cli("list", "--ready")["tasks"]], ["T-003", "T-010"])
         self.assertEqual(self.run_cli("show", "T-012")["task"]["status"], "blocked")
         self.assertIsNone(self.run_cli("show", "T-013")["suggested_step"])
-        for _ in range(2):  # each is a new process; no OpenCode session was used
+        for _ in range(2):  # Je ein neuer Prozess; keine OpenCode-Sitzung beteiligt.
             resume = self.run_cli("resume")
             self.assertEqual(resume["task"]["id"], "T-010")
             self.assertEqual(resume["suggested_step"], "T-010-S02")
@@ -64,7 +64,7 @@ class LedgerCLI(unittest.TestCase):
 
     def test_lifecycle_and_explicit_next_selection(self):
         self.run_cli("init")
-        self.run_cli("init", error="already exists")
+        self.run_cli("init", error="existiert bereits")
         created = self.revise("create", "--title", "Start", "--goal", "Testdaten prüfen",
                               "--acceptance", "Drei Ergebnisse stimmen")
         self.assertEqual(created["task_id"], "T-001")
@@ -77,16 +77,16 @@ class LedgerCLI(unittest.TestCase):
             self.revise("plan", key, plan)
         self.revise("select", "T-020")
         self.assertIsNone(self.run_cli("resume")["suggested_step"])
-        self.revise("record-step", "T-020", "T-020-S01", "--evidence", "unzulässig", error="not the current eligible")
+        self.revise("record-step", "T-020", "T-020-S01", "--evidence", "unzulässig", error="derzeit nicht zulässig")
         self.revise("select", "T-001")
         self.revise("block", "T-001", "--reason", "Stakeholder-Entscheid fehlt")
         self.assertIsNone(self.run_cli("resume")["suggested_step"])
-        self.revise("record-step", "T-001", "T-001-S01", "--evidence", "unzulässig", error="not the current eligible")
+        self.revise("record-step", "T-001", "T-001-S01", "--evidence", "unzulässig", error="derzeit nicht zulässig")
         self.revise("unblock", "T-001")
         self.assertEqual(self.run_cli("resume")["suggested_step"], "T-001-S01")
-        self.revise("record-step", "T-001", "T-001-S02", "--evidence", "übersprungen", error="not the current eligible")
+        self.revise("record-step", "T-001", "T-001-S02", "--evidence", "übersprungen", error="derzeit nicht zulässig")
         for idx in (1, 2):
-            self.revise("complete", "T-001", "--evidence", "noch nicht vollständig", error="completion needs")
+            self.revise("complete", "T-001", "--evidence", "noch nicht vollständig", error="Abschluss erfordert")
             result = self.revise("record-step", "T-001", f"T-001-S{idx:02d}", "--evidence", f"SYN-E{idx}")
             self.assertFalse(result["authorized"])
         self.revise("complete", "T-001", "--evidence", "SYN-Task-Akzeptanz")
@@ -101,14 +101,14 @@ class LedgerCLI(unittest.TestCase):
         self.import_rows([proposed("T-001")])
         before = self.path.read_bytes()
         for rows, error in [
-            ([proposed("T-001")], "duplicate task ID"),
-            ([proposed("T-006"), proposed("T-006")], "duplicate task ID"),
-            ([proposed("T-002", "T-999")], "unknown/self dependency"),
-            ([proposed("T-002", "T-002")], "unknown/self dependency"),
-            ([proposed("T-002", "T-003"), proposed("T-003", "T-002")], "dependency cycle"),
-            ([proposed("T-002", "T-001", "T-001")], "invalid/duplicate dependencies"),
-            ([dict(proposed("T-002"), status="done")], "ordinary imports must be proposed"),
-            ([dict(proposed("T-003"), approved=True)], "missing or unknown task fields"),
+            ([proposed("T-001")], "Doppelte Aufgaben-ID"),
+            ([proposed("T-006"), proposed("T-006")], "Doppelte Aufgaben-ID"),
+            ([proposed("T-002", "T-999")], "Unbekannte Abhängigkeit oder Selbstbezug"),
+            ([proposed("T-002", "T-002")], "Unbekannte Abhängigkeit oder Selbstbezug"),
+            ([proposed("T-002", "T-003"), proposed("T-003", "T-002")], "Zyklus in den Abhängigkeiten"),
+            ([proposed("T-002", "T-001", "T-001")], "Ungültige oder doppelte Abhängigkeiten"),
+            ([dict(proposed("T-002"), status="done")], "Reguläre Importe müssen den Status proposed haben"),
+            ([dict(proposed("T-003"), approved=True)], "Fehlende oder unbekannte Aufgabenfelder"),
         ]:
             with self.subTest(error=error):
                 self.import_rows(rows, error=error)
@@ -119,14 +119,14 @@ class LedgerCLI(unittest.TestCase):
         revision = self.run_cli("validate")["revision"]
         self.import_rows([proposed("T-002")])
         before = self.path.read_bytes()
-        self.run_cli("select", "T-002", "--expect", revision, error="stale ledger revision")
+        self.run_cli("select", "T-002", "--expect", revision, error="Veraltete Aufgabenbuch-Revision")
         lock = self.path.with_name(self.path.name + ".lock")
-        lock.write_text("test lock", encoding="utf-8")
-        self.revise("select", "T-002", error="ledger locked")
-        self.assertEqual(lock.read_text(encoding="utf-8"), "test lock")
+        lock.write_text("Testsperre", encoding="utf-8")
+        self.revise("select", "T-002", error="Aufgabenbuch gesperrt")
+        self.assertEqual(lock.read_text(encoding="utf-8"), "Testsperre")
         lock.unlink()
         self.revise("plan", "T-002", self.input("bad.json", [{"scope": "x", "verify": ""}]),
-                    error="step scope/verification required")
+                    error="Schrittumfang und vorgesehene Prüfung sind erforderlich")
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_resume_after_interrupted_implementation_does_not_replay(self):
@@ -142,8 +142,8 @@ class LedgerCLI(unittest.TestCase):
         )
         self.assertEqual(worker.returncode, 17)
         self.assertEqual(product.read_text(encoding="utf-8"), "after\n")
-        # A fresh process reads only the ledger. It cannot infer verification
-        # from a possible product-side effect, and does not retry the worker.
+        # Ein neuer Prozess liest nur das Aufgabenbuch. Er leitet aus einer
+        # möglichen Produktänderung keine Prüfung ab und wiederholt den Auftrag nicht.
         recovered = self.run_cli("resume")
         self.assertEqual(recovered["task"]["id"], "T-010")
         self.assertEqual(recovered["suggested_step"], "T-010-S02")
@@ -157,7 +157,7 @@ class LedgerCLI(unittest.TestCase):
         but = next(t for t in broken["tasks"] if t["id"] == "T-010")
         but["steps"][1]["approved"] = True
         self.path.write_text(json.dumps(broken), encoding="utf-8")
-        self.run_cli("resume", error="invalid step fields")
+        self.run_cli("resume", error="Ungültige Schrittfelder")
         self.path.write_text(json.dumps(doc), encoding="utf-8")
         self.assertFalse(self.run_cli("resume")["authorized"])
 

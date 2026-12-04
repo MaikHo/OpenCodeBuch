@@ -2,12 +2,12 @@
 
 | Stelle | Führend für |
 |---|---|
-| `AGENTS.md` | Invarianten: menschliche Freigabe, Scope und Evidenz |
-| `opencode.json` | Native Projektkonfiguration und Permissions |
+| `AGENTS.md` | Verbindliche Regeln zu menschlicher Freigabe, Änderungsumfang und Nachweis |
+| `opencode.json` | Native Projektkonfiguration und Berechtigungen |
 | `.opencode/agents/` | Rollen und deren Regeln |
-| `.opencode/commands/` | Startprompts, keine Tool-Orchestrierung |
+| `.opencode/commands/` | Vordefinierte Eingaben, keine Steuerung von Werkzeugketten |
 | `.opencode/skills/` | Gezielt ladbare Fachanweisungen |
-| `.project/context.md` | Projektzweck, tatsächliche Architektur und benutzte Verifikation |
+| `.project/context.md` | Projektzweck, tatsächliche Architektur und vorgesehene Prüfverfahren |
 | `.project/work.md` | Aktuelle Vereinbarungen und nachgewiesene Schritte |
 | `config/*.example.json` | Optionale, nicht automatisch geladene Provider-Fragmente |
 | `examples/`, `scripts/` | Freiwillige, getrennte Praxisbausteine |

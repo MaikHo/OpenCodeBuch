@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the optional Step projection against synthetic work files."""
+"""Prüft die optionale Schritt-Vorschau mit synthetischen Arbeitsakten."""
 import hashlib
 import json
 from pathlib import Path
@@ -10,8 +10,8 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 HEADER = (
-    "| Step ID | Änderung und Scope / Change and scope | Prüfung / Expected verification "
-    "| Status | Beleg / Actual evidence |\n|---|---|---|---|---|\n"
+    "| Schritt-ID | Änderung und Umfang | Geplante Prüfung "
+    "| Status | Tatsächlicher Nachweis |\n|---|---|---|---|---|\n"
 )
 
 
@@ -31,7 +31,7 @@ class Preview(unittest.TestCase):
 
     def test_exact_row_and_no_approval(self):
         clean = (
-            "# Test\n\n- **Akzeptanz / Acceptance:** Kopfzeile A,B,C.\n\n"
+            "# Test\n\n- **Akzeptanzkriterien:** Kopfzeile A,B,C.\n\n"
             + HEADER + "| T-001 | Nur src/header.txt | Prüfe gegen tests/header.txt | planned | — |\n"
         )
         out = json.loads(self.invoke(clean).stdout)
@@ -43,10 +43,10 @@ class Preview(unittest.TestCase):
 
     def test_missing_and_blocked_do_not_yield_partial_preview(self):
         tests = [
-            ("| T-002 | Scope | Check | planned | — |", "no matching row"),
-            ("| T-001 | Scope | — | planned | — |", "missing scope"),
-            ("| T-001 | Scope | Check | blocked | — |", "do not treat as executable"),
-            ("| T-001 | Scope | Check | verified | — |", "do not treat as executable"),
+            ("| T-002 | Scope | Check | planned | — |", "keine passende Zeile"),
+            ("| T-001 | Scope | — | planned | — |", "Umfang oder geplante Prüfung fehlt"),
+            ("| T-001 | Scope | Check | blocked | — |", "nicht zur Ausführung vorlegen"),
+            ("| T-001 | Scope | Check | verified | — |", "nicht zur Ausführung vorlegen"),
         ]
         for row, error in tests:
             with self.subTest(row=row):
@@ -57,14 +57,22 @@ class Preview(unittest.TestCase):
     def test_duplicate_and_ambiguous_fail_closed(self):
         row = "| T-001 | Scope | Check | planned | — |\n"
         for text, error in [
-            (HEADER + row + row, "duplicate"),
-            (HEADER + row + "\n" + HEADER + row, "exactly one"),
-            (HEADER + "| T-001 | scope | extra | Check | planned | — |", "ambiguous"),
+            (HEADER + row + row, "doppelte"),
+            (HEADER + row + "\n" + HEADER + row, "Genau eine"),
+            (HEADER + "| T-001 | scope | extra | Check | planned | — |", "Mehrdeutige"),
         ]:
             with self.subTest(error=error):
                 out = self.invoke(text, expected=2)
                 self.assertIn(error, out.stderr)
                 self.assertEqual(out.stdout, "")
+
+    def test_legacy_header_still_readable(self):
+        old = (
+            "| Step ID | Änderung und Scope / Change and scope | Prüfung / Expected verification "
+            "| Status | Beleg / Actual evidence |\n|---|---|---|---|---|\n"
+        )
+        result = self.invoke(old + "| T-001 | Datei lesen | Beleg ansehen | planned | — |\n")
+        self.assertEqual(json.loads(result.stdout)["expected_verification_verbatim"], "Beleg ansehen")
 
     def test_ignore_example_table_in_code_fence(self):
         dummy = "| T-001 | wrong | wrong | planned | — |\n"

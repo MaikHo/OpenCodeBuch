@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify deliberate installation and native loading of optional read-only skills."""
+"""Prüft die bewusste Installation und das native Laden optionaler lesender Skills."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -20,7 +20,7 @@ SKILLS = {
     "dotnet-change-review": ".NET-Änderung fachlich prüfen",
     "verify-change": "Änderung und Evidenz abgleichen",
     "documentation-sync": "Doku: Entwurf oder Abgleich",
-    "ticket-intake": "Ticket Intake",
+    "ticket-intake": "# Ticketaufnahme",
     "cpp-change-review": "C++-Änderung fachlich prüfen",
     "tool-design": "Kleine Hilfswerkzeuge planen",
 }
@@ -56,7 +56,7 @@ def snapshot(project):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--opencode", required=True, help="path or name of a v2.4.4 CLI")
+    parser.add_argument("--opencode", required=True, help="Pfad oder Name der CLI 2.4.4")
     opt = parser.parse_args()
     binary = str(Path(shutil.which(opt.opencode) or opt.opencode).resolve())
     with TemporaryDirectory(prefix="opencode-skills-") as d, ThreadingHTTPServer(
@@ -70,7 +70,7 @@ def main():
                "OPENCODE_DISABLE_AUTOUPDATE": "1"}
         env.update({f"XDG_{x}_HOME": str(home / x.lower()) for x in ("CONFIG", "DATA", "CACHE", "STATE")})
         version = subprocess.check_output([binary, "--version"], env=env, text=True).strip()
-        require(version == f"opencode v{VERSION}", f"Expected v{VERSION}, got {version}")
+        require(version == f"opencode v{VERSION}", f"Version v{VERSION} erwartet, erhalten: {version}")
         for directory in (".opencode", ".project"):
             shutil.copytree(ROOT / "Template" / directory, project / directory)
         shutil.copyfile(ROOT / "Template/AGENTS.md", project / "AGENTS.md")
@@ -79,7 +79,7 @@ def main():
         config_file.write_text(json.dumps(config))
         subprocess.run(["git", "init", "-q"], cwd=project, env=env, check=True)
         for key in SKILLS:
-            require(not (project / ".opencode/skills" / key).exists(), "unexpected default installation")
+            require(not (project / ".opencode/skills" / key).exists(), "Unerwartete Standardinstallation")
         for key in SKILLS:
             sources = ROOT / "Template/examples"
             skill_path = (sources / "ticket-intake/.opencode/skills" if key == "ticket-intake"
@@ -102,31 +102,31 @@ def main():
                 for key, body_marker in SKILLS.items():
                     server.selected = key
                     start = len(server.requests)
-                    session = api("/session", {"title": f"Optional skill: {key}",
+                    session = api("/session", {"title": f"Optionaler Skill: {key}",
                         "location": {"directory": str(project)}, "agent": "projekt-plan",
                         "model": {"providerID": "fixture", "id": "demo"}})["data"]["id"]
-                    api(f"/session/{session}/command", {"name": "arbeit-plan", "text": f"Fixture for @{key}"})
+                    api(f"/session/{session}/command", {"name": "arbeit-plan", "text": f"Testfall für @{key}"})
                     until = monotonic() + 15
                     while True:
                         history = api(f"/session/{session}/message")
                         if MARKER in json.dumps(history):
                             break
-                        require(monotonic() < until, f"optional skill {key} did not finish")
+                        require(monotonic() < until, f"Optionaler Skill {key} wurde nicht abgeschlossen")
                         sleep(.12)
                     calls = server.requests[start:]
                     require(any(body_marker in str(m.get("content")) for call in calls
                                 for m in call.get("messages", []) if m.get("role") == "tool"),
-                            f"OpenCode did not load content for {key}")
+                            f"OpenCode hat den Inhalt nicht geladen für {key}")
                     for call in calls:
                         names = {t.get("function", {}).get("name") for t in call.get("tools", [])}
                         require(not names.intersection({"edit", "write", "shell", "subagent", "execute"}),
-                                f"Unexpected mutating/provider tools: {names}")
-                    print(f"PASS explicit native skill load: {key}; site content returned as tool evidence")
-                require(snapshot(project) == initial, "fixture changed project files")
+                                f"Unerwartete schreibende oder externe Tools: {names}")
+                    print(f"PASS Bewusstes natives Laden: {key}; Dateiinhalt als Tool-Nachweis erhalten")
+                require(snapshot(project) == initial, "Testfall hat Projektdateien verändert")
         finally:
             server.shutdown()
             thread.join()
-    print("PASS deterministic skill discovery and load; no inference quality claim")
+    print("PASS Deterministische Erkennung und Laden der Skills; keine Aussage zur Inferenzqualität")
 
 
 if __name__ == "__main__":

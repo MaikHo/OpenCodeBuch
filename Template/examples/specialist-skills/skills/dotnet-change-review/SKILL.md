@@ -1,6 +1,6 @@
 ---
 name: dotnet-change-review
-description: "Read-only .NET and C# review of public contracts, async lifecycle, project tooling and evidence."
+description: "Lesender .NET- und C#-Review zu öffentlichen Verträgen, Async-Lebensdauer, Projektwerkzeugen und Nachweisen."
 metadata:
   opencode/autoinvoke: false
 ---

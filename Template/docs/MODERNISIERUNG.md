@@ -2,7 +2,7 @@
 
 ## Beibehalten
 
-Baby Steps, Spec → Plan → Step, explizite menschliche Freigabe, ein überprüfbarer Stopp, dauerhafter Arbeitszustand, lokale und Cloud-Modelle, Git als Nachweis. Die Sprache des Projekts bestimmt Build und Tests, nicht die Namen der Agenten.
+Kleinschritte, Spezifikation → Plan → Schritt, explizite menschliche Freigabe, ein überprüfbarer Stopp, dauerhafter Arbeitszustand, lokale und Cloud-Modelle, Git als Nachweis. Die Sprache des Projekts bestimmt Build und Tests, nicht die Namen der Agenten.
 
 ## Überführen statt doppelt pflegen
 
@@ -14,13 +14,13 @@ Baby Steps, Spec → Plan → Step, explizite menschliche Freigabe, ein überpr�
 | `/next-step`, `/complete-step`, `/review-step` | `/arbeit-step <ID>` als lesende Vorschau, danach `/arbeit-ausfuehren <ID>` und ggf. `/arbeit-review`; reale Verifikation durch Menschen, STOP |
 | `/context-compact` | Native `/compact` und versionierte Arbeitsdateien |
 | `activeContext.md`, `current.yaml`, `RESUME.md`, Checkpoints | Stabiler Kontext und eine führende Arbeitsakte; Git-Verlauf statt Kopien |
-| V1-Provider-Komplettkonfigurationen | Native V2-Policy plus getrennte optionale Provider-Fragmente |
+| V1-Provider-Komplettkonfigurationen | Native V2-Berechtigungsregeln plus getrennte optionale Provider-Fragmente |
 
 ## Sicher umstellen
 
-1. Alten Zustand committen oder nachweisbar sichern; laufende Aufgaben nicht verwerfen.
-2. Aktive Spec, Plan, erlaubte Pfade, Status und Belege nach `.project/work.md` übertragen. Stabile Fakten nach `.project/context.md` übernehmen; unbekannte Gründe nicht ergänzen.
-3. Alte Command-/Agent-Namen aus aktiven Ordnern entfernen. Bewusst beibehaltene Erweiterungen erst nach Revisions- und Rechteprüfung wieder hinzufügen.
+1. Alten Zustand per Git-Commit oder anderweitig nachweisbar sichern; laufende Aufgaben nicht verwerfen.
+2. Aktive Spezifikation, Plan, erlaubte Pfade, Status und Belege nach `.project/work.md` übertragen. Stabile Fakten nach `.project/context.md` übernehmen; unbekannte Gründe nicht ergänzen.
+3. Alte Namen von Slash-Befehlen und Agenten aus aktiven Ordnern entfernen. Bewusst beibehaltene Erweiterungen erst nach Revisions- und Rechteprüfung wieder hinzufügen.
 4. Effektive Konfiguration und einen neuen lesenden Einstieg prüfen, bevor eine Schreibrolle benutzt wird.
 
 Vorherige Dateien sind im [Ausgangscommit](https://github.com/MaikHo/OpenCodeBuch/tree/4350e6f370383551d1faf61fc902e8fcce98a698) abrufbar. Die [offizielle V1-Migration](https://opencode.ai/docs/migrate-v1/) erklärt Kompatibilitätsgrenzen, insbesondere alte Plugin-Implementierungen.

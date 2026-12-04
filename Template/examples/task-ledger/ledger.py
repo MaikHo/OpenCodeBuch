@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manually operated, opt-in task ledger. It never runs a task or a test."""
+"""Optionales, manuell bedientes Aufgabenbuch. Führt weder Aufgaben noch Tests aus."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -35,56 +35,56 @@ def nonempty(value):
 
 def validate(doc):
     require(isinstance(doc, dict) and type(doc.get("schema_version")) is int
-            and doc["schema_version"] == 1, "expected ledger schema_version 1")
-    require(set(doc) <= LEDGER_FIELDS, "unknown ledger fields")
-    require("synthetic" not in doc or isinstance(doc["synthetic"], bool), "synthetic flag must be boolean")
-    require("dataset" not in doc or nonempty(doc["dataset"]), "dataset must be text")
-    require(isinstance(doc.get("tasks"), list), "tasks must be an array")
+            and doc["schema_version"] == 1, "Aufgabenbuch mit schema_version 1 erwartet")
+    require(set(doc) <= LEDGER_FIELDS, "Unbekannte Felder im Aufgabenbuch")
+    require("synthetic" not in doc or isinstance(doc["synthetic"], bool), "synthetic muss ein boolescher Wert sein")
+    require("dataset" not in doc or nonempty(doc["dataset"]), "dataset muss Text enthalten")
+    require(isinstance(doc.get("tasks"), list), "tasks muss ein Array sein")
     by = {}
     for task in doc["tasks"]:
-        require(isinstance(task, dict), "task must be an object")
-        require(TASK_FIELDS <= set(task) <= TASK_FIELDS | {"steps"}, "missing or unknown task fields")
+        require(isinstance(task, dict), "Jede Aufgabe muss ein Objekt sein")
+        require(TASK_FIELDS <= set(task) <= TASK_FIELDS | {"steps"}, "Fehlende oder unbekannte Aufgabenfelder")
         key = task.get("id")
         require(isinstance(key, str) and ID.fullmatch(key) and int(key[2:]) > 0
-                and f"T-{int(key[2:]):03d}" == key, "invalid or non-canonical task ID")
-        require(key not in by, f"duplicate task ID: {key}")
+                and f"T-{int(key[2:]):03d}" == key, "Ungültige oder nicht kanonische Aufgaben-ID")
+        require(key not in by, f"Doppelte Aufgaben-ID: {key}")
         by[key] = task
-        require(nonempty(task.get("title")) and nonempty(task.get("goal")), f"{key}: title and goal required")
+        require(nonempty(task.get("title")) and nonempty(task.get("goal")), f"{key}: Titel und Ziel sind erforderlich")
         criteria = task.get("acceptance")
-        require(isinstance(criteria, list) and criteria and all(map(nonempty, criteria)), f"{key}: acceptance required")
+        require(isinstance(criteria, list) and criteria and all(map(nonempty, criteria)), f"{key}: Abnahmekriterien sind erforderlich")
         status = task.get("status")
         require(isinstance(status, str) and status in STATUS and task.get("priority") in PRIORITIES,
-                f"{key}: invalid status or priority")
+                f"{key}: Ungültiger Status oder ungültige Priorität")
         deps = task.get("depends_on")
         require(isinstance(deps, list) and all(isinstance(d, str) and ID.fullmatch(d) for d in deps)
-                and len(set(deps)) == len(deps), f"{key}: invalid/duplicate dependencies")
+                and len(set(deps)) == len(deps), f"{key}: Ungültige oder doppelte Abhängigkeiten")
         blocker = task.get("blocker")
         evidence = task.get("completion_evidence")
-        require(nonempty(blocker) if status == "blocked" else blocker is None, f"{key}: inconsistent blocker")
-        require(nonempty(evidence) if status == "done" else evidence is None, f"{key}: inconsistent completion evidence")
+        require(nonempty(blocker) if status == "blocked" else blocker is None, f"{key}: Blockade passt nicht zum Status")
+        require(nonempty(evidence) if status == "done" else evidence is None, f"{key}: Abschlussnachweis passt nicht zum Status")
         steps = task.get("steps", [])
-        require(isinstance(steps, list) and bool(steps) == (status != "proposed"), f"{key}: inconsistent plan")
+        require(isinstance(steps, list) and bool(steps) == (status != "proposed"), f"{key}: Plan passt nicht zum Status")
         verified = []
         for i, step in enumerate(steps, 1):
             require(isinstance(step, dict) and set(step) == STEP_FIELDS
-                    and step.get("id") == f"{key}-S{i:02d}", f"{key}: invalid step fields/ID/order")
-            require(nonempty(step.get("scope")) and nonempty(step.get("verify")), f"{key}: step scope/verification required")
+                    and step.get("id") == f"{key}-S{i:02d}", f"{key}: Ungültige Schrittfelder, Schritt-ID oder Reihenfolge")
+            require(nonempty(step.get("scope")) and nonempty(step.get("verify")), f"{key}: Schrittumfang und vorgesehene Prüfung sind erforderlich")
             state = step.get("status")
-            require(isinstance(state, str) and state in STEP_STATUS, f"{key}: invalid step status")
+            require(isinstance(state, str) and state in STEP_STATUS, f"{key}: Ungültiger Schrittstatus")
             proof = step.get("actual_evidence")
-            require(nonempty(proof) if state == "verified" else proof is None, f"{key}: inconsistent step evidence")
+            require(nonempty(proof) if state == "verified" else proof is None, f"{key}: Schrittnachweis passt nicht zum Status")
             verified.append(state == "verified")
-        require(verified == sorted(verified, reverse=True), f"{key}: verified steps must be a prefix")
-        require(status != "planned" or not any(verified), f"{key}: planned task already has verified steps")
-        require(status != "done" or all(verified), f"{key}: done task has unverified steps")
+        require(verified == sorted(verified, reverse=True), f"{key}: Geprüfte Schritte müssen lückenlos am Anfang stehen")
+        require(status != "planned" or not any(verified), f"{key}: Geplante Aufgabe weist bereits geprüfte Schritte auf")
+        require(status != "done" or all(verified), f"{key}: Abgeschlossene Aufgabe enthält ungeprüfte Schritte")
     selected = doc.get("selected_task")
-    require(selected is None or isinstance(selected, str) and selected in by, "invalid selected task")
+    require(selected is None or isinstance(selected, str) and selected in by, "Ungültige Aufgabenauswahl")
     pending = {}
     followers = {key: [] for key in by}
     for key, task in by.items():
         pending[key] = len(task["depends_on"])
         for dep in task["depends_on"]:
-            require(dep in by and dep != key, f"{key}: unknown/self dependency {dep}")
+            require(dep in by and dep != key, f"{key}: Unbekannte Abhängigkeit oder Selbstbezug {dep}")
             followers[dep].append(key)
     queue = [key for key, count in pending.items() if not count]
     for key in queue:
@@ -92,10 +92,10 @@ def validate(doc):
             pending[follower] -= 1
             if not pending[follower]:
                 queue.append(follower)
-    require(len(queue) == len(by), "dependency cycle")
+    require(len(queue) == len(by), "Zyklus in den Abhängigkeiten")
     for key, task in by.items():
         require(task["status"] not in {"in_progress", "done"} or dependencies_done(task, by),
-                f"{key}: started/completed with unfinished dependencies")
+                f"{key}: Begonnene oder abgeschlossene Aufgabe hat offene Abhängigkeiten")
     return by
 
 
@@ -121,12 +121,12 @@ def load(path):
 
 @contextmanager
 def locked(path):
-    # Serializes only cooperating invocations on the same local filesystem path.
+    # Koordiniert nur mitwirkende Aufrufe für denselben lokalen Dateipfad.
     lock = path.with_name(path.name + ".lock")
     try:
         fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     except FileExistsError as exc:
-        raise Invalid(f"ledger locked: {lock}; inspect the owner before removing any stale lock") from exc
+        raise Invalid(f"Aufgabenbuch gesperrt: {lock}; vor dem Entfernen einer verwaisten Sperrdatei prüfen, wer sie gesetzt hat") from exc
     try:
         with os.fdopen(fd, "w") as f:
             f.write(f"{os.getpid()}\n")
@@ -151,7 +151,7 @@ def write(path, doc):
 
 
 def task_at(by, key):
-    require(key in by, f"unknown task: {key}")
+    require(key in by, f"Unbekannte Aufgabe: {key}")
     return by[key]
 
 
@@ -171,9 +171,9 @@ def mutate(args, doc, by):
         return key
     if action == "import":
         rows = json.loads(args.input.read_bytes())
-        require(isinstance(rows, list) and rows, "import expects a nonempty array of proposed task objects")
+        require(isinstance(rows, list) and rows, "Import erwartet ein nicht leeres Array mit Aufgabenobjekten im Status proposed")
         require(all(isinstance(t, dict) and t.get("status") == "proposed" for t in rows),
-                "ordinary imports must be proposed; migration snapshots are not imports")
+                "Reguläre Importe müssen den Status proposed haben; Migrationsmomentaufnahmen sind keine Importe")
         doc["tasks"].extend(rows)
         return None
     task = task_at(by, args.id)
@@ -181,38 +181,38 @@ def mutate(args, doc, by):
     if action == "select":
         doc["selected_task"] = task["id"]
     elif action == "plan":
-        require(status == "proposed", "only proposed tasks may be planned")
+        require(status == "proposed", "Nur vorgeschlagene Aufgaben können geplant werden")
         plan = json.loads(args.steps.read_bytes())
         require(isinstance(plan, list) and plan
                 and all(isinstance(x, dict) and set(x) == {"scope", "verify"} for x in plan),
-                "plan expects a nonempty array with scope and verify per step")
+                "Plan erwartet ein nicht leeres Array mit scope und verify je Schritt")
         task["steps"] = [dict(id=f"{task['id']}-S{i:02d}", scope=x["scope"], verify=x["verify"],
                                status="planned", actual_evidence=None) for i, x in enumerate(plan, 1)]
         task["status"] = "planned"
     elif action == "block":
-        require(status in {"planned", "in_progress"}, "only planned/in-progress tasks may be blocked")
+        require(status in {"planned", "in_progress"}, "Nur geplante oder laufende Aufgaben können blockiert werden")
         task.update(status="blocked", blocker=args.reason)
     elif action == "unblock":
-        require(status == "blocked", "task is not blocked")
+        require(status == "blocked", "Aufgabe ist nicht blockiert")
         task.update(status="in_progress" if any(s["status"] == "verified" for s in task["steps"]) else "planned",
                     blocker=None)
     elif action == "record-step":
-        require(doc["selected_task"] == task["id"], "only the selected task can record a step")
-        require(candidate(task, by) == args.step and args.step is not None, "step is not the current eligible candidate")
+        require(doc["selected_task"] == task["id"], "Nur für die ausgewählte Aufgabe kann ein Schritt erfasst werden")
+        require(candidate(task, by) == args.step and args.step is not None, "Schritt ist derzeit nicht zulässig")
         step = next(s for s in task["steps"] if s["id"] == args.step)
         step.update(status="verified", actual_evidence=args.evidence)
         task["status"] = "in_progress"
     elif action == "complete":
-        require(doc["selected_task"] == task["id"], "only the selected task can be completed")
+        require(doc["selected_task"] == task["id"], "Nur die ausgewählte Aufgabe kann abgeschlossen werden")
         require(status == "in_progress" and all(s["status"] == "verified" for s in task["steps"]),
-                "completion needs an in-progress task and evidence for each step")
+                "Abschluss erfordert eine laufende Aufgabe und Nachweise für jeden Schritt")
         task.update(status="done", completion_evidence=args.evidence)
     return task["id"]
 
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--file", required=True, type=Path, help="path to the authoritative ledger")
+    p.add_argument("--file", required=True, type=Path, help="Pfad zum führenden Aufgabenbuch")
     sub = p.add_subparsers(dest="action", required=True)
     for name in ("init", "validate", "resume"):
         sub.add_parser(name)
@@ -223,7 +223,7 @@ def parser():
     sub.add_parser("show").add_argument("id")
     for name in ("create", "import", "select", "plan", "block", "unblock", "record-step", "complete"):
         command = sub.add_parser(name)
-        command.add_argument("--expect", required=True, help="current ledger revision (SHA-256)")
+        command.add_argument("--expect", required=True, help="Aktuelle Revision des Aufgabenbuchs (SHA-256)")
         if name == "create":
             command.add_argument("--title", required=True)
             command.add_argument("--goal", required=True)
@@ -241,7 +241,7 @@ def parser():
         if name == "record-step":
             command.add_argument("step")
         if name in {"record-step", "complete"}:
-            command.add_argument("--evidence", required=True, help="human-checked artifact or actual result (not executed by the helper)")
+            command.add_argument("--evidence", required=True, help="Von einem Menschen geprüfter Beleg oder tatsächliches Ergebnis (das Skript führt die Prüfung nicht aus)")
     return p
 
 
@@ -251,7 +251,7 @@ def main():
     try:
         if args.action == "init":
             with locked(path):
-                require(not path.exists(), "ledger already exists")
+                require(not path.exists(), "Aufgabenbuch existiert bereits")
                 revision = write(path, dict(schema_version=1, selected_task=None, tasks=[]))
             result = dict(revision=revision, task_count=0)
         elif args.action in {"validate", "list", "show", "resume"}:
@@ -260,7 +260,7 @@ def main():
             if args.action == "validate":
                 result.update(task_count=len(by), valid=True)
             elif args.action == "list":
-                require(1 <= args.limit <= 25 and args.offset >= 0, "limit must be 1..25 and offset nonnegative")
+                require(1 <= args.limit <= 25 and args.offset >= 0, "limit muss zwischen 1 und 25 liegen; offset darf nicht negativ sein")
                 rows = sorted(by.values(), key=lambda t: (t["priority"], int(t["id"][2:])))
                 if args.ready:
                     rows = [t for t in rows if candidate(t, by)]
@@ -277,14 +277,14 @@ def main():
         else:
             with locked(path):
                 raw, doc, by = load(path)
-                require(digest(raw) == args.expect, "stale ledger revision; read and review again before retry")
+                require(digest(raw) == args.expect, "Veraltete Aufgabenbuch-Revision; vor dem nächsten Versuch erneut lesen und prüfen")
                 key = mutate(args, doc, by)
                 validate(doc)
                 revision = write(path, doc)
             result = dict(revision=revision, task_id=key, authorized=False)
         print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     except (OSError, ValueError, UnicodeError) as exc:
-        print(f"ledger: {exc}", file=sys.stderr)
+        print(f"Aufgabenbuch: {exc}", file=sys.stderr)
         return 2
     return 0
 

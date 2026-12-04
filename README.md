@@ -1,4 +1,4 @@
-# KI mit OpenCode · AI with OpenCode
+# KI mit OpenCode
 
 Ein technisches Handbuch auf Deutsch und Englisch und ein nutzbares Template für Softwareentwicklung mit OpenCode. Für Menschen, die einer KI Analyse und Implementierung anvertrauen wollen, **ohne Scope, Freigabe und Integration aus der Hand zu geben**. Der Workflow ist für neue und bestehende Git-Projekte gedacht. Er setzt keinen bestimmten Tech-Stack voraus.
 
@@ -14,7 +14,7 @@ Ein technisches Handbuch auf Deutsch und Englisch und ein nutzbares Template fü
 
 | Ziel | Direkter Einstieg |
 |---|---|
-| Architektur, Trade-offs und Praxis | [Deutsches Buch](Buch/INHALT.md) · [English edition](Book_EN/CONTENTS.md) |
+| Architektur, Trade-offs und Praxis | [Deutsches Buch](Buch/INHALT.md) · [Englische Buchfassung](Book_EN/CONTENTS.md) |
 | Dateien übernehmen | [Template](Template/README.md) · [Quickstart](Template/docs/QUICKSTART.md) |
 | Rollen und Bedienung | [Agenten](Template/.opencode/agents/) · [Commands](Template/.opencode/commands/) · [Skills](Template/.opencode/skills/) · [Rollenübersicht](Template/docs/AGENTEN-PLAN.md) |
 | Konfiguration und Grenzen | [V2-Projektpolicy](Template/opencode.json) · [Provider-Profile](Template/config/README.md) · [Permissions](Template/docs/PermissionTools.md) |
@@ -24,8 +24,8 @@ Ein technisches Handbuch auf Deutsch und Englisch und ein nutzbares Template fü
 
 Optionale Beispiele und Integrationen sind kein Teil des Pflicht-Setups. Ein kompatibler Chat-Endpunkt ist noch kein Nachweis für Tool Calling oder den Freigabeablauf. Für kleine lokale Modelle scoped arbeiten und die Kombination aus Modell, Provider und Workflow mit dem [Abnahmelabor](Buch/24-labor-und-technische-abnahme.md) prüfen.
 
-## English start
+## Englische Buchfassung
 
-Use [the English book](Book_EN/CONTENTS.md) and its [end-to-end walkthrough](Book_EN/20-complete-workflow.md). Check Git and OpenCode v2.4.4, choose a local or cloud provider, and try the template in a disposable repository first. Approve one bounded step, verify the actual result and stop. A fresh session uses versioned files, not prior chat. The [acceptance lab](Book_EN/24-lab-and-technical-acceptance.md) separates repository checks, runtime checks and real model behavior.
+Die [englische Ausgabe](Book_EN/CONTENTS.md) enthält den [vollständigen Ablauf](Book_EN/20-complete-workflow.md) und das [Abnahmelabor](Book_EN/24-lab-and-technical-acceptance.md) auf Englisch. Sie erklärt dasselbe deutschsprachige Template und behält die tatsächlichen Command- und Dateinamen bei.
 
-[MIT License](LICENSE)
+[MIT-Lizenz](LICENSE)

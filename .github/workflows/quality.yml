@@ -1,4 +1,4 @@
-name: Quality checks
+name: Qualitätsprüfungen
 
 on:
   pull_request:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       native:
-        description: Run the pinned OpenCode CLI and local provider fixture on Linux
+        description: Fest versionierte OpenCode-CLI mit lokalem Testanbieter unter Linux prüfen
         type: boolean
         default: false
 
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Repository checks (${{ matrix.os }})
+    name: Repository-Prüfungen (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.13.11'
-      - name: Check contracts, documentation paths, and shell examples
+      - name: Verträge, Dokumentationspfade und Shell-Beispiele prüfen
         shell: bash
         run: |
           python3 tools/check.py
@@ -46,14 +46,14 @@ jobs:
           python3 maintainer/fixtures/context/probe.py mahngebuehr-restart
 
   windows:
-    name: Windows script smoke
+    name: 'Windows-Skripte: Kurztest'
     runs-on: windows-2025
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Verify PowerShell and Batch examples in a temporary Git repository
+      - name: PowerShell- und Batch-Beispiele in temporärem Git-Repository prüfen
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -71,46 +71,46 @@ jobs:
             if ($parseErrors.Count) { throw ($parseErrors -join "`n") }
           }
 
-          $fixture = Join-Path $env:RUNNER_TEMP ("OpenCode scripts " + [guid]::NewGuid())
+          $fixture = Join-Path $env:RUNNER_TEMP ("OpenCode Skripte " + [guid]::NewGuid())
           [void](New-Item -ItemType Directory -Path $fixture)
-          Set-Content -LiteralPath (Join-Path $fixture 'README.md') -Value '# Fixture'
-          Set-Content -LiteralPath (Join-Path $fixture 'text file.txt') -Value 'fixture'
+          Set-Content -LiteralPath (Join-Path $fixture 'README.md') -Value '# Testdatei'
+          Set-Content -LiteralPath (Join-Path $fixture 'Text mit Leerzeichen.txt') -Value 'Testinhalt'
 
           $psOutput = (& $psInventory $fixture) -join "`n"
           if ($psOutput -notmatch '(?m)^\.md\t1$' -or $psOutput -notmatch '(?m)^\.txt\t1$') {
-            throw "Unexpected PowerShell inventory: $psOutput"
+            throw "Unerwartete PowerShell-Inventur: $psOutput"
           }
 
           $batchOutput = (& $batchInventory $fixture) -join "`n"
           if ($LASTEXITCODE -ne 0 -or $batchOutput -notmatch 'Dateien gesamt: 2') {
-            throw "Unexpected Batch inventory: $batchOutput"
+            throw "Unerwartete Batch-Inventur: $batchOutput"
           }
 
-          $missing = Join-Path $fixture 'does not exist'
+          $missing = Join-Path $fixture 'fehlt absichtlich'
           $missingRejected = $false
           try { $null = & $psInventory $missing } catch { $missingRejected = $true }
-          if (-not $missingRejected) { throw 'PowerShell inventory accepted a missing directory' }
+          if (-not $missingRejected) { throw 'PowerShell-Inventur hat ein fehlendes Verzeichnis akzeptiert' }
           $null = & $batchInventory $missing 2>&1
-          if ($LASTEXITCODE -ne 1) { throw 'Batch inventory accepted a missing directory' }
-          # Clear the expected nonzero status before subsequent smoke cases.
+          if ($LASTEXITCODE -ne 1) { throw 'Batch-Inventur hat ein fehlendes Verzeichnis akzeptiert' }
+          # Erwarteten Fehlerstatus vor den folgenden Kurztests zurücksetzen.
           $global:LASTEXITCODE = 0
 
           Push-Location $fixture
           try {
             git init -q
-            if ($LASTEXITCODE -ne 0) { throw 'Could not initialize fixture' }
+            if ($LASTEXITCODE -ne 0) { throw 'Testrepository konnte nicht initialisiert werden' }
 
             & $psCheckpoint
-            if ($LASTEXITCODE -ne 0) { throw 'PowerShell checkpoint failed' }
+            if ($LASTEXITCODE -ne 0) { throw 'PowerShell-Prüfpunkt fehlgeschlagen' }
 
             & $batchCheckpoint
-            if ($LASTEXITCODE -ne 0) { throw 'Batch checkpoint failed' }
+            if ($LASTEXITCODE -ne 0) { throw 'Batch-Prüfpunkt fehlgeschlagen' }
           } finally {
             Pop-Location
           }
 
   native:
-    name: Native OpenCode 2.4.4 (manual Linux x64)
+    name: Natives OpenCode 2.4.4 (manuell, Linux x64)
     if: github.event_name == 'workflow_dispatch' && inputs.native
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -121,7 +121,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.13.11'
-      - name: Download and verify official Linux x64 CLI
+      - name: Offizielle Linux-x64-CLI laden und Prüfsumme abgleichen
         shell: bash
         env:
           OPENCODE_SHA256: c70a43cb2fbbf9724aaba2c7fa47124f5af434f382083fab01508e08ed51c93c
@@ -136,7 +136,7 @@ jobs:
           printf '%s  %s\n' "$OPENCODE_SHA256" opencode-linux-x64.tar.gz | sha256sum --check --strict
           tar -xzf opencode-linux-x64.tar.gz opencode
           test -x opencode
-      - name: Run native CLI checks against a loopback-only fixture
+      - name: Native CLI-Prüfungen mit Loopback-Testanbieter ausführen
         shell: bash
         run: |
           binary="$RUNNER_TEMP/opencode-v2.4.4/opencode"

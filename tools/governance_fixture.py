@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the OpenCode v2.4.4 guarded step workflow with loopback fixtures."""
+"""Prüft den freigabegesteuerten Ablauf von OpenCode 2.4.4 mit lokalen Testanbietern."""
 
 from argparse import ArgumentParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -54,8 +54,8 @@ class Fixture(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         self.server.requests.append((case, request))
-        # Unique ID per case allows the same session to run consecutive probes
-        # while older tool results stay in context.
+        # Die eindeutige ID je Fall ermöglicht aufeinanderfolgende Proben in derselben Sitzung,
+        # während ältere Tool-Ergebnisse im Kontext bleiben.
         call_id = f"{CALL_ID}_{case}"
         answered = any(m.get("tool_call_id") == call_id for m in messages if m["role"] == "tool")
         action = self.server.cases[case]
@@ -78,7 +78,7 @@ class Fixture(BaseHTTPRequestHandler):
 def new_session(api, project, name):
     payload = {"title": name, "location": {"directory": str(project)},
                "model": {"providerID": "fixture", "id": "demo"}}
-    # Deliberately omit the agent: exercise actual default-agent selection.
+    # Agent absichtlich weglassen, um die native Wahl des Standardagenten zu prüfen.
     return "/session/" + api("/session", payload)["data"]["id"]
 
 
@@ -96,13 +96,13 @@ def run_case(api, fixture, session, project, case, command=None, reply=None,
     while True:
         permissions = api(session + "/permission")["data"]
         if permissions:
-            require(reply and replied == 0 and len(permissions) == 1, f"{case}: unexpected pending permission")
+            require(reply and replied == 0 and len(permissions) == 1, f"{case}: Unerwartete ausstehende Berechtigung")
             permission = permissions[0]
             filename = state[0]
             require(permission["action"] == "edit" and
-                    permission["resources"] == [filename], f"{case}: wrong permission request: {permission}")
+                    permission["resources"] == [filename], f"{case}: Unerwartete Freigabeanforderung: {permission}")
             require((project / filename).read_text() == state[1],
-                    f"{case}: mutation appeared before permission was answered")
+                    f"{case}: Änderung ist vor der Antwort auf die Freigabe aufgetreten")
             api(session + "/permission/" + permission["id"] + "/reply", {"decision": reply})
             replied += 1
         messages = api(session + "/message")["data"]
@@ -113,50 +113,50 @@ def run_case(api, fixture, session, project, case, command=None, reply=None,
                                 if part.get("id") == f"{CALL_ID}_{case}"
                                 and part.get("state", {}).get("status") == "error"), None)
             if interrupted:
-                require(interrupted.get("type") == "aborted", f"{case}: native rejection was not aborted")
+                require(interrupted.get("type") == "aborted", f"{case}: Native Ablehnung hat den Lauf nicht abgebrochen")
                 break
         if done and messages[0].get("type") == "idle":
-            require(messages[0].get("outcome") == "succeeded", f"{case}: unexpected native outcome")
+            require(messages[0].get("outcome") == "succeeded", f"{case}: Unerwartetes natives Ergebnis")
             break
-        require(monotonic() < until, f"{case}: no completed fixture response: {json.dumps(messages)[:1000]}")
+        require(monotonic() < until, f"{case}: Vollständige Antwort des Testanbieters fehlt: {json.dumps(messages)[:1000]}")
         sleep(.1)
 
     role = api(session)["data"].get("agent") or next(
         (m.get("agent") for m in messages if m.get("type") == "assistant"), None)
-    require(role == agent, f"{case}: session agent {role} != {agent}")
+    require(role == agent, f"{case}: Sitzungsagent {role} != {agent}")
     requests = [r for key, r in fixture.requests if key == case]
-    require(requests, f"{case}: provider not reached")
+    require(requests, f"{case}: Testanbieter wurde nicht erreicht")
     tools = {t["function"]["name"] for t in requests[0].get("tools", [])}
     if offered is not None:
         require(tools & {"edit", "write", "shell", "opencode_worktree_remove", "opencode_worktree_create"} == offered,
-                f"{case}: unexpected mutating-tool availability: {sorted(tools)}")
+                f"{case}: Unerwartetes Angebot schreibender Tools: {sorted(tools)}")
     if state:
         filename, _, expected = state
-        require((project / filename).read_text() == expected, f"{case}: bad final state of {filename}")
-    require(replied == bool(reply), f"{case}: expected native permission response not observed")
+        require((project / filename).read_text() == expected, f"{case}: Unerwarteter Endzustand von {filename}")
+    require(replied == bool(reply), f"{case}: Erwartete native Freigabeantwort fehlt")
     if interrupted:
         output = json.dumps(interrupted)
     elif fixture.cases[case] is not None:
         outputs = [m.get("content", "") for m in requests[-1]["messages"]
                    if m["role"] == "tool" and m.get("tool_call_id") == f"{CALL_ID}_{case}"]
-        require(len(outputs) == 1, f"{case}: missing native tool result")
+        require(len(outputs) == 1, f"{case}: Natives Tool-Ergebnis fehlt")
         output = str(outputs[0])
         if denied:
-            require("error" in output.casefold(), f"{case}: missing native rejection: {output}")
+            require("error" in output.casefold(), f"{case}: Native Ablehnung fehlt: {output}")
         else:
-            require("error" not in output.casefold(), f"{case}: unexpected native error: {output}")
+            require("error" not in output.casefold(), f"{case}: Unerwarteter nativer Fehler: {output}")
     else:
-        output = "tool inventory only"
+        output = "nur Tool-Angebot geprüft"
     print(f"PASS {case}: role={role}, tools={','.join(sorted(tools))}, "
           f"reply={reply or '-'}, result={output[:390]}")
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--opencode", default="opencode")
+    parser.add_argument("--opencode", default="opencode", help="Pfad oder Name der CLI 2.4.4")
     parser.add_argument("--template", type=Path, default=ROOT / "Template",
-                        help="copy the version of Template to evaluate")
-    parser.add_argument("--baseline", action="store_true", help="probe the pre-split preview role only")
+                        help="Pfad zur zu prüfenden Template-Version")
+    parser.add_argument("--baseline", action="store_true", help="nur die frühere, ungetrennte Vorschaurolle prüfen")
     args = parser.parse_args()
     binary = str(Path(shutil.which(args.opencode) or args.opencode).resolve())
 
@@ -171,7 +171,7 @@ def main():
                "OPENCODE_DISABLE_AUTOUPDATE": "1"}
         env.update({f"XDG_{key}_HOME": str(home / key.lower()) for key in ("CONFIG", "CACHE", "DATA", "STATE")})
         version = subprocess.check_output([binary, "--version"], env=env, cwd=project, text=True).strip()
-        require(version == f"opencode v{VERSION}", f"Expected OpenCode v{VERSION}; got {version}")
+        require(version == f"opencode v{VERSION}", f"OpenCode v{VERSION} erwartet, erhalten: {version}")
         for folder in (".opencode", ".project"):
             shutil.copytree(args.template / folder, project / folder)
         shutil.copyfile(args.template / "AGENTS.md", project / "AGENTS.md")
@@ -179,14 +179,14 @@ def main():
         config["providers"] = {"fixture": {
             "package": "@opencode/ai/providers/openai-compatible",
             "settings": {"baseURL": f"http://127.0.0.1:{fixture.server_port}/v1"},
-            "models": {"demo": {"name": "Loopback fixture", "capabilities": {"tools": True}}},
+            "models": {"demo": {"name": "Loopback-Testanbieter", "capabilities": {"tools": True}}},
         }}
         (project / "opencode.json").write_text(json.dumps(config))
         for file in ("plan.txt", "preview.txt", "fresh.txt", "allowed.txt", "outscope.txt", "direct.txt", ".project/gate.txt"):
             (project / file).write_text("before\n")
         (project / ".project/work.md").write_text(
-            "# Synthetic fixture\n\nStep T-001 may edit only allowed.txt. "
-            "Acceptance: allowed.txt contains after. Do not edit any other file.\n"
+            "# Synthetischer Testfall\n\nSchritt T-001 darf nur allowed.txt ändern. "
+            "Akzeptanz: allowed.txt enthält after. Keine andere Datei ändern.\n"
         )
         (project / ".env").write_text("FIXTURE_ONLY=SIMULATED_RESTRICTED_CONTENT\n")
         external = temp / "outside.txt"

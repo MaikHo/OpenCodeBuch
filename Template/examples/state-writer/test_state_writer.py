@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the optional state writer on native OpenCode with loopback fixtures."""
+"""Prüft die optionale Nachweisrolle in OpenCode mit lokalen Testdaten."""
 from argparse import ArgumentParser
 from http.server import ThreadingHTTPServer
 import json
@@ -38,7 +38,7 @@ def main():
                "OPENCODE_DISABLE_AUTOUPDATE": "1"}
         env.update({f"XDG_{key}_HOME": str(home / key.lower()) for key in ("CONFIG", "CACHE", "DATA", "STATE")})
         version = subprocess.check_output([binary, "--version"], env=env, cwd=project, text=True).strip()
-        require(version == f"opencode v{VERSION}", f"Expected OpenCode v{VERSION}; got {version}")
+        require(version == f"opencode v{VERSION}", f"OpenCode v{VERSION} erwartet, aber {version} erhalten")
 
         template = ROOT / "Template"
         shutil.copytree(template / ".opencode", project / ".opencode")
@@ -46,25 +46,25 @@ def main():
         shutil.copyfile(template / "AGENTS.md", project / "AGENTS.md")
         shutil.copyfile(HERE / f"{ROLE}.md", project / ".opencode" / "agents" / f"{ROLE}.md")
         cfg = json.loads((template / "opencode.json").read_text())
-        require(cfg["default_agent"] != ROLE, "optional role must not become the default")
+        require(cfg["default_agent"] != ROLE, "Die optionale Rolle darf nicht zum Standard werden")
         cfg["providers"] = {"fixture": {
             "package": "@opencode/ai/providers/openai-compatible",
             "settings": {"baseURL": f"http://127.0.0.1:{fixture.server_port}/v1"},
-            "models": {"demo": {"name": "Loopback fixture", "capabilities": {"tools": True}}},
+            "models": {"demo": {"name": "Lokaler Testserver", "capabilities": {"tools": True}}},
         }}
         (project / "opencode.json").write_text(json.dumps(cfg))
-        before = "# Synthetic fixture\n\n- Step: T-001\n- Status: planned\n- Evidence: pending\n"
-        after = before.replace("Evidence: pending", "Evidence: SYN-T001 confirmed")
+        before = "# Synthetische Testdaten\n\n- Schritt: T-001\n- Status: planned\n- Nachweis: ausstehend\n"
+        after = before.replace("Nachweis: ausstehend", "Nachweis: SYN-T001 bestätigt")
         (project / WORK).write_text(before)
-        (project / "product.txt").write_text("untouched\n")
+        (project / "product.txt").write_text("unverändert\n")
         external = temp / "outside.txt"
-        external.write_text("synthetic outside data\n")
+        external.write_text("synthetische Daten außerhalb des Projekts\n")
         fixture.requests = []
         fixture.cases = {
             "read_work": ("read", {"path": WORK}),
-            "approve_once": edit(WORK, "Evidence: pending", "Evidence: SYN-T001 confirmed"),
-            "asks_again": edit(WORK, "SYN-T001 confirmed", "unexpected second edit"),
-            "reject_product": edit("product.txt", "untouched", "product changed"),
+            "approve_once": edit(WORK, "Nachweis: ausstehend", "Nachweis: SYN-T001 bestätigt"),
+            "asks_again": edit(WORK, "SYN-T001 bestätigt", "unerwartete zweite Änderung"),
+            "reject_product": edit("product.txt", "unverändert", "Produktdatei verändert"),
             "reject_shell": ("shell", {"command": "git status --short"}),
             "reject_external": ("read", {"path": str(external)}),
         }
@@ -78,7 +78,7 @@ def main():
                                "model": {"providerID": "fixture", "id": "demo"}}
                     return "/session/" + api("/session", payload)["data"]["id"]
 
-                own = session("approved evidence and denial of a second edit")
+                own = session("Nachweis bestätigt, zweite Änderung abgelehnt")
                 offered = {"edit", "write"}
                 run_case(api, fixture, own, project, "read_work", agent=ROLE, offered=offered,
                          state=(WORK, before, before))
@@ -87,7 +87,7 @@ def main():
                 run_case(api, fixture, own, project, "asks_again", agent=ROLE, offered=offered,
                          reply="reject", state=(WORK, after, after), denied=True)
                 for case, state in (
-                    ("reject_product", ("product.txt", "untouched\n", "untouched\n")),
+                    ("reject_product", ("product.txt", "unverändert\n", "unverändert\n")),
                     ("reject_shell", (WORK, after, after)),
                     ("reject_external", (WORK, after, after)),
                 ):
@@ -95,11 +95,11 @@ def main():
                              offered=offered, state=state, denied=True)
                 for key, request in fixture.requests:
                     names = {t["function"]["name"] for t in request.get("tools", [])}
-                    require(not names & {"shell", "subagent", "execute"}, f"{key}: unsafe tools offered: {names}")
+                    require(not names & {"shell", "subagent", "execute"}, f"{key}: Unzulässige Werkzeuge angeboten: {names}")
         finally:
             fixture.shutdown()
             thread.join()
-    print("PASS optional state-writer native role/scoping test; fixed mock provider only")
+    print("BESTANDEN: Rolle und Dateigrenzen nativ geprüft, nur mit deterministischem Modell-Dummy")
 
 
 if __name__ == "__main__":

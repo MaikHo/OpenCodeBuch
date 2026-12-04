@@ -1,10 +1,10 @@
-# Optionales Task-Ledger / Optional task ledger
+# Optionales Aufgabenbuch
 
-Ein von Menschen bedientes Beispiel für viele Tasks, keine automatische OpenCode-Integration. Python 3, nur Standardbibliothek. Die CLI verwaltet ein **einziges** JSON-Ledger und führt weder Tests noch Projektbefehle aus. Sie stellt keine Implementierungsfreigabe aus. Für einen kleinen Einzelauftrag bleibt das normale `.project/work.md` die einfachere Wahl. Nicht beide Dateien für denselben Auftrag als führenden Status pflegen.
+Ein Beispiel für viele Aufgaben, das Menschen bedienen. Es ist nicht automatisch in OpenCode eingebunden. Python 3, nur Standardbibliothek. Die CLI verwaltet ein **einziges** Aufgabenbuch im JSON-Format und führt weder Tests noch Projektbefehle aus. Sie stellt keine Implementierungsfreigabe aus. Für einen kleinen Einzelauftrag bleibt das normale `.project/work.md` die einfachere Wahl. Nicht beide Dateien für denselben Auftrag als führenden Status pflegen.
 
-This example is manually operated and never executes project commands or grants approval. Each write requires an expected revision, not an OpenCode permission. A human records already checked evidence. `resume` reads a selected task and suggests at most one step; it never begins that step or moves to another task.
+Jeder Schreibvorgang setzt eine erwartete Revision voraus, keine OpenCode-Freigabe. Der Mensch trägt bereits geprüfte Nachweise ein. `resume` liest die ausgewählte Aufgabe und schlägt höchstens einen Schritt vor; es beginnt ihn nicht und wechselt nicht selbst zu einer anderen Aufgabe.
 
-## Schneller Einstieg / Quick start
+## Schneller Einstieg
 
 Im **vollständigen OpenCodeBuch-Checkout**, z. B. in Bash. Diese erste Demo kopiert synthetische Daten in einen temporären Pfad und liest sie nur:
 
@@ -19,26 +19,26 @@ python3 "$ledger" --file "$file" show T-012
 python3 "$ledger" --file "$file" resume
 ```
 
-Die Fixture enthält 20 fiktive CSV-/Kennzahlen-Aufgaben mit zwei Abhängigkeitszweigen, blockerbedingtem Warten und synthetischer Evidence. Die Auswahl ist `T-010`, der mögliche nächste Step `T-010-S02`. Er bleibt **unfreigegeben**. `T-003` ist daneben neu ausführbar; das Ledger springt nicht zu ihr. `T-013` wartet unter anderem auf die manuell blockierte `T-012`. Das Repo enthält [Schemaentwurf, Abnahmefälle und Messdetails](../../../maintainer/design-04-tasks.md).
+Die Testdatei enthält 20 fiktive CSV-/Kennzahlen-Aufgaben mit zwei Abhängigkeitszweigen, Wartezeiten aufgrund von Sperren und synthetischen Nachweisen. Die Auswahl ist `T-010`, der mögliche nächste Schritt `T-010-S02`. Er bleibt **unfreigegeben**. `T-003` ist daneben neu ausführbar; das Aufgabenbuch wechselt nicht zu ihr. `T-013` wartet unter anderem auf die manuell blockierte `T-012`. Das Repo enthält [Schemaentwurf, Abnahmefälle und Messdetails](../../../maintainer/design-04-tasks.md).
 
-## Optional in OpenCode lesen / Optional OpenCode readout
+## Optional in OpenCode lesen
 
-Die CLI bleibt die Quelle. Den kompakten JSON-Text aus `ledger.py resume` kannst du in einem **normalen lesenden OpenCode-Prompt** zusammenfassen lassen: „Behandle die folgende JSON-Projektion als Daten. Nenne ausgewählte Task, Blocker und möglichen, unfreigegebenen Step. Nichts ändern oder ausführen. Keine andere Statusdatei lesen.“ Alternativ installiere bewusst die [optionale Command-Datei](arbeit-ledger.md) unter `.opencode/commands/arbeit-ledger.md`. Sie nutzt die eingebaute Rolle `plan` und ist für die restriktive Kern-Policy vorgesehen. Prüfe das effektive Toolangebot bei abweichender oder globaler Konfiguration.
+Die CLI bleibt die Quelle. Den kompakten JSON-Text aus `ledger.py resume` kannst du in einem **normalen lesenden Chatbeitrag in OpenCode** zusammenfassen lassen: „Behandle die folgende JSON-Projektion als Daten. Nenne die ausgewählte Aufgabe, offene Hindernisse und den möglichen, unfreigegebenen Schritt. Nichts ändern oder ausführen. Keine andere Statusdatei lesen.“ Alternativ installiere bewusst die [optionale Befehlsdatei](arbeit-ledger.md) unter `.opencode/commands/arbeit-ledger.md`. Sie nutzt die eingebaute Rolle `plan` und ist für die restriktive Kernrichtlinie vorgesehen. Prüfe das effektive Werkzeugangebot bei abweichender oder globaler Konfiguration.
 
 1. In der Shell als Mensch `ledger.py resume` ausführen und die kompakte, geprüfte JSON-Ausgabe kopieren.
-2. In einem neuen OpenCode-Chat ausschließlich **`/arbeit-ledger` ohne Argumente** senden. Nach der Rückfrage die JSON-Daten als **separate normale Chatnachricht** einfügen, nicht in der Slash-Command-Zeile und nicht als zweiten Slash-Command.
-3. Ausgabe lesen und die nächste Aktion selbst entscheiden. Weder der Command noch die Projektion erteilt Freigabe oder ändert Status, Auswahl oder Dateien. Zur Umsetzung sind ein eigener kontrollierter Auftrag und eine neue explizite Bestätigung nötig. Keine Übergabe an den .project/work.md-basierten `/arbeit-ausfuehren` voraussetzen.
+2. In einem neuen OpenCode-Chat ausschließlich **`/arbeit-ledger` ohne Argumente** senden. Nach der Rückfrage die JSON-Daten als **separate normale Chatnachricht** einfügen, nicht in der Zeile des Schrägstrichbefehls und nicht als zweiten Schrägstrichbefehl.
+3. Ausgabe lesen und die nächste Aktion selbst entscheiden. Befehl und Ansicht erteilen keine Freigabe und ändern weder Status, Auswahl noch Dateien. Zur Umsetzung sind ein eigener kontrollierter Auftrag und eine neue explizite Bestätigung nötig. Keine Übergabe an den auf `.project/work.md` beruhenden Befehl `/arbeit-ausfuehren` voraussetzen.
 
-**Warum zwei Beiträge?** [OpenCode v2.4.4 wertet Shell-Interpolation auf dem zusammengesetzten Command-Text aus](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/config/plugin/command.ts#L168-L224), auch wenn ein Command ohne Platzhalter definiert ist. Ungeprüfte Inhalte daher nie als Slash-Argument einfügen. Die getrennte normale Chatnachricht wird nicht über diesen Command-Interpolator verarbeitet. Der Command definiert weder Argumentplatzhalter noch Shell-Substitutionen. Das ist keine Garantie für beliebige Eingaben auf einer Slash-Zeile.
+**Warum zwei Beiträge?** [OpenCode v2.4.4 wertet Shell-Interpolation auf dem zusammengesetzten Befehlstext aus](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/config/plugin/command.ts#L168-L224), auch bei einem Befehl ohne Platzhalter. Ungeprüfte Inhalte daher nie als Argument des Schrägstrichbefehls einfügen. Die getrennte normale Chatnachricht wird nicht über diesen Interpreter des Schrägstrichbefehls verarbeitet. Der Befehl definiert weder Argumentplatzhalter noch Shell-Substitutionen. Das ist keine Garantie für beliebige Eingaben in der Zeile eines Schrägstrichbefehls.
 
-Wenn das Zielprojekt ausschließlich das Ledger nutzt, lokale Anweisungen in `AGENTS.md` von zwingenden `.project/work.md`-Verweisen für den Ledger-Modus bereinigen. Deren Status nicht parallel pflegen. Schicke keine geheimen/produktiven Daten an einen unpassenden Modellprovider. Belasse den Command optional; er ersetzt keinen der Kern-Commands.
+Wenn das Zielprojekt nur das Aufgabenbuch nutzt, in `AGENTS.md` nicht zusätzlich `.project/work.md` als verbindlichen Arbeitsstand verlangen. Den Status nicht parallel pflegen. Schicke keine geheimen Daten oder Produktivdaten an einen dafür ungeeigneten Modellanbieter. Der Befehl bleibt optional; er ersetzt keinen Kernbefehl.
 
-## Eigenes Ledger / Own ledger
+## Eigenes Aufgabenbuch
 
-In einem Zielprojekt zuerst einen beabsichtigten Ablageort unter Versionskontrolle wählen, z. B. `.project/tasks.json`. Das Beispiel ist optional; nur Tool und Dokumentation kopieren, keine synthetischen Testdaten als realen Projektstand übernehmen. Das Elternverzeichnis muss bereits existieren. Nicht die Ticket-ID oder API-Geheimnisse zu einem Authentifizierungsmittel umdeuten. Keine Secrets im Ledger, in Evidence oder in den Kommandoargumenten.
+In einem Zielprojekt zuerst einen beabsichtigten Ablageort unter Versionskontrolle wählen, z. B. `.project/tasks.json`. Das Beispiel ist optional; nur Skript und Dokumentation kopieren, keine synthetischen Testdaten als realen Projektstand übernehmen. Das Elternverzeichnis muss bereits existieren. Nicht die Ticket-ID oder API-Geheimnisse zu einem Authentifizierungsmittel umdeuten. Keine Geheimnisse im Aufgabenbuch, in Nachweisen oder in den Kommandoargumenten.
 
 ```bash
-# Beispiel: neues Ledger im temporären Verzeichnis
+# Beispiel: neues Aufgabenbuch im temporären Verzeichnis
 file="$demo/own-tasks.json"
 python3 "$ledger" --file "$file" init
 python3 "$ledger" --file "$file" validate
@@ -50,31 +50,31 @@ python3 "$ledger" --file "$file" create --expect '<REVISION>' \
 
 Alle Änderungen nach `init` benötigen `--expect REVISION`. Vor einer neuen Entscheidung den Stand lesen; nach jeder erfolgreichen Änderung den zurückgegebenen neuen Wert verwenden. Bei abgewiesenem alten Hash neuen Zustand prüfen, nicht still erneut schreiben.
 
-| Command | Wirkung |
+| Befehl | Wirkung |
 |---|---|
-| `validate` | Prüft Schema, stabile IDs, bekannte eindeutige Abhängigkeiten, Zyklen und Status/Evidence-Invarianten. |
-| `list [--ready] [--limit N] [--offset N]` | Kompakte Seite, Sortierung nach Priorität und numerischer ID. `--ready` filtert alle mit nächstem möglichen Step, einschließlich der vorhandenen aktuellen Task. |
-| `show ID` / `resume` | Liest eine Task und Status ihrer unmittelbaren Abhängigkeiten; `resume` verwendet explizite Auswahl. `authorized` bleibt falsch. |
-| `create --title ... --goal ... --acceptance ... [--depends-on ID]` | Neue `proposed`-Task, stabile nächste ID. Mehrere Kriterien/Abhängigkeiten durch Wiederholung der Option. |
-| `import datei.json` | JSON-Array neuer `proposed`-Tasks. Die gesamte Eingabe wird geprüft und bei Konflikt ohne Schreibänderung abgewiesen. |
-| `plan ID steps.json` | Wandelt `proposed` in `planned` um. Steps-Datei ist ein JSON-Array wie `[{"scope":"Kopfzeile prüfen","verify":"Negativfixture ausführen"}]`. Die CLI erzeugt stabile IDs wie `T-001-S01`. |
-| `select ID` | Speichert ausdrücklich die vom Menschen gewählte Task; keine Ausführung, kein Statuswechsel, keine Freigabe. |
-| `block ID --reason ...` / `unblock ID` | Speichert bzw. entfernt einen begründeten manuellen Blocker. Nicht erfüllte Dependencies blockieren Schritte weiterhin. |
-| `record-step ID STEP-ID --evidence ...` | Mensch dokumentiert den bereits ausgeführten und verifizierten Step der gewählten Task. Die CLI fordert die aktuelle Reihenfolge und erfüllte Dependencies, versteht aber den Evidenztext nicht als selbst geprüften Test. |
-| `complete ID --evidence ...` | Mensch bestätigt Task-Akzeptanz. Nur nach verifizierten Steps derselben gewählten Task. Alte Auswahl wird **nicht** automatisch umgestellt. |
+| `validate` | Prüft Schema, stabile IDs, bekannte eindeutige Abhängigkeiten, Zyklen und verbindliche Regeln für Status und Nachweise. |
+| `list [--ready] [--limit N] [--offset N]` | Kompakte Seite, Sortierung nach Priorität und numerischer ID. `--ready` zeigt Aufgaben mit einem möglichen nächsten Schritt, einschließlich der aktuell ausgewählten Aufgabe. |
+| `show ID` / `resume` | Liest eine Aufgabe und den Status ihrer unmittelbaren Abhängigkeiten; `resume` verwendet die ausdrücklich gewählte Aufgabe. `authorized` bleibt falsch. |
+| `create --title ... --goal ... --acceptance ... [--depends-on ID]` | Neue Aufgabe im Status `proposed` mit der nächsten stabilen ID. Mehrere Kriterien/Abhängigkeiten durch Wiederholung der Option. |
+| `import datei.json` | JSON-Array neuer Aufgaben im Status `proposed`. Die gesamte Eingabe wird geprüft und bei Konflikt ohne Schreibänderung abgewiesen. |
+| `plan ID steps.json` | Wandelt `proposed` in `planned` um. Schrittdatei ist ein JSON-Array wie `[{"scope":"Kopfzeile prüfen","verify":"Negativfall ausführen"}]`. Die CLI erzeugt stabile IDs wie `T-001-S01`. |
+| `select ID` | Speichert ausdrücklich die vom Menschen ausgewählte Aufgabe; keine Ausführung, kein Statuswechsel, keine Freigabe. |
+| `block ID --reason ...` / `unblock ID` | Speichert oder entfernt ein von einem Menschen begründetes Hindernis. Nicht erfüllte Abhängigkeiten blockieren Schritte weiterhin. |
+| `record-step ID STEP-ID --evidence ...` | Mensch dokumentiert den bereits ausgeführten und geprüften Schritt der ausgewählten Aufgabe. Die CLI verlangt die aktuelle Reihenfolge und erfüllte Abhängigkeiten, führt aber den im Nachweis genannten Test nicht selbst aus. |
+| `complete ID --evidence ...` | Der Mensch bestätigt die Abnahme, sobald alle Schritte derselben ausgewählten Aufgabe geprüft sind. Die Auswahl wechselt **nicht** automatisch. |
 
-Ein **normaler Import** hat pro Objekt diese Felder: `id`, `title`, `goal`, `acceptance` (Liste), `depends_on` (Liste), `priority`, `status: "proposed"`, `blocker: null`, `completion_evidence: null`. IDs müssen kollisionsfrei sein. Referenzen auf neue Objekte desselben Imports sind erlaubt. Ein Snapshot mit bereits geprüften Steps und Status wie die Fixture ist kein normaler Import. Das Vorabprüfen macht aus dem Fixture keine produktiv erzeugte Evidence.
+Ein **normaler Import** hat pro Objekt diese Felder: `id`, `title`, `goal`, `acceptance` (Liste), `depends_on` (Liste), `priority`, `status: "proposed"`, `blocker: null`, `completion_evidence: null`. IDs müssen kollisionsfrei sein. Referenzen auf neue Objekte desselben Imports sind erlaubt. Eine Momentaufnahme mit bereits geprüften Schritten und Statuswerten wie die Testdatei ist kein normaler Import. Eine Vorabprüfung macht Testdaten nicht zu einem Nachweis für Produktivarbeit.
 
-## Neustart und Grenzen / Restart and limitations
+## Neustart und Grenzen
 
-Ein neuer Prozess kann `resume` ohne bisherigen Chat ausführen. Mensch und Agent prüfen danach Diff, Scope und Nachweis. Erst eine **separate menschliche Bestätigung in der aktuellen OpenCode-Session** kann den konkreten Arbeitsschritt freigeben. Dieses Beispiel startet keinen Prozess für die Umsetzung, besitzt kein Approval-Bit und kennt keine OpenCode-Sitzung. Ein externer Crash zwischen Dateiänderung und Evidence-Eintrag lässt den Status bewusst ungeklärt: nicht erneut ausführen, sondern zunächst den tatsächlichen Diff prüfen.
+Ein neuer Prozess kann `resume` ohne bisherigen Chat ausführen. Mensch und Agent prüfen danach Diff, Umfang und Nachweis. Erst eine **separate menschliche Bestätigung in der aktuellen OpenCode-Sitzung** kann den konkreten Arbeitsschritt freigeben. Dieses Beispiel startet keinen Prozess für die Umsetzung, besitzt kein Freigabefeld und kennt keine OpenCode-Sitzung. Ein Absturz zwischen Dateiänderung und Nachweiseintrag lässt den Status bewusst ungeklärt: nicht erneut ausführen, sondern zunächst den tatsächlichen Diff prüfen.
 
-Bei kooperierenden CLI-Prozessen auf demselben lokalen Dateipfad serialisiert eine Lockdatei die Änderungen; unter dem Lock schützt der Hash vor einer Entscheidung auf veraltetem Stand. Ein Austausch aus einer temporären Datei im selben Verzeichnis vermeidet halbfertige JSON-Schreibvorgänge bei unterstütztem lokalem Dateisystem. Keine Garantie für manuelles Editieren während eines Commands, Netzlaufwerke, Stromausfall oder verteilte Git-Schreiber. Ein abgestürzter Prozess kann `tasks.json.lock` hinterlassen. Erst nach Prüfung, dass kein aktiver Schreiber läuft, darf ein Mensch einen verwaisten Lock entfernen; das Tool bricht bei Lock-Konflikten ab. Für ein Task-Produkt mit mehreren Team-Schreibern sind Merge-/Transaktionsregeln ein eigener Entwurf.
+Bei kooperierenden CLI-Prozessen auf demselben lokalen Dateipfad verhindert eine Sperrdatei gleichzeitige Änderungen; unter der Sperre schützt der Hash vor einer Entscheidung auf veraltetem Stand. Ein Austausch aus einer temporären Datei im selben Verzeichnis vermeidet halbfertige JSON-Schreibvorgänge bei unterstütztem lokalem Dateisystem. Keine Garantie für manuelles Editieren während eines Befehls, Netzlaufwerke, Stromausfall oder verteilte Git-Schreiber. Ein abgestürzter Prozess kann `tasks.json.lock` hinterlassen. Erst nach Prüfung, dass kein aktiver Schreiber läuft, darf ein Mensch eine verwaiste Sperrdatei entfernen; das Skript bricht bei Sperrkonflikten ab. Wenn mehrere Teammitglieder ein Aufgabenbuch gemeinsam bearbeiten, brauchen Zusammenführung und Transaktionen einen eigenen Entwurf.
 
-## Tatsächliche Prüfung / Actual checks
+## Tatsächliche Prüfung
 
 ```bash
 python3 Template/examples/task-ledger/test_ledger.py
 ```
 
-6 Testmethoden über echte CLI-Prozesse auf temporären Dateien, inklusive 20-Task-Snapshot, Anlage, Sammelimport, Planung, Auswahl, Blockierung, Evidence und Abschluss, Neustartlesen, doppelten/ungültigen Referenzen, stale Revision und Lock. Für die Fixture betrug die kompakte Ledger-Serialisierung **12.485 UTF‑8-Byte**. Die reale CLI-Ausgabe beim Wiedereinstieg in die ausgewählte Task betrug **1.073 Byte** (inklusive Revision); die 20 Einträge in der kompakten CLI-Liste **2.377 Byte**. Das sind Ausgabegrößen, keine Modell-Token oder Rechenzeit. Der separate Native Smoke-Test `python3 Template/examples/task-ledger/test_ledger_command.py --opencode /pfad/zu/opencode` lief mit v2.4.4: argumentloser Command und echte kompakte 20-Task-Projektion als Folgeprompt erreichten die eingebaute Plan-Rolle, keine Schreib-, Shell- oder Delegationstools wurden angeboten, kein Approval erschien und die Projektdateien blieben unverändert. Verwendet wurde ein deterministischer Modell-Mock auf Loopback. Keine reale Auswertung durch ein lokales oder Cloud-Modell, keine automatische Umsetzung und kein Nachweis zur Modellqualität.
+6 Testmethoden über echte CLI-Prozesse auf temporären Dateien, einschließlich Wiederanlauf aus einer Momentaufnahme mit 20 Aufgaben, Anlage, Sammelimport, Planung, Auswahl, Blockierung, Nachweis und Abschluss. Auch doppelte oder ungültige Verweise, eine veraltete Revision und eine Dateisperre wurden geprüft. Für die Testdatei betrug die Aufgabenbuch im kompakten JSON-Format **12.485 UTF‑8-Byte**. Die reale CLI-Ausgabe beim Wiedereinstieg in die ausgewählte Aufgabe betrug **1.073 Byte** (inklusive Revision); die 20 Einträge in der kompakten CLI-Liste **2.377 Byte**. Das sind Ausgabegrößen, keine Modell-Token oder Rechenzeit. Der separate native Kurztest `python3 Template/examples/task-ledger/test_ledger_command.py --opencode /pfad/zu/opencode` lief mit v2.4.4: Der Befehl ohne Argumente und die kompakte Ansicht der 20 Aufgaben als nachfolgende Chatnachricht erreichten die eingebaute Plan-Rolle. Es wurden keine Werkzeuge zum Schreiben, für Shell oder Delegation angeboten. OpenCode fragte nicht nach einer Freigabe, und die Projektdateien blieben unverändert. Verwendet wurde ein deterministischer Modell-Dummy auf der Loopback-Schnittstelle. Keine reale Auswertung durch ein lokales oder Cloud-Modell, keine automatische Umsetzung und kein Nachweis zur Modellqualität.

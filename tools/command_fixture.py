@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Exercise real OpenCode v2.4.4 primary command dispatch with a loopback fixture.
+"""Prüft native primäre Commands von OpenCode 2.4.4 mit einem Loopback-Testanbieter.
 
-The provider emits a fixed response and never requests tools. This validates
-command registration/use, selected roles and prompt expansion, not semantics,
-permission enforcement or model behavior. It never uses an external account.
+Der Testanbieter liefert eine feste Antwort und ruft keine Werkzeuge auf.
+Geprüft sind Registrierung und Ausführung der Commands, Rollenwahl und
+Argumentersetzung, nicht Semantik, Freigaben oder Modellverhalten.
+Es wird kein externes Konto verwendet.
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import argparse
 import base64, json, os, pathlib, secrets, shutil, socket, subprocess, tempfile, threading, time, urllib.error, urllib.request
 T = pathlib.Path(__file__).resolve().parents[1] / "Template"
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--opencode", required=True, help="path or name of a v2.4.4 CLI")
+parser.add_argument("--opencode", required=True, help="Pfad oder Name der CLI 2.4.4")
 args = parser.parse_args()
 B = str(pathlib.Path(shutil.which(args.opencode) or args.opencode).resolve())
 class Fixture(BaseHTTPRequestHandler):
@@ -77,7 +78,7 @@ with tempfile.TemporaryDirectory() as td, ThreadingHTTPServer(("127.0.0.1",0), F
                     _,msgs=request(f"/session/{sid}/message")
                     if "COMMAND_FIXTURE_OK" in json.dumps(msgs): break
                     time.sleep(.15)
-                else: raise RuntimeError(f"No fixture result: {name}")
+                else: raise RuntimeError(f"Ergebnis des Testanbieters fehlt: {name}")
                 relevant=llm.requests[previous:]
                 requests=[d for d in relevant if needed in json.dumps(d["messages"],ensure_ascii=False)]
                 assert requests,name
@@ -88,10 +89,10 @@ with tempfile.TemporaryDirectory() as td, ThreadingHTTPServer(("127.0.0.1",0), F
                         assert not tool_names.intersection({"edit","shell","subagent","execute"}), tool_names
                 _,after=request(f"/session/{sid}")
                 assert after["data"]["agent"]==role,(name, after["data"]["agent"])
-                print(f"PASS /{name}: native POST session.command 204, expanded prompt seen by loopback provider, role {role}, assistant marker persisted")
+                print(f"PASS /{name}: nativer POST session.command 204, expandierter Prompt beim Loopback-Testanbieter, Rolle {role}, Antwortmarker gespeichert")
             after={p.relative_to(project):p.read_bytes() for p in project.rglob("*") if p.is_file() and ".git" not in p.parts}
             assert after==initial
-            print("PASS project bytes unchanged (fixture did not request tools; not a permission denial test)")
+            print("PASS Projektbytes unverändert (Testanbieter hat keine Tools aufgerufen; kein Nachweis einer verweigerten Berechtigung)")
         except:
             log.seek(0); print(log.read()[-6000:]); raise
         finally:

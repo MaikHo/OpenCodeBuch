@@ -1,6 +1,6 @@
 ---
 name: cpp-change-review
-description: "Read-only C++ review of ownership, lifetime, toolchain and ABI evidence."
+description: "Lesender C++-Review für Ownership, Lebensdauer, Toolchain und ABI-Belege."
 metadata:
   opencode/autoinvoke: false
 ---

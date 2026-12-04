@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the dry-run CLI and the exact #4 ledger import interface in temporary fixtures."""
+"""Prüft die Importvorschau und die genaue Import-Schnittstelle des Aufgabenbuchs (#4) mit temporären Testdaten."""
 
 import copy
 import json
@@ -40,10 +40,10 @@ class Intake(unittest.TestCase):
              "--links", str(self.root / "links.json"), "--candidates", str(self.root / "candidates.json")],
             cwd=self.root, capture_output=True, text=True, timeout=5,
         )
-        self.assertEqual(self.snapshot(), original, "dry run changed files")
+        self.assertEqual(self.snapshot(), original, "Probelauf hat Dateien verändert")
         self.assertEqual(result.returncode, expected, result.stderr)
         if expected:
-            self.assertEqual(result.stdout, "", "rejected batch emitted a partial import")
+            self.assertEqual(result.stdout, "", "Abgewiesene Sammelprüfung hat einen Teilimport ausgegeben")
             self.assertIn(error, result.stderr)
             return None
         return json.loads(result.stdout)
@@ -71,7 +71,7 @@ class Intake(unittest.TestCase):
     def test_matching_source_but_renamed_scope_is_rejected(self):
         self.rows[0]["scope"] = ["Datenbankmigration"]
         self.save("candidates", self.rows)
-        self.run_preview(2, "same source, changed title/scope")
+        self.run_preview(2, "Gleicher Quellbezug, aber anderer Titel oder Umfang")
 
     def test_stable_and_normalized_matches_to_different_tasks_fail_closed(self):
         existing = copy.deepcopy(self.ledger["tasks"][0])
@@ -85,37 +85,37 @@ class Intake(unittest.TestCase):
         self.save("ledger", self.ledger)
         self.save("links", self.links)
         self.save("candidates", [candidate])
-        self.run_preview(2, "source and normalized title/scope disagree")
+        self.run_preview(2, "Quellbezug widerspricht normalisiertem Titel und Umfang")
 
     def test_changed_goal_and_batch_dupe_fail_closed(self):
-        self.rows[0]["goal"] = "Replace the import entirely"
+        self.rows[0]["goal"] = "Den Import vollständig ersetzen"
         self.save("candidates", self.rows)
-        self.run_preview(2, "different goal")
+        self.run_preview(2, "ein anderes Ziel")
         duplicate = copy.deepcopy(self.rows[1])
         duplicate["key"] = "D-OTHER-DIAG"
         self.rows.append(duplicate)
         self.save("candidates", self.rows)
-        self.run_preview(2, "possible batch duplicate")
+        self.run_preview(2, "Mögliche Dublette in derselben Eingabe")
 
     def test_missing_provenance_and_invalid_graph_fail_closed(self):
         self.save("links", {})
-        self.run_preview(2, "same title without verified scope/source")
+        self.run_preview(2, "Gleicher Titel ohne belegten Umfang oder Quellbezug")
         self.save("links", self.links)
         self.rows[1]["depends_on"] = ["D-REGRESSION"]
         self.save("candidates", self.rows)
-        self.run_preview(2, "dependency cycle")
+        self.run_preview(2, "Zyklus in den Abhängigkeiten")
         self.rows[1]["depends_on"] = ["D-ABSENT"]
         self.save("candidates", self.rows)
-        self.run_preview(2, "unknown dependency")
+        self.run_preview(2, "Unbekannte Abhängigkeit")
 
     def test_status_is_never_copied_from_external_metadata(self):
         self.links["T-001"]["status"] = "closed"
         self.save("links", self.links)
-        self.run_preview(2, "link fields must be scope, sources, external_url")
+        self.run_preview(2, "Verknüpfungsfelder müssen scope, sources und external_url sein")
         self.links["T-001"].pop("status")
         self.links["T-001"]["external_url"] = "https://user:test@example.invalid/team/project/-/issues/17"
         self.save("links", self.links)
-        self.run_preview(2, "invalid scope, stable source or issue URL")
+        self.run_preview(2, "Ungültiger Umfang, Quellbezug oder Ticket-URL")
 
     def test_manually_approved_synthetic_import_and_repeat_preview(self):
         report = self.run_preview()

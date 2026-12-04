@@ -1,6 +1,6 @@
 ---
 name: architecture-evidence
-description: "Read-only architecture review: distinguish code evidence, documented decisions and open conflicts."
+description: "Lesender Architekturabgleich: Codebelege, dokumentierte Entscheidungen und offene Konflikte trennen."
 metadata:
   opencode/autoinvoke: false
 ---

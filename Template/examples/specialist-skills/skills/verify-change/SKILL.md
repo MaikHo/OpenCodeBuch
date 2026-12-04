@@ -1,6 +1,6 @@
 ---
 name: verify-change
-description: "Check scope, test evidence, revision and compatibility; no execution or change authorization."
+description: "Scope, Prüfnachweis, Revision und Kompatibilität prüfen; keine Ausführung oder Änderungsfreigabe."
 metadata:
   opencode/autoinvoke: false
 ---

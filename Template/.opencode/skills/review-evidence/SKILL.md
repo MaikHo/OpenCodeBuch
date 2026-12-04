@@ -1,10 +1,10 @@
 ---
 name: review-evidence
-description: "Review scope, diffs, and evidence without claiming test results; prüft Nachvollziehbarkeit und Grenzen."
+description: "Umfang, Diffs und Nachweise prüfen; keine nicht belegten Testergebnisse behaupten"
 ---
-# Nachweis prüfen
+# Nachweise prüfen
 
-- Ordne Beobachtung genau einem Akzeptanzkriterium und einer möglichst präzisen Datei/Zeile zu. Unterscheide Defekt, Risiko oder fehlende Evidenz; keine Spekulation als Fehler.
-- Prüfe anhand der verfügbaren Quellen fachliches Verhalten, Randfälle, Scope, Seiteneffekte, Wartbarkeit und gegebenenfalls Berechtigungsgrenzen. Beurteile nur, was Diff und Belege tatsächlich hergeben.
-- Akzeptiere einen Testnachweis nur mit nachvollziehbarem Bezug auf Änderung und Testfokus. Nenne fehlende Laufzeit-, Plattform- oder Modellprüfung. Kein vollständiger Beleg durch Linter, erfolgreichen Build oder bloße Modellantwort.
-- Liefere priorisierte Befunde und genau die nächste hilfreiche menschliche Entscheidung. Kein neuer Step und keine weitergereichte Freigabe.
+- Ordne jede Beobachtung genau einem Akzeptanzkriterium und möglichst einer Datei und Zeile zu. Unterscheide Fehler, Risiko und fehlenden Nachweis. Gib Spekulationen nicht als Fehler aus.
+- Prüfe anhand der verfügbaren Quellen fachliches Verhalten, Randfälle, Umfang, Seiteneffekte, Wartbarkeit und gegebenenfalls Berechtigungsgrenzen. Beurteile nur, was Diff und Belege tatsächlich hergeben.
+- Akzeptiere einen Testnachweis nur mit nachvollziehbarem Bezug zur Änderung und zum geprüften Verhalten. Nenne fehlende Laufzeit-, Plattform- oder Modellprüfungen. Weder Linter, erfolgreicher Build noch bloße Modellantwort sind allein ein vollständiger Nachweis.
+- Liefere priorisierte Befunde und genau die nächste hilfreiche menschliche Entscheidung. Kein neuer Schritt und keine weitergereichte Freigabe.

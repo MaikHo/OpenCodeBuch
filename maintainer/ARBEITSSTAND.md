@@ -65,3 +65,11 @@ Pro Fähigkeit zuerst den Vertrag benennen: Auslöser, Eingabe, Kontext, Rechte,
 - #12: [Echte CPU-Tests](design-12-modelle.md) ermöglichen schmale Statusarbeit, aber nicht pauschal die native Vorschau oder mutierende Modellarbeit. Same-prompt Serien sind noch klein. LM Studio nicht verfügbar und Cloud nicht ausgeführt; keine produktive Berechtigung lockern.
 
 **Nächster freier Arbeitsschritt:** die übrigen Kapitel anhand der [Prüfliste](audit-08-buch.md) semantisch mit Ausgangsfassung, aktuellem Template und getaggten Primärquellen abgleichen, insbesondere Spec/Plan-Vertrag, Umfang der Skripte und Funktionen der alten Vorlage. Die dabei berührten #6-Einstiege mit konkreten fachlichen Fixtures bewerten. Modelltests werden nur mit klarer Fragestellung und isolierter Runtime wiederholt; nicht auf ein besseres zufälliges Ergebnis hin optimieren.
+
+## Abschluss des Buch-, Workflow- und Sprachabgleichs
+
+- **#6:** Die 20 früheren Commands wurden einzeln zugeordnet. Native Belege für Inventar, Datenfluss und fehlende Git-Abnahme ergänzen den reinen Aufrufnachweis.
+- **#8:** [25 Kapitelpaare fachlich abgeglichen](audit-08-buch.md), einschließlich Rückbezug auf `main`, Template, Primärquellen und Kennzeichnung nicht gelaufener Beispiele.
+- **#10:** [Abnahmen und Grenzen](runtime-10-evidence.md): Der optionale Reader liefert eine nachvollziehbare Vorschau, keine Freigabe. Die menschliche Scope-Freigabe und STOP bleiben getrennt von nativen Tool-Berechtigungen.
+- **#14:** [Sprachprüfung und Inventar](audit-14-sprache.md). Gemeinsam verwendete Inhalte sind deutsch, die englische Buchfassung bleibt englisch. Stabile Aufrufnamen und Schnittstellen wurden nicht umbenannt.
+- **#12 bleibt offen:** Die deterministisch vorbereitete Kurzvorschau funktionierte in einem tatsächlichen Qwen3-1.7B-Lauf über Ollama; ungefilterte native Vorschau und mutierende Modellarbeit sind nicht pauschal abgenommen. Der nächste konkrete Versuch ist ein durchgängiger Lauf mit interaktiver Freigabe, kleinem Dateieingriff, Review und Wiederaufnahme; LM Studio wurde noch nicht ausgeführt. Die Testmatrix und Anleitung liegen in [design-12-modelle.md](design-12-modelle.md).

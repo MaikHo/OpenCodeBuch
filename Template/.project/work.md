@@ -1,23 +1,23 @@
-# Aktiver Arbeitsstand / Active work
+# Aktiver Arbeitsstand
 
-- **Work-ID:** —
+- **Auftrags-ID:** —
 - **Status:** idle
-- **Ausgangsbranch / Baseline branch:** —
-- **Ausgangscommit / Baseline commit:** —
-- **Ziel / Goal:** —
-- **Scope / Nicht-Ziele:** —
-- **Akzeptanz / Acceptance:** —
-- **Offene Fragen und Risiken / Open questions and risks:** —
+- **Ausgangsbranch:** —
+- **Ausgangscommit:** —
+- **Ziel:** —
+- **Umfang und Nicht-Ziele:** —
+- **Akzeptanzkriterien:** —
+- **Offene Fragen und Risiken:** —
 
-## Plan und Nachweis / Plan and evidence
+## Plan und Nachweis
 
-| Step ID | Änderung und Scope / Change and scope | Prüfung / Expected verification | Status | Beleg / Actual evidence |
+| Schritt-ID | Änderung und Umfang | Geplante Prüfung | Status | Tatsächlicher Nachweis |
 |---|---|---|---|---|
 | — | — | — | — | — |
 
-**Statusvokabular / Status values:** `planned`, `in_progress`, `not_run`, `failed`, `blocked`, `verified`.
-Für einen tatsächlichen Nachweis Methode/Befehl, Ergebnis bzw. Exitcode und Bezug zum geprüften Stand notieren. Für manuelle Prüfungen die Beobachtung und die prüfende Instanz kenntlich machen. Auf konkrete Artefakte verlinken; keine Secrets eintragen.
+**Statuswerte:** `planned`, `in_progress`, `not_run`, `failed`, `blocked`, `verified`.
+Für einen tatsächlichen Nachweis Methode oder Befehl, Ergebnis beziehungsweise Exitcode und den Bezug zum geprüften Stand notieren. Bei einer manuellen Prüfung die Beobachtung und die prüfende Instanz kenntlich machen. Auf konkrete Artefakte verlinken; keine Geheimnisse eintragen.
 
-**Nächster möglicher Step / Next candidate:** —
+**Nächster möglicher Schritt:** —
 
-> Dieser Stand beschreibt Arbeit, erteilt aber keine Freigabe. Eine neue Session benötigt den aktuellen Repository-Stand und eine neue Freigabe für den konkreten Step, nicht den alten Chat. / This record describes work; it does not authorize actions. A fresh session uses current repository state and an explicit new approval for the specific step.
+> Dieser Stand beschreibt Arbeit, erteilt aber keine Freigabe. Eine neue Sitzung benötigt den aktuellen Repository-Stand und eine neue Freigabe für den konkreten Schritt, nicht den alten Chat.

@@ -1,6 +1,6 @@
 ---
 name: documentation-sync
-description: "Read-only documentation draft and sync review based on actual repository evidence."
+description: "Dokumentation anhand tatsächlicher Repository-Belege lesend entwerfen und abgleichen."
 metadata:
   opencode/autoinvoke: false
 ---

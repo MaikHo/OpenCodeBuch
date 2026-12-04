@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the optional Ledger command and ordinary chat in native v2.4.4."""
+"""Prüft den optionalen Aufgabenbuch-Befehl und die normale Chatnachricht in OpenCode v2.4.4."""
 from argparse import ArgumentParser
 from http.server import ThreadingHTTPServer
 import json
@@ -37,17 +37,17 @@ def main():
                "OPENCODE_DISABLE_AUTOUPDATE": "1"}
         env.update({f"XDG_{key}_HOME": str(home / key.lower()) for key in ("CONFIG", "CACHE", "DATA", "STATE")})
         version = subprocess.check_output([binary, "--version"], env=env, cwd=project, text=True).strip()
-        require(version == f"opencode v{VERSION}", f"Expected OpenCode v{VERSION}; got {version}")
+        require(version == f"opencode v{VERSION}", f"OpenCode v{VERSION} erwartet, aber {version} erhalten")
 
         template = ROOT / "Template"
         shutil.copytree(template / ".opencode", project / ".opencode")
-        (project / "AGENTS.md").write_text("Ledger-only sample: no competing work.md.\n")
+        (project / "AGENTS.md").write_text("Beispiel mit einem Aufgabenbuch, ohne konkurrierende work.md.\n")
         shutil.copyfile(HERE / "arbeit-ledger.md", project / ".opencode" / "commands" / "arbeit-ledger.md")
         cfg = json.loads((template / "opencode.json").read_text())
         cfg["providers"] = {"fixture": {
             "package": "@opencode/ai/providers/openai-compatible",
             "settings": {"baseURL": f"http://127.0.0.1:{fixture.server_port}/v1"},
-            "models": {"demo": {"name": "Loopback fixture", "capabilities": {"tools": True}}},
+            "models": {"demo": {"name": "Lokaler Testserver", "capabilities": {"tools": True}}},
         }}
         (project / "opencode.json").write_text(json.dumps(cfg))
         ledger = project / ".project" / "tasks.json"
@@ -56,7 +56,7 @@ def main():
         projection = subprocess.check_output([sys.executable, HERE / "ledger.py", "--file", ledger, "resume"],
                                              encoding="utf-8").strip()
         data = json.loads(projection)
-        require(data["suggested_step"] == "T-010-S02" and data["authorized"] is False, "wrong fixture projection")
+        require(data["suggested_step"] == "T-010-S02" and data["authorized"] is False, "Falsche Ansicht der Testdaten")
         fixture.requests = []
         fixture.cases = {"optional_command": None, "plain_projection": None}
         subprocess.run(["git", "init", "-q"], env=env, cwd=project, check=True)
@@ -70,11 +70,11 @@ def main():
         thread.start()
         try:
             with native_server(binary, project, env, secret) as api:
-                sid = api("/session", {"title": "Ledger resume inventory", "location": {"directory": str(project)},
+                sid = api("/session", {"title": "Bestandsaufnahme zum Wiedereinstieg ins Aufgabenbuch", "location": {"directory": str(project)},
                                        "model": {"providerID": "fixture", "id": "demo"}})["data"]["id"]
                 session = "/session/" + sid
                 for case, route, payload, expected in (
-                    ("optional_command", "/command", {"name": "arbeit-ledger", "text": ""}, "keine Tools"),
+                    ("optional_command", "/command", {"name": "arbeit-ledger", "text": ""}, "keine Werkzeuge"),
                     ("plain_projection", "/prompt", {"text": projection}, projection),
                 ):
                     fixture.active_case = case
@@ -85,24 +85,24 @@ def main():
                         if (msgs and msgs[0].get("type") == "idle"
                                 and f"GATE_FIXTURE_DONE_{case}" in json.dumps(msgs)):
                             break
-                        require(monotonic() < until, f"fixture did not complete {case}: {json.dumps(msgs)[:1000]}")
+                        require(monotonic() < until, f"Testfall {case} nicht abgeschlossen: {json.dumps(msgs)[:1000]}")
                         sleep(.1)
                     requests = [r for key, r in fixture.requests if key == case]
-                    require(requests, f"missing model request: {case}")
+                    require(requests, f"Modellanfrage fehlt: {case}")
                     require(any(expected in str(m.get("content")) for m in requests[0]["messages"]),
-                            f"missing expected prompt data: {case}")
-                    require(api(session)["data"]["agent"] == "plan", f"wrong agent: {case}")
+                            f"Erwartete Auftragsdaten fehlen: {case}")
+                    require(api(session)["data"]["agent"] == "plan", f"Falscher Agent: {case}")
                     for r in requests:
                         offered = {t["function"]["name"] for t in r.get("tools", [])}
                         require(not offered & {"edit", "write", "shell", "subagent", "execute"},
-                                f"mutating tools offered in opt-in Ledger view: {offered}")
-                    require(api(session + "/permission")["data"] == [], f"unexpected approval: {case}")
-                    print(f"PASS {case}: plan agent, expected input, no write/shell/delegation tools or approval")
-                require(snapshot() == before, "project content changed")
+                                f"Schreibende Werkzeuge in optionaler Aufgabenbuchansicht angeboten: {offered}")
+                    require(api(session + "/permission")["data"] == [], f"Unerwartete Freigabeanfrage: {case}")
+                    print(f"BESTANDEN {case}: Agent plan, erwartete Eingabe, keine Werkzeuge zum Schreiben, für Shell oder Delegation, keine Freigabeanfrage")
+                require(snapshot() == before, "Projektinhalt wurde geändert")
         finally:
             fixture.shutdown()
             thread.join()
-    print("PASS optional Ledger dispatch and plain projection in native OpenCode; no real model judgment tested")
+    print("BESTANDEN: Optionaler Aufgabenbuch-Befehl und normale Datenansicht in OpenCode; kein echtes Modell geprüft")
 
 
 if __name__ == "__main__":

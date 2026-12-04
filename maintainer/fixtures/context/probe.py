@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read synthetic project context; no LLM, OpenCode, network, or external effects."""
+"""Liest synthetischen Projektkontext ohne Modell, OpenCode, Netzwerk oder externe Seiteneffekte."""
 
 import argparse
 import json
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 
 
 def read_bundle(paths):
-    """Report only UTF-8 content bytes delivered to the hypothetical reader."""
+    """Erfasst nur die UTF-8-Inhaltsbytes für die angenommene Leserrolle."""
     pieces = [path.read_bytes() for path in paths]
     return {"files": len(paths), "utf8_bytes": sum(map(len, pieces))}, b"".join(pieces).decode("utf-8")
 
@@ -18,10 +18,10 @@ def read_bundle(paths):
 def resume(state):
     field_names = ("work_id", "baseline", "goal", "scope", "next_step", "acceptance", "last_evidence")
     result = {field: state[field] for field in field_names}
-    # A fixture cannot grant authorization to a new process.
+    # Eine Testdatei kann keine Freigabe für einen neuen Prozess erteilen.
     if state["authorization"] != "none":
-        raise RuntimeError("an authorization state cannot be restored by this fixture reader")
-    result["authorization"] = "none; fresh human approval required"
+        raise RuntimeError("Eine Freigabe darf bei dieser Messung nicht wiederhergestellt werden")
+    result["authorization"] = "none"
     return result
 
 
@@ -40,16 +40,16 @@ def compare(query):
     selected = [index, work, *chosen, *evidence]
     selected_count, selected_text = read_bundle(selected)
 
-    # Same stable material in one actual file; avoids checking a duplicate into Git.
-    # Preserve the section contents/bytes exactly and compare full-document reads.
+    # Derselbe stabile Inhalt in einer temporären Datei; keine Duplikate im Repo.
+    # Abschnittsbytes exakt erhalten und mit dem Lesen der Gesamtdatei vergleichen.
     stable = [index, *sorted((root / "modules").glob("*.md"))]
     with TemporaryDirectory(prefix="context-fixture-") as directory:
         flat = Path(directory) / "context.md"
         flat.write_bytes(b"".join(path.read_bytes() for path in stable))
         flat_count, flat_text = read_bundle([flat, work, *evidence])
 
-    # The routing table substitutes for a human/model selecting links from index.md.
-    # Count it separately to give a conservative bound if it too entered context.
+    # Die Zuordnung ersetzt die Linkauswahl aus index.md durch Mensch oder Modell.
+    # Separat zählen, falls die Tabelle zusätzlich in den Kontext gelangt.
     measured = {
         "query": query,
         "question": route["question"],
@@ -64,23 +64,23 @@ def compare(query):
 
     if query == "katalog-zugriff":
         expected = ("S-02", "I-01", "visibility_filter = ui_only", "**conflict**", "nicht getestete Implementierung")
-        # Match the contradictory observation to its primary artifact, not a quoted context claim.
+        # Widerspruch am Primärartefakt und nicht an einem Kontextzitat prüfen.
         if "visibility_filter = ui_only" not in evidence[1].read_text():
-            raise RuntimeError("configuration artifact does not establish UI-only filtering")
+            raise RuntimeError("Konfigurationsbeleg zeigt keine Beschränkung auf UI-Filterung")
         if "filtert vor Rückgabe" not in evidence[0].read_text():
-            raise RuntimeError("ADR artifact does not establish the opposing decision")
-        measured["finding"] = "conflict: ADR-01 and synthetic config disagree; actual isolation unverified"
+            raise RuntimeError("ADR-Beleg enthält die gegenteilige Entscheidung nicht")
+        measured["finding"] = "Konflikt: ADR-01 und Testkonfiguration widersprechen sich; tatsächliche Isolation ungeprüft"
     else:
         expected = ("A-01", "B-02", "operation_id", "T-014", "kein Laufzeitprotokoll")
         measured["resume"] = resume(json.loads(work.read_text()))
         if measured["resume"]["next_step"] != "T-014":
-            raise RuntimeError("wrong resume target")
+            raise RuntimeError("Falscher Zielschritt bei Wiederaufnahme")
     for fragment in expected:
-        # Evidence must survive the selection, independent of byte-size savings.
+        # Der Nachweis muss trotz selektivem Lesen erhalten bleiben.
         if fragment not in selected_text or fragment not in flat_text:
-            raise RuntimeError(f"missing acceptance fragment: {fragment}")
+            raise RuntimeError(f"Erwarteter Beleg fehlt: {fragment}")
     if selected_count["utf8_bytes"] >= flat_count["utf8_bytes"]:
-        raise RuntimeError("selection did not reduce context in this fixture")
+        raise RuntimeError("Selektion hat den Kontext in diesem Versuch nicht verkleinert")
     return measured
 
 

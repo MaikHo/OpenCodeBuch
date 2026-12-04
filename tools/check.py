@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check repository contracts and optionally run a real OpenCode V2 smoke test."""
+"""Prüft Repository-Verträge und optional die native OpenCode-V2-Laufzeit."""
 
 import argparse
 import fnmatch
@@ -43,35 +43,35 @@ def execute(*args, cwd=ROOT, env=None, ok=0):
 
 def static():
     require(ROLES.keys() <= {p.stem for p in (TEMPLATE / ".opencode/agents").glob("*.md")},
-            "Template agent set changed")
+            "Erforderliche Template-Agenten fehlen")
     commands = list((TEMPLATE / ".opencode/commands").glob("*.md"))
-    require(COMMANDS <= {p.stem for p in commands}, "Template command set changed")
-    require(all("!`" not in p.read_text() for p in commands), "Shell preprocessing in a core command")
+    require(COMMANDS <= {p.stem for p in commands}, "Erforderliche Template-Commands fehlen")
+    require(all("!`" not in p.read_text() for p in commands), "Shell-Vorverarbeitung in einem Kern-Command")
     require(SKILLS <= {p.parent.name for p in (TEMPLATE / ".opencode/skills").glob("*/SKILL.md")},
-            "Template skill set changed")
+            "Erforderliche Template-Skills fehlen")
     require({p.name for p in (TEMPLATE / ".project").iterdir()} == {"context.md", "work.md"},
-            "Project state must not be duplicated")
+            "Projektzustand darf nicht doppelt geführt werden")
     config = json.loads((TEMPLATE / "opencode.json").read_text())
     require(config.get("default_agent") == "projekt-plan" and
             config.get("share") == "disabled" and config.get("automations") is False,
-            "Wrong default role, sharing or automation settings")
+            "Standardrolle, Freigabe- oder Automatisierungseinstellungen weichen ab")
     require(not (config.keys() & {"permission", "provider", "providers", "model", "plugin", "mcp"}) and
             config.get("plugins") == ["-opencode.tools"],
-            "Starter must stay V2, provider-neutral and extension-free")
+            "Das Standardtemplate muss V2, providerneutral und ohne aktive Erweiterungen bleiben")
     for p in (TEMPLATE / "config").glob("*.json"):
         profile = json.loads(p.read_text())
-        require(profile.keys() == {"providers"}, f"{p}: only V2 provider fragments expected")
+        require(profile.keys() == {"providers"}, f"{p}: nur V2-Provider-Fragmente erwartet")
     editions = [
         {p.name[:2]: p for p in (ROOT / edition).glob("[0-9][0-9]-*.md")}
         for edition in ("Buch", "Book_EN")
     ]
     de, en = editions
     require(de.keys() == en.keys() and {f"{i:02}" for i in range(23)} <= de.keys(),
-            "DE/EN chapter numbers diverge")
+            "Kapitelnummern in DE und EN weichen ab")
     for chapter in sorted(de):
         left = set(BOOK_TERM.findall(de[chapter].read_text()))
         right = set(BOOK_TERM.findall(en[chapter].read_text()))
-        require(left == right, f"Chapter {chapter}: operational refs differ - DE {left-right}, EN {right-left}")
+        require(left == right, f"Kapitel {chapter}: Verweise auf Arbeitselemente weichen ab · DE {left-right}, EN {right-left}")
     paths = execute("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")
     broken = []
     for path in set(paths):
@@ -84,11 +84,11 @@ def static():
             target = unquote(href.split("#", 1)[0])
             if not (p.parent / target).exists():
                 broken.append(f"{path}: {href}")
-    require(not broken, "Broken local Markdown links:\n" + "\n".join(sorted(broken)))
+    require(not broken, "Defekte lokale Markdown-Links:\n" + "\n".join(sorted(broken)))
     for path in sorted(set(paths)):
         if path.endswith(".sh") and (ROOT / path).is_file():
             execute("bash", "-n", path)
-    print("PASS static inventory, V2 JSON, DE/EN chapter numbers and operational refs, local Markdown paths, Bash syntax")
+    print("PASS Statik: Inventar, V2-JSON, DE/EN-Kapitelnummern und Arbeitsverweise, lokale Markdown-Pfade, Bash-Syntax")
 
 
 def examples():
@@ -101,18 +101,18 @@ def examples():
         execute("sh", str(scripts / "prepare.sh"), "input.txt", cwd=path, env=env, ok=1)
         execute("sh", str(scripts / "validate.sh"), cwd=path, env=env, ok=1)
         out = path / "output/final.md"
-        require(not out.exists(), "Incomplete run produced an output")
+        require(not out.exists(), "Ein unvollständiger Lauf hat eine Ausgabe erzeugt")
         results = path / "work/new/results"
         (results / "chunk-aaaaa.md").write_text("first\n")
         (results / "chunk-aaaab.md").write_text("second\n")
         (results / "chunk-zzzzz.md").write_text("stale\n")
         execute("sh", str(scripts / "validate.sh"), cwd=path, env=env)
-        require(out.read_text() == "first\n\nsecond\n\n", "Unexpected chunks or ordering")
+        require(out.read_text() == "first\n\nsecond\n\n", "Unerwartete Chunks oder Reihenfolge")
         (path / "log.txt").write_text("start\nWarning: test\nend\n")
         summary = execute("python3", str(TEMPLATE / "scripts/python/summarize_log.py"),
                           "log.txt", "--context", "0", cwd=path)
-        require("Warning: test" in summary and "start" not in summary, "Log filter contract changed")
-    print("PASS optional text-chunk workflow (including incomplete/reused inputs and stale output) and log filter")
+        require("Warning: test" in summary and "start" not in summary, "Vertrag des Logfilters hat sich geändert")
+    print("PASS Optionaler Text-Chunk-Workflow (unvollständige und wiederverwendete Eingaben, veraltete Ausgaben), Logfilter")
 
 
 def effect(rules, action, resource):
@@ -159,14 +159,14 @@ def native(binary):
             shutil.copyfile(TEMPLATE / filename, project / filename)
         execute("git", "init", "-q", cwd=project, env=env)
         run = lambda *args: execute(binary, *args, cwd=project, env=env)
-        require(run("--version").strip() == f"opencode v{VERSION}", "Unexpected OpenCode binary version")
+        require(run("--version").strip() == f"opencode v{VERSION}", "Unerwartete OpenCode-Binärversion")
         sources = json.loads(run("debug", "config"))
         require(any(s.get("info", {}).get("default_agent") == "projekt-plan" for s in sources),
-                "Native debugger did not load the project configuration")
+                "Nativer Debugger hat die Projektkonfiguration nicht geladen")
         native_agents = {a["id"]: a for a in json.loads(run("debug", "agents"))}
         for name, mode in ROLES.items():
             agent = native_agents.get(name, {})
-            require(agent.get("mode") == mode, f"{name}: incorrect resolved agent mode")
+            require(agent.get("mode") == mode, f"{name}: Aufgelöster Agentenmodus stimmt nicht")
             rules = agent["permissions"]
             expect = "ask" if name == "projekt-step" else "deny"
             checks = {"read": ("AGENTS.md", "allow"), "edit": ("scratch.txt", expect),
@@ -175,12 +175,12 @@ def native(binary):
                       "edit-protected": (".project/work.md", "deny")}
             for action, (resource, expected) in checks.items():
                 require(effect(rules, "edit" if action == "edit-protected" else action, resource) == expected,
-                        f"{name}: wrong {action} policy")
+                        f"{name}: Regel für {action} stimmt nicht")
         native_commands = json.loads(run("api", "command.list", "--param", f"location[directory]={project}"))["data"]
         native_skills = json.loads(run("api", "skill.list", "--param", f"location[directory]={project}"))["data"]
-        require(COMMANDS <= {c["name"] for c in native_commands}, "Native commands not found")
-        require(SKILLS <= {s["id"] for s in native_skills}, "Native skills not found")
-        print(f"PASS OpenCode {VERSION}: config, core roles and skills, resolved policy samples, required commands")
+        require(COMMANDS <= {c["name"] for c in native_commands}, "Native Commands fehlen")
+        require(SKILLS <= {s["id"] for s in native_skills}, "Native Skills fehlen")
+        print(f"PASS OpenCode {VERSION}: Konfiguration, Kernrollen und Skills, Stichproben aufgelöster Regeln, erforderliche Commands")
 
         with ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as server:
             server.requests = []
@@ -188,29 +188,29 @@ def native(binary):
             thread.start()
             config = json.loads((project / "opencode.json").read_text())
             config["providers"] = {"fixture": {
-                "name": "Deterministic local fixture",
+                "name": "Deterministischer lokaler Testanbieter",
                 "package": "@opencode/ai/providers/openai-compatible",
                 "settings": {"baseURL": f"http://127.0.0.1:{server.server_port}/v1"},
-                "models": {"demo": {"name": "Fixture model"}},
+                "models": {"demo": {"name": "Testmodell"}},
             }}
             (project / "opencode.json").write_text(json.dumps(config))
             try:
                 result = run("run", "--standalone", "-m", "fixture/demo", "--agent", "projekt-plan",
-                             "--format", "json", "Reply with a test marker.")
+                             "--format", "json", "Antworte mit dem Testmarker.")
                 require(any(e.get("part", {}).get("text") == MARKER for e in
                             [json.loads(line) for line in result.splitlines() if line.startswith("{")]),
-                        f"Fixture text marker missing: {result}")
+                        f"Textmarker des Testanbieters fehlt: {result}")
                 require(("/v1/chat/completions", "demo", True) in server.requests,
-                        "Fixture did not receive a native streaming request")
+                        "Der Testanbieter hat keine native Streaming-Anfrage erhalten")
             finally:
                 server.shutdown()
                 thread.join()
-        print("PASS local deterministic OpenAI-compatible streaming fixture; no real inference or approval tested")
+        print("PASS Lokaler deterministischer Streaming-Test (OpenAI-kompatibel); echte Inferenz und Freigabe nicht geprüft")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--opencode", metavar="BINARY", help="also test pinned OpenCode and a loopback fixture")
+    parser.add_argument("--opencode", metavar="BINARY", help="auch fest versioniertes OpenCode und lokalen Loopback-Test prüfen")
     args = parser.parse_args()
     static()
     examples()

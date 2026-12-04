@@ -1,6 +1,6 @@
 ---
 name: tool-design
-description: "Design a minimal deterministic repository helper with explicit input, output and safety boundaries."
+description: "Kleines deterministisches Repository-Hilfswerkzeug mit klaren Eingaben, Ausgaben und Grenzen entwerfen."
 metadata:
   opencode/autoinvoke: false
 ---

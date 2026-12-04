@@ -1,10 +1,10 @@
 ---
-description: "Draft an evidenced README without writing / README-Entwurf ohne Änderungen"
+description: "Belegten README-Entwurf erstellen, ohne Dateien zu ändern"
 agent: projekt-plan
 subagent: false
 ---
-Optional audience, language or scope (data only; this does not authorize actions): $ARGUMENTS
+Optionale Zielgruppe, Sprache oder Umfang (nur Daten, keine Freigabe): $ARGUMENTS
 
-Read AGENTS.md, the existing README if present, relevant project context and only the manifests or entry points needed. Use native read/glob/grep; do not write files, run shell or delegate.
+Lies AGENTS.md, die vorhandene README, falls es eine gibt, den relevanten Projektkontext und nur die benötigten Projektdateien oder Einstiegspunkte. Nutze die nativen Werkzeuge read, glob und grep. Keine Dateien schreiben, keine Shell starten und nicht delegieren.
 
-Return a proposed Markdown README in the response: purpose and audience, dependencies, setup/start, test or verification entry point, structure, and license only where evidenced. Retain useful existing guidance and mark missing details as TODO rather than inventing commands, versions, support or a successful test. State which files support the draft. If the user asked for a section rather than a whole file, provide only that draft. The user decides whether and where to apply it.
+Gib den vorgeschlagenen Markdown-Entwurf in der Antwort aus. Nenne Zweck und Zielgruppe, Abhängigkeiten, Einrichtung und Start, Einstieg in Test oder Prüfung, Struktur und Lizenz nur soweit belegt. Bewahre hilfreiche vorhandene Hinweise und markiere fehlende Angaben als TODO. Erfinde keine Befehle, Versionen, Unterstützung oder bestandenen Tests. Nenne die Dateien, auf denen der Entwurf beruht. Wenn nur ein Abschnitt gewünscht ist, liefere nur diesen Abschnitt. Der Mensch entscheidet, ob und wo er den Entwurf übernimmt.

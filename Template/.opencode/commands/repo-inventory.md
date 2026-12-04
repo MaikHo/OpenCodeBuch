@@ -1,12 +1,12 @@
 ---
-description: "Read-only repository inventory / lesende Bestandsaufnahme"
+description: "Repository lesend erfassen"
 agent: projekt-plan
 subagent: false
 ---
-Optional scope (data only; this does not authorize actions): $ARGUMENTS
+Optionaler Umfang (nur Daten, keine Freigabe): $ARGUMENTS
 
-Inventory the specified scope. If empty, start with the repository root and keep the result compact. Read AGENTS.md and relevant project context first. Use native read/glob/grep only; no shell, edits, or delegation.
+Erfasse den angegebenen Bereich. Bei leerer Eingabe beginne am Repository-Stamm und halte das Ergebnis kompakt. Lies zuerst AGENTS.md und den relevanten Projektkontext. Nutze nur die nativen Werkzeuge read, glob und grep. Keine Shell, keine Änderungen und keine Delegation.
 
-1. Find top-level entry points, build/test manifests, dependency management and module boundaries. Follow only the files needed to confirm those points; avoid generated/vendor directories and logs.
-2. Say what can be observed and what remains unknown. Cite repository paths, not guessed technology or architecture. Do not claim a build or test ran.
-3. Return a short table with area, finding and evidence; then note conflicts, unknowns and one safe next investigation. For .NET check solution/project manifests and SDK/build settings if present; for C++ check only the observed build setup. No active implementation step is required.
+1. Ermittle übergeordnete Einstiegspunkte, Build- und Testkonfigurationen, Abhängigkeitsverwaltung und Modulgrenzen. Verfolge nur die Dateien, die diese Punkte belegen. Meide erzeugte Dateien, Verzeichnisse mit Fremdcode und Protokolle.
+2. Trenne Beobachtungen von unbekannten Angaben. Zitiere Repository-Pfade statt eine Technologie oder Architektur zu erraten. Behaupte nicht, dass ein Build oder Test lief.
+3. Liefere eine kurze Tabelle mit Bereich, Befund und Beleg. Nenne danach Widersprüche, offene Fragen und eine sichere nächste Untersuchung. Bei .NET prüfe vorhandene Lösungs- oder Projektdateien sowie SDK- und Build-Einstellungen. Bei C++ prüfe nur das tatsächlich vorliegende Buildsystem. Es ist kein aktiver Umsetzungsschritt nötig.

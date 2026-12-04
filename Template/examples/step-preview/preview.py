@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read one canonical work.md Step row; never authorizes or executes it."""
+"""Liest eine kanonische Step-Zeile, ohne sie freizugeben oder auszuführen."""
 import argparse
 import hashlib
 import json
@@ -7,7 +7,10 @@ from pathlib import Path
 import re
 import sys
 
-HEADER = [
+HEADER = ["Schritt-ID", "Änderung und Umfang", "Geplante Prüfung", "Status", "Tatsächlicher Nachweis"]
+# Migration: bestehende Arbeitsakten mit der bis #14 dokumentierten alten
+# Kopfzeile bleiben lesbar. Mischen beider Formate bleibt unzulässig.
+LEGACY_HEADER = [
     "Step ID",
     "Änderung und Scope / Change and scope",
     "Prüfung / Expected verification",
@@ -19,20 +22,20 @@ STATES = {"planned", "in_progress", "not_run", "failed", "blocked", "verified"}
 
 
 def cells(line):
-    # This intentionally accepts only the stock work-table shape. Reject
-    # escaped/embedded pipes rather than guessing how Markdown renders them.
+    # Nur das ausdrücklich dokumentierte Tabellenformat lesen. Verschachtelte
+    # Trennzeichen zurückweisen statt Markdown mehrdeutig zu interpretieren.
     if not (line.startswith("|") and line.endswith("|")):
-        raise ValueError("expected a complete canonical work table row")
+        raise ValueError("Keine vollständige kanonische Tabellenzeile")
     if "\\|" in line or len(parts := line[1:-1].split("|")) != len(HEADER):
-        raise ValueError("ambiguous columns; use the plain five-column work-table format")
+        raise ValueError("Mehrdeutige Spalten; bitte das einfache Format mit fünf Spalten verwenden")
     return [part.strip() for part in parts]
 
 
 def project(raw, step):
     if not ID_PATTERN.fullmatch(step):
-        raise ValueError("expected T-NNN or T-NNN-SNN")
+        raise ValueError("Erwartet: T-NNN oder T-NNN-SNN")
     lines = raw.decode("utf-8").splitlines()
-    # Ignore code fences so examples elsewhere cannot become authoritative.
+    # Codeblöcke ignorieren, damit Beispiele nicht als maßgeblicher Eintrag gelten.
     in_fence = None
     headers = []
     for i, original in enumerate(lines):
@@ -45,17 +48,17 @@ def project(raw, step):
             elif token[0] == in_fence[0] and len(token) >= in_fence[1] and line == token:
                 in_fence = None
             continue
-        if not in_fence and line.startswith("| Step ID"):
-            if cells(line) != HEADER:
-                raise ValueError("unexpected work table header")
+        if not in_fence and line.startswith(("| Schritt-ID", "| Step ID")):
+            if cells(line) not in (HEADER, LEGACY_HEADER):
+                raise ValueError("Unerwartete Tabellenkopfzeile")
             headers.append(i)
     if in_fence:
-        raise ValueError("unclosed Markdown fence; clarify the authoritative work table")
+        raise ValueError("Nicht geschlossener Markdown-Codeblock; maßgebliche Tabelle klären")
     if len(headers) != 1:
-        raise ValueError("expected exactly one canonical work table")
+        raise ValueError("Genau eine kanonische Arbeitstabelle erwartet")
     start = headers[0] + 1
     if start >= len(lines) or not all(re.fullmatch(r":?-{3,}:?", c) for c in cells(lines[start].strip())):
-        raise ValueError("missing work table separator")
+        raise ValueError("Tabellentrennzeile fehlt")
     seen = set()
     selected = None
     for i in range(start + 1, len(lines)):
@@ -67,15 +70,15 @@ def project(raw, step):
             continue
         key, scope, check, status, _evidence = row
         if not ID_PATTERN.fullmatch(key) or key in seen:
-            raise ValueError("invalid or duplicate Step ID in work table")
+            raise ValueError("Ungültige oder doppelte Schritt-ID in der Arbeitstabelle")
         seen.add(key)
         if status not in STATES:
-            raise ValueError(f"{key}: unknown status")
+            raise ValueError(f"{key}: unbekannter Status")
         if key == step:
             if scope in {"", "—", "-"} or check in {"", "—", "-"}:
-                raise ValueError(f"{step}: missing scope or exact expected verification")
+                raise ValueError(f"{step}: Umfang oder geplante Prüfung fehlt")
             if status in {"blocked", "verified"}:
-                raise ValueError(f"{step}: status {status}, do not treat as executable")
+                raise ValueError(f"{step}: Status {status}: nicht zur Ausführung vorlegen")
             selected = {
                 "step_id": step,
                 "change_scope_verbatim": scope,
@@ -86,24 +89,24 @@ def project(raw, step):
                 "authorized": False,
             }
     if selected is None:
-        raise ValueError(f"{step}: no matching row")
+        raise ValueError(f"{step}: keine passende Zeile")
     return selected
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", help="e.g. T-001")
+    parser.add_argument("step", help="z. B. T-001")
     parser.add_argument("--file", type=Path, default=Path(".project/work.md"))
     args = parser.parse_args()
     try:
-        # Keep accidental full-disk or huge-file reads out of this small helper.
+        # Für dieses kleine Werkzeug die maximale Lesemenge begrenzen.
         with args.file.open("rb") as source:
             raw = source.read(1024 * 1024 + 1)
         if len(raw) > 1024 * 1024:
-            raise ValueError("work table exceeds this compact reader's maximum size")
+            raise ValueError("Arbeitstabelle überschreitet die maximale Größe")
         result = project(raw, args.step)
     except (OSError, UnicodeError, ValueError) as error:
-        print(f"BLOCKED: {error}", file=sys.stderr)
+        print(f"BLOCKIERT: {error}", file=sys.stderr)
         return 2
     print(json.dumps(result, ensure_ascii=False))
     return 0

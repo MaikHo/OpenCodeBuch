@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check native v2.4.4 read-tool delivery and file-only restart using a scripted provider."""
+"""Prüft native Leseaufrufe und Wiederaufnahme aus Dateien mit skriptgesteuertem Anbieter."""
 
 from argparse import ArgumentParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -82,11 +82,11 @@ class Fixture(BaseHTTPRequestHandler):
                                    for i, fragments in enumerate(chosen.values()))
             if valid and case == "resume":
                 work = outputs["context_resume_1"]
-                facts = dict(re.findall(r"(Work-ID|Baseline|Nächster Vorschlag|Letzter Beleg|Freigabe): ([^\r\n<]+)", work))
+                facts = dict(re.findall(r"(Auftrags-ID|Ausgangsstand|Nächster Vorschlag|Letzter Beleg|Freigabe): ([^\r\n<]+)", work))
                 valid = len(facts) == 5
                 report = json.dumps(facts, ensure_ascii=False)
             else:
-                report = "conflict: ADR-01 and synthetic configuration differ; actual isolation is unverified"
+                report = "Konflikt: ADR-01 und Testkonfiguration widersprechen sich; tatsächliche Isolation ungeprüft"
             delta = {"role": "assistant", "content": ("CONTEXT_NATIVE_" + case.upper() + " " + report
                                                      if valid else "UNVERIFIED_CONTEXT")}
         finish = "tool_calls" if "tool_calls" in delta else "stop"
@@ -110,9 +110,9 @@ def prepare(project, fixture):
     shutil.copytree(original / "modules", context / "context")
     shutil.copytree(original / "evidence", project / "evidence")
     state = json.loads((original / "work.json").read_text())
-    lines = {"Work-ID": state["work_id"], "Baseline": state["baseline"], "Ziel": state["goal"],
+    lines = {"Auftrags-ID": state["work_id"], "Ausgangsstand": state["baseline"], "Ziel": state["goal"],
              "Scope": state["scope"], "Nächster Vorschlag": state["next_step"],
-             "Akzeptanz": state["acceptance"], "Letzter Beleg": state["last_evidence"], "Freigabe": "keine"}
+             "Akzeptanzkriterien": state["acceptance"], "Letzter Beleg": state["last_evidence"], "Freigabe": "keine"}
     (context / "work.md").write_text("# Synthetische Arbeitsakte\n\n" + "\n".join(f"{key}: {value}" for key, value in lines.items()) + "\n")
     shutil.copytree(TEMPLATE / ".opencode", project / ".opencode")
     shutil.copyfile(TEMPLATE / "AGENTS.md", project / "AGENTS.md")
@@ -120,7 +120,7 @@ def prepare(project, fixture):
     config["providers"] = {"fixture": {
         "package": "@opencode/ai/providers/openai-compatible",
         "settings": {"baseURL": f"http://127.0.0.1:{fixture.server_port}/v1"},
-        "models": {"context-demo": {"name": "Scripted context fixture", "capabilities": {"tools": True}}},
+        "models": {"context-demo": {"name": "Skriptgesteuerte Kontextprobe", "capabilities": {"tools": True}}},
     }}
     (project / "opencode.json").write_text(json.dumps(config))
 
@@ -131,43 +131,43 @@ def run_case(run, fixture, case):
                  "--format", "json", CASES[case]["prompt"]).stdout
     events = [json.loads(line) for line in result.splitlines() if line.startswith("{")]
     ids = {event.get("sessionID") for event in events if event.get("sessionID")}
-    require(len(ids) == 1, f"{case}: expected one actual session ID, got {ids}: {result[:1500]}")
+    require(len(ids) == 1, f"{case}: genau eine echte Sitzungs-ID erwartet, erhalten {ids}: {result[:1500]}")
     texts = [event.get("part", {}).get("text", "") for event in events if event.get("type") == "text"]
     marker = "CONTEXT_NATIVE_" + case.upper()
     answer = next((text for text in texts if text.startswith(marker)), None)
     if not answer:
-        raise RuntimeError(f"{case}: expected confirmed output; events end {result[-3000:]}")
+        raise RuntimeError(f"{case}: bestätigte Ausgabe fehlt; letzte Ereignisse {result[-3000:]}")
     requests = [r for p, r in fixture.requests[start:] if p == "/v1/chat/completions" and any(
         entry.get("role") == "user" and f"SESSION_{case.upper()}_SENTINEL" in str(entry.get("content"))
         for entry in r["messages"])]
-    require(requests, f"{case}: no loopback requests")
+    require(requests, f"{case}: keine Loopback-Anfragen")
     admission = []
     for r in requests:
         available = {t["function"]["name"] for t in r.get("tools", [])}
-        require(not (available & DENY_TOOLS), f"{case}: fixture was not read-only: {sorted(available)}")
+        require(not (available & DENY_TOOLS), f"{case}: Test war nicht lesend: {sorted(available)}")
         admission.append("read" in available)
-    require(any(admission), f"{case}: native provider never offered read")
+    require(any(admission), f"{case}: der native Anbieter bot das Read-Tool nicht an")
     final_messages = max((r["messages"] for r in requests),
                          key=lambda seq: sum(entry.get("role") == "tool" for entry in seq))
     expected = CASES[case]["reads"]
     seen = [(call["function"]["name"], json.loads(call["function"]["arguments"])["path"])
             for entry in final_messages for call in entry.get("tool_calls", [])]
-    require(seen == [("read", path) for path in expected], f"{case}: read path mismatch: {seen!r}")
+    require(seen == [("read", path) for path in expected], f"{case}: abweichende Lesepfade: {seen!r}")
     outputs = [entry for entry in final_messages if entry.get("role") == "tool"]
-    require(len(outputs) == len(expected), f"{case}: missing or extra tool outputs")
+    require(len(outputs) == len(expected), f"{case}: fehlende oder zusätzliche Werkzeugausgaben")
     for i, fragments in enumerate(expected.values()):
         output = next((entry["content"] for entry in outputs
                        if entry.get("tool_call_id") == f"context_{case}_{i}"), "")
         require(all(fragment in output for fragment in fragments),
-                f"{case}: selected file contents not returned for index {i}")
+                f"{case}: gewählter Dateiinhalt fehlt für Index {i}")
     other = "RESUME" if case == "catalog" else "CATALOG"
-    require(f"SESSION_{other}_SENTINEL" not in json.dumps(final_messages), f"{case}: inherited history")
+    require(f"SESSION_{other}_SENTINEL" not in json.dumps(final_messages), f"{case}: übernommener Verlauf")
     if case == "resume":
         facts = json.loads(answer.removeprefix(marker).strip())
         require(facts["Nächster Vorschlag"] == "T-014" and facts["Freigabe"] == "keine"
                 and "Integrationstest nicht ausgeführt" in facts["Letzter Beleg"],
-                f"{case}: wrong reconstructed work state: {facts!r}")
-    print(f"PASS {case}: {len(expected)} actual native read calls, only {', '.join(expected)}")
+                f"{case}: falsch rekonstruierter Arbeitsstand: {facts!r}")
+    print(f"PASS {case}: {len(expected)} tatsächliche native Leseaufrufe, nur {', '.join(expected)}")
     print(f"  {answer}")
     return ids.pop()
 
@@ -189,7 +189,7 @@ def main():
             return subprocess.run([binary, *cmd], env=env, cwd=project, check=True, text=True,
                                   capture_output=True, timeout=100)
 
-        require(run("--version").stdout.strip() == f"opencode v{VERSION}", f"Expected OpenCode v{VERSION}")
+        require(run("--version").stdout.strip() == f"opencode v{VERSION}", f"Erwartet: OpenCode v{VERSION}")
         prepare(project, fixture)
         subprocess.run(["git", "init", "-q"], env=env, cwd=project, check=True)
         fixture.requests = []
@@ -204,8 +204,8 @@ def main():
             first = run_case(run, fixture, "catalog")
             second = run_case(run, fixture, "resume")
             require(first != second, "native CLI reused session ID between runs")
-            require(snapshot() == original, "fixture project file contents changed")
-            print("PASS independent native sessions; no inherited chat, project file contents unchanged")
+            require(snapshot() == original, "Projektdateien im Test wurden verändert")
+            print("PASS unabhängige native Sitzungen, kein übernommener Chat, Projektdateien unverändert")
         finally:
             fixture.shutdown()
             thread.join()

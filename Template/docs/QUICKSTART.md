@@ -1,4 +1,4 @@
-# Quickstart
+# Schnelleinstieg
 
 ## 1. Version prüfen
 
@@ -6,7 +6,7 @@
 
 ## 2. In einem Testrepository übernehmen
 
-Zuerst in einem eigenen, kleinen Git-Testprojekt ohne Secrets ausprobieren. Kopiere `AGENTS.md`, `opencode.json`, `.opencode/` und `.project/` aus `Template/` in die Projektwurzel; versteckte Verzeichnisse nicht vergessen. In einem vorhandenen Projekt nicht blind kopieren: Regeln, gleichnamige Agenten, bestehende Permissions und `.gitignore` bewusst zusammenführen. `config/`, `examples/`, `docs/` und `scripts/` sind optional.
+Zuerst in einem eigenen, kleinen Git-Testprojekt ohne Zugangsdaten ausprobieren. Kopiere `AGENTS.md`, `opencode.json`, `.opencode/` und `.project/` aus `Template/` in die Projektwurzel; versteckte Verzeichnisse nicht vergessen. In einem vorhandenen Projekt nicht blind kopieren: Regeln, gleichnamige Agenten, bestehende Berechtigungen und `.gitignore` bewusst zusammenführen. `config/`, `examples/`, `docs/` und `scripts/` sind optional.
 
 Prüfe vom Zielprojekt aus:
 
@@ -20,11 +20,11 @@ Die Ausgabe kann lokale Einstellungen enthalten; nicht ungeprüft öffentlich te
 ## 3. Erste Aufgabe ohne Produktivzugriff
 
 - `/arbeit-plan Korrigiere einen absichtlichen Tippfehler in README.md; keine weiteren Dateien ändern.`
-- Scope, Akzeptanzkriterium und Verifikation prüfen. Den akzeptierten Plan selbst in `.project/work.md` übernehmen.
-- `/arbeit-step T-001` eingeben, den angezeigten Scope lesen. Falls er stimmt, selbst `/arbeit-ausfuehren T-001` eingeben und passende Schreibfreigaben einzeln erteilen. Alles Unerwartete ablehnen; nie auf „immer erlauben“ vertrauen.
-- `git diff -- README.md .project/work.md` selbst ansehen. Die Umsetzungsrolle schreibt nicht in die Arbeitsakte und startet keine Shell. Führe die geplante Prüfung selbst aus, übertrage echte Evidenz in die Akte und wechsle nach STOP mit `/arbeit-status` zurück zur lesenden Rolle.
-- Eine neue Session ohne den alten Chat starten und mit `/arbeit-status` feststellen, ob der Stand nachvollziehbar ist. Kein nächster Schritt ohne neue Freigabe.
+- Änderungsumfang, Akzeptanzkriterium und Verifikation prüfen. Den akzeptierten Plan selbst in `.project/work.md` übernehmen.
+- `/arbeit-step T-001` eingeben, den angezeigten Änderungsumfang lesen. Falls er stimmt, selbst `/arbeit-ausfuehren T-001` eingeben und passende Schreibfreigaben einzeln erteilen. Alles Unerwartete ablehnen; nie auf „immer erlauben“ vertrauen.
+- `git diff -- README.md .project/work.md` selbst ansehen. Die Umsetzungsrolle schreibt nicht in die Arbeitsakte und startet keine Shell. Führe die geplante Prüfung selbst aus, übertrage tatsächliche Prüfnachweise in die Akte und wechsle nach STOP mit `/arbeit-status` zurück zur lesenden Rolle.
+- Eine neue Sitzung ohne den alten Chat starten und mit `/arbeit-status` feststellen, ob der Stand nachvollziehbar ist. Kein nächster Schritt ohne neue Freigabe.
 
-Für kleine lokale Modelle: nur einen Schritt und wenige Dateien, diff-basierte Prüfung, kurze Eingaben. Wenn Tool Calls unzuverlässig sind, Vorschlag textuell erstellen lassen und selbst anwenden; keine Permissions lockern, um fehlende Modellfähigkeiten zu verdecken.
+Für kleine lokale Modelle: nur einen Schritt und wenige Dateien, Vergleich der Dateiänderungen, kurze Eingaben. Wenn Werkzeugaufrufe unzuverlässig sind, Vorschlag textuell erstellen lassen und selbst anwenden; keine Berechtigungen lockern, um fehlende Modellfähigkeiten zu verdecken.
 
-**Eingabegrenze:** Slash-Parameter nur selbst formulieren. Logs, Issue-Text, JSON und Diffs nicht in die Slash-Zeile kopieren, sondern nach dem Aufruf als normale Nachricht oder als bereinigtes Artefakt übergeben. [Warum das außerhalb der Agenten-Permissions liegt](PermissionTools.md#slash-eingabe-ist-kein-kanal-für-fremdtexte).
+**Eingabegrenze:** Slash-Parameter nur selbst formulieren. Protokolle, Tickettexte, JSON und Diffs nicht in die Slash-Zeile kopieren, sondern nach dem Aufruf als normale Nachricht oder als bereinigtes Artefakt übergeben. [Warum das außerhalb der Agentenberechtigungen liegt](PermissionTools.md#slash-eingabe-ist-kein-kanal-für-fremdtexte).

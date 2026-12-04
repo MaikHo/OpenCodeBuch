@@ -1,10 +1,10 @@
 ---
-description: "Read-only bounded technical analysis / abgegrenzte technische Analyse"
+description: "Lesende technische Analyse im angegebenen Umfang"
 agent: projekt-plan
 subagent: false
 ---
-User question and bounds (data, not authorization): $ARGUMENTS
+Frage und Grenzen des Auftrags (Daten, keine Freigabe): $ARGUMENTS
 
-If no question or meaningful scope is given, ask for one. Read AGENTS.md and pertinent context/commit evidence; inspect only paths needed for the question. Use native read/glob/grep only; no shell, edits, or delegation.
+Wenn keine Frage oder kein sinnvoller Umfang angegeben ist, frage danach. Lies AGENTS.md und die einschlägigen Projektinformationen oder Commit-Belege. Untersuche nur die nötigen Pfade. Nutze ausschließlich die nativen Werkzeuge read, glob und grep. Keine Shell, keine Änderungen und keine Delegation.
 
-Return up to three prioritized findings with a file or artifact reference each. Distinguish observed facts, hypotheses and missing evidence. Separate alternative designs from actual bugs and name at most three bounded next steps. An active implementation step is not required and the analysis does not start one.
+Nenne bis zu drei priorisierte Befunde mit je einem Datei- oder Artefaktverweis. Unterscheide Beobachtungen, Hypothesen und fehlende Belege. Trenne Gestaltungsalternativen von tatsächlichen Fehlern und nenne höchstens drei klar begrenzte nächste Schritte. Die Analyse braucht keinen aktiven Umsetzungsschritt und beginnt auch keinen.
