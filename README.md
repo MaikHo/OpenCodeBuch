@@ -15,6 +15,7 @@ Ein technisches Handbuch auf Deutsch und Englisch und ein nutzbares Template fü
 | Ziel | Direkter Einstieg |
 |---|---|
 | Architektur, Trade-offs und Praxis | [Deutsches Buch](Buch/INHALT.md) · [Englische Buchfassung](Book_EN/CONTENTS.md) |
+| Technische Entscheidungen und Vergleich | [Architekturbericht V1 → V2](ARCHITEKTURBERICHT-V1-V2.md) |
 | Dateien übernehmen | [Template](Template/README.md) · [Quickstart](Template/docs/QUICKSTART.md) |
 | Rollen und Bedienung | [Agenten](Template/.opencode/agents/) · [Commands](Template/.opencode/commands/) · [Skills](Template/.opencode/skills/) · [Rollenübersicht](Template/docs/AGENTEN-PLAN.md) |
 | Konfiguration und Grenzen | [V2-Projektpolicy](Template/opencode.json) · [Provider-Profile](Template/config/README.md) · [Permissions](Template/docs/PermissionTools.md) |
