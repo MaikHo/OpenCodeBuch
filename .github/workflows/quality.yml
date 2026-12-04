@@ -40,6 +40,7 @@ jobs:
         run: |
           python3 tools/check.py
           python3 Template/examples/task-ledger/test_ledger.py
+          python3 Template/examples/ticket-intake/test_preview.py
           python3 maintainer/fixtures/context/probe.py katalog-zugriff
           python3 maintainer/fixtures/context/probe.py mahngebuehr-restart
 
@@ -144,3 +145,5 @@ jobs:
           python3 tools/governance_fixture.py --opencode "$binary"
           python3 tools/skills_fixture.py --opencode "$binary"
           python3 maintainer/fixtures/context/native_probe.py --opencode "$binary"
+          python3 Template/examples/task-ledger/test_ledger_command.py --opencode "$binary"
+          python3 Template/examples/state-writer/test_state_writer.py --opencode "$binary"
