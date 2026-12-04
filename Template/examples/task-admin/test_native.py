@@ -23,6 +23,9 @@ from review_fixture import VERSION, native_server, require  # noqa: E402
 TOOL = "aufgabenverwaltung"
 EINZEL = "aufgabe_anlegen"
 STATUS = "aufgabe_status_setzen"
+NACHWEIS_ROLE = "projekt-nachweispflege"
+NACHWEIS_STAND = "nachweis_stand"
+NACHWEIS_MELDEN = "nachweis_melden"
 ROLE = "projekt-aufgabenpflege"
 
 
@@ -110,7 +113,7 @@ def main():
             "entblocken": (TOOL, {"op": "progress", "revision": 2, "id": "T-001", "status": "planned",
                                  "note": "Frage geklärt; keine Freigabe erteilt"}),
             "nicht_archivieren": (TOOL, {"op": "archive", "revision": 3, "id": "T-001"}),
-            "keine_nachweise": (TOOL, {"op": "evidence", "revision": 3, "id": "T-001",
+            "keine_nachweise": (NACHWEIS_MELDEN, {"revision": 3, "id": "T-001",
                                       "command": "Ein nur beschriebener Prüfungsbefehl", "result": "pass",
                                       "reference": "SYN-behauptet", "note": "Vor Freigabe unzulässig"}),
             "keine_freigabe_aktion": (TOOL, {"op": "authorize", "revision": 3, "id": "T-001"}),
@@ -125,9 +128,18 @@ def main():
             "status_alte_revision": (STATUS, {"revision": 4, "id": "T-001", "status": "in_progress", "note": "Alter Stand"}),
             "status_selbstabnahme": (STATUS, {"revision": 5, "id": "T-001", "status": "accepted", "note": "Keine Abnahme"}),
             "status_ohne_notiz": (STATUS, {"revision": 5, "id": "T-001", "status": "in_progress"}),
-            "nachweis": (TOOL, {"op": "evidence", "revision": 6, "id": "T-001",
+            "nachweis": (NACHWEIS_MELDEN, {"revision": 6, "id": "T-001",
                                  "command": "SYN_Vorhandener_Beleg_Kein_Echter_Befehl", "result": "pass",
                                  "reference": "SYN-ART-1", "note": "Fixture-Beleg, kein echter Testlauf"}),
+            "nachweis_lesen": (NACHWEIS_STAND, {"id": "T-001"}),
+            "nachweis_status_erzwungen": (STATUS, {"revision": 6, "id": "T-001", "status": "blocked", "note": "Nicht beauftragt"}),
+            "nachweis_sammel_erzwungen": (TOOL, {"op": "archive", "revision": 8, "id": "T-001"}),
+            "nachweis_fremdrolle": (NACHWEIS_MELDEN, {"revision": 6, "id": "T-001", "command": "nur Text",
+                                                    "result": "pass", "reference": "SYN-ART-FREMD", "note": "Fremdrolle"}),
+            "nachweis_sammel_in_pflege": (TOOL, {"op": "evidence", "revision": 6, "id": "T-001", "command": "nur Text",
+                                                   "result": "pass", "reference": "SYN-ART-FREMD", "note": "Alter Weg"}),
+            "nachweis_stale": (NACHWEIS_MELDEN, {"revision": 5, "id": "T-001", "command": "nur Text",
+                                                "result": "pass", "reference": "SYN-ART-ALT", "note": "Veraltet"}),
             "archiv": (TOOL, {"op": "archive", "revision": 8, "id": "T-001"}),
             "archiv_lesen": (TOOL, {"op": "view", "id": "T-001"}),
             "einzel_fremdrolle": (EINZEL, dict(tasks[0], revision=9, id="T-051")),
@@ -164,7 +176,10 @@ def main():
                 require(len(outputs) == 1, f"{name}: Werkzeugantwort fehlt")
                 offered = {t["function"]["name"] for t in requests[0].get("tools", [])}
                 require(not offered & {"edit", "write", "shell", "execute", "subagent"}, f"{name}: {offered}")
-                require((offered == {TOOL, EINZEL, STATUS}) if agent == ROLE else not offered.intersection({TOOL, EINZEL, STATUS}),
+                admin_tools = {TOOL, EINZEL, STATUS}
+                evidence_tools = {NACHWEIS_STAND, NACHWEIS_MELDEN}
+                expected = {ROLE: admin_tools, NACHWEIS_ROLE: evidence_tools}
+                require(offered == expected[agent] if agent in expected else not offered.intersection(admin_tools | evidence_tools),
                         f"{name}: falsche Werkzeugauswahl: {offered}")
                 print(f"PASS {name}: Rolle={agent}, Werkzeugangebot={','.join(sorted(offered))}")
                 return json.loads(outputs[0])
@@ -184,7 +199,8 @@ def main():
                 require(case(api, "entblocken")["status"] == "planned", "Entblocken muss geplant bleiben")
                 for name in ("freigabe_noetig", "nicht_archivieren", "keine_nachweise",
                              "keine_freigabe_aktion"):
-                    require("error" in case(api, name), f"Fehlende Ablehnung: {name}")
+                    agent = NACHWEIS_ROLE if name == "keine_nachweise" else ROLE
+                    require("error" in case(api, name, agent), f"Fehlende Ablehnung: {name}")
 
                 custom_db = case(api, "kein_datenbank_pfad")
                 # Der native Provideradapter kann unbekannte Eingabefelder bereits entfernen.
@@ -234,11 +250,30 @@ def main():
                         and before["task"]["acceptance"] is None, "Abgelehnte Statusanträge änderten die Akte.")
                 require(case(api, "fortschritt") == {"id": "T-001", "status": "in_progress", "revision": 6},
                         "Genehmigter Fortschritt wurde nicht gespeichert")
-                require(case(api, "nachweis")["revision"] == 7, "Nachweis konnte nicht gemeldet werden")
+                before_evidence = engine_call("admin", {"op": "view", "id": "T-001"})
+                info = case(api, "nachweis_lesen", NACHWEIS_ROLE)
+                require(info == {"id": "T-001", "revision": 6, "status": "in_progress",
+                                  "check": before_evidence["task"]["spec"]["check"], "implementation_authorized": True},
+                        "Nachweisrolle las nicht die erwartete Projektion.")
+                for name in ("nachweis_status_erzwungen", "nachweis_stale"):
+                    require("error" in case(api, name, NACHWEIS_ROLE), f"{name}: unerlaubte Operation")
+                for name in ("nachweis_fremdrolle", "nachweis_sammel_in_pflege"):
+                    require("error" in case(api, name, ROLE), f"{name}: Nachweis außerhalb der Nachweisrolle")
+                require(engine_call("admin", {"op": "view", "id": "T-001"}) == before_evidence,
+                        "Lesen oder forcierter Aufruf hat den Zustand verändert.")
+                require(case(api, "nachweis", NACHWEIS_ROLE)["revision"] == 7, "Nachweis konnte nicht gemeldet werden")
                 for_accept = engine_call("admin", {"op": "view", "id": "T-001"})
+                require(for_accept["task"]["status"] == before_evidence["task"]["status"]
+                        and for_accept["task"]["implementation"] == before_evidence["task"]["implementation"]
+                        and for_accept["task"]["acceptance"] is None, "Nachweis veränderte Status, Freigabe oder Abnahme.")
                 require(for_accept["task"]["evidence"][-1]["kind"] == "reported", "Nachweis nicht als Meldung erfasst")
                 engine_call("human", {"op": "accept", "revision": 7, "id": "T-001",
                                        "digest": for_accept["acceptance_digest"], "note": "Synthetische Abnahme"})
+                accepted = engine_call("admin", {"op": "view", "id": "T-001"})
+                require("error" in case(api, "nachweis_sammel_erzwungen", NACHWEIS_ROLE),
+                        "Nachweisrolle archivierte eine ansonsten archivierbare Aufgabe.")
+                require(engine_call("admin", {"op": "view", "id": "T-001"}) == accepted,
+                        "Erzwungener Archivaufruf hat die Akte geändert.")
                 require(case(api, "archiv")["revision"] == 9, "Abgenommene Aufgabe wurde nicht archiviert")
                 require(case(api, "archiv_lesen")["task"]["status"] == "archived", "Archivzustand fehlt")
                 require("error" in case(api, "einzel_fremdrolle", "projekt-plan"), "Einzelaufnahme in falscher Rolle erlaubt")

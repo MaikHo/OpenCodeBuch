@@ -7,6 +7,9 @@ const NAME = "aufgabenverwaltung"
 const EINZEL = "aufgabe_anlegen"
 const STATUS = "aufgabe_status_setzen"
 const ROLE = "projekt-aufgabenpflege"
+const NACHWEIS_ROLE = "projekt-nachweispflege"
+const NACHWEIS_STAND = "nachweis_stand"
+const NACHWEIS_MELDEN = "nachweis_melden"
 const MAX_BYTES = 64 * 1024
 const TIMEOUT_MS = 15_000
 const fields = {
@@ -144,27 +147,25 @@ export default Plugin.define({
     await ctx.tool.transform((editor) => {
       editor.add({
         name: NAME,
-        description: "Optionale lokale Aufgabenakte lesen, Aufgaben aufnehmen, vor der Freigabe präzisieren, vorschlagen, Fortschritt oder Nachweis melden und bereits menschlich abgenommene Aufgaben archivieren. Beginnt keine Umsetzung und erteilt keine Freigabe.",
+        description: "Optionale lokale Aufgabenakte lesen, Aufgaben aufnehmen, vor der Freigabe präzisieren, vorschlagen, Fortschritt melden und bereits menschlich abgenommene Aufgaben archivieren. Beginnt keine Umsetzung und erteilt keine Freigabe.",
         options: { codemode: false },
         input: {
           type: "object",
           additionalProperties: false,
           required: ["op"],
           properties: {
-            op: { type: "string", enum: Object.keys(fields), description: "Administrative Aktion." },
+            op: { type: "string", enum: Object.keys(fields).filter((op) => op !== "evidence"), description: "Administrative Aktion." },
             revision,
             id,
             tasks: { type: "array", minItems: 1, maxItems: 40, items: aufgabe },
             status,
             note: string,
-            command: { type: "string", description: "Text eines Belegs; wird niemals ausgeführt." },
-            result: { type: "string", enum: ["pass", "fail", "not_run"] },
-            reference: string,
           },
         },
         execute: async (input, call) => {
           if (String(call.agent) !== ROLE) throw new Error("Werkzeug nur in der ausdrücklichen Aufgabenpflege-Rolle.")
           const q = query(input)
+          if (q.op === "evidence") throw new Error("Nachweise nur in der getrennten Nachweisrolle.")
           await ctx.permission.assert({
             sessionID: call.sessionID, agent: call.agent,
             source: { type: "tool", messageID: call.messageID, id: call.id },
@@ -208,6 +209,50 @@ export default Plugin.define({
             sessionID: call.sessionID, agent: call.agent,
             source: { type: "tool", messageID: call.messageID, id: call.id },
             action: STATUS, resources: ["progress"], save: [],
+          })
+          return { content: await admin(cwd, q, call.signal) }
+        },
+      })
+      editor.add({
+        name: NACHWEIS_STAND,
+        description: "Revision und Prüfplan einer einzelnen Aufgabe lesend abrufen.",
+        options: { codemode: false },
+        input: { type: "object", additionalProperties: false, required: ["id"], properties: { id } },
+        execute: async (input, call) => {
+          if (String(call.agent) !== NACHWEIS_ROLE) throw new Error("Werkzeug nur in der Nachweisrolle.")
+          const q = query({ ...(input as Record<string, unknown>), op: "view" })
+          if (typeof q.id !== "string") throw new Error("Task-ID fehlt.")
+          await ctx.permission.assert({
+            sessionID: call.sessionID, agent: call.agent,
+            source: { type: "tool", messageID: call.messageID, id: call.id },
+            action: NACHWEIS_STAND, resources: ["view"], save: [],
+          })
+          const content = await admin(cwd, q, call.signal)
+          const data = JSON.parse(content)
+          if ("error" in data) return { content }
+          const { task } = data
+          return { content: JSON.stringify({ revision: data.revision, id: task.spec.id, status: task.status,
+            check: task.spec.check, implementation_authorized: task.implementation !== null }) }
+        },
+      })
+      editor.add({
+        name: NACHWEIS_MELDEN,
+        description: "Einen vorhandenen Prüfnachweis melden. Keine Ausführung, kein Statuswechsel, keine Abnahme.",
+        options: { codemode: false },
+        input: {
+          type: "object", additionalProperties: false,
+          required: ["revision", "id", "command", "result", "reference", "note"],
+          properties: { revision, id: { ...id, description: "Task-ID aus der Antwort von nachweis_stand." },
+            command: { type: "string", description: "Befehl als Text; wird nicht ausgeführt." },
+            result: { type: "string", enum: ["pass", "fail", "not_run"] }, reference: string, note: string },
+        },
+        execute: async (input, call) => {
+          if (String(call.agent) !== NACHWEIS_ROLE) throw new Error("Werkzeug nur in der Nachweisrolle.")
+          const q = query({ ...(input as Record<string, unknown>), op: "evidence" })
+          await ctx.permission.assert({
+            sessionID: call.sessionID, agent: call.agent,
+            source: { type: "tool", messageID: call.messageID, id: call.id },
+            action: NACHWEIS_MELDEN, resources: ["evidence"], save: [],
           })
           return { content: await admin(cwd, q, call.signal) }
         },

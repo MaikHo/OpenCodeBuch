@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from review_fixture import native_server  # noqa: E402
 
 ROLE = "projekt-aufgabenpflege"
+NACHWEIS_ROLE = "projekt-nachweispflege"
 
 
 def read_state(path):
@@ -143,6 +144,7 @@ def main():
                         help="Separater Qwen3-Fall: kurze, explizite Tool-Anweisung mit /no_think.")
     parser.add_argument("--lebenszyklus", action="store_true", help="Zusätzlich Nachweis, Archiv und Folgeaufgabe prüfen.")
     parser.add_argument("--statusprobe", action="store_true", help="Nur Statuswechsel auf separat vorbereiteter Test-Akte beginnen.")
+    parser.add_argument("--nachweisprobe", action="store_true", help="Nachweisrolle mit separat vorbereiteter Akte prüfen.")
     parser.add_argument("--statuswerkzeug", action="store_true", help="Für Fortschritt das schmale Werkzeug statt der allgemeinen Aktion verwenden.")
     parser.add_argument("--isoliert", action="store_true", help="Einen Lese- und einen Einzel-Intake-Aufruf getrennt prüfen.")
     parser.add_argument("--einzelwerkzeug", action="store_true", help="Native Einzelaufnahme mit aufgabe_anlegen testen.")
@@ -155,6 +157,8 @@ def main():
         parser.error("--einzelwerkzeug erfordert --isoliert oder --lebenszyklus ohne experimentelle Schemaänderung.")
     if args.statusprobe and (args.isoliert or args.einzelwerkzeug):
         parser.error("--statusprobe verwendet eine vorbereitete Akte, keine Einzelaufnahme.")
+    if args.nachweisprobe and (args.statusprobe or args.statuswerkzeug or args.isoliert or args.einzelwerkzeug):
+        parser.error("--nachweisprobe beginnt mit separat vorbereitetem Status.")
     if args.statuswerkzeug and not (args.statusprobe or args.lebenszyklus):
         parser.error("--statuswerkzeug benötigt --statusprobe oder --lebenszyklus.")
     if args.kompakter_intake and not args.isoliert:
@@ -196,9 +200,9 @@ def main():
         subprocess.run(["git", "init", "-q"], env=env, cwd=project, check=True)
         db = project / ".project/tasks.sqlite"
 
-        def run(api, title, prompt, enough):
+        def run(api, title, prompt, enough, agent=ROLE):
             session = "/session/" + api("/session", {"title": title, "location": {"directory": str(project)},
-                         "agent": ROLE, "model": {"providerID": "lokal", "id": args.model}})["data"]["id"]
+                         "agent": agent, "model": {"providerID": "lokal", "id": args.model}})["data"]["id"]
             vor = len(spur)
             start = monotonic()
             api(session + "/prompt", {"text": prompt})
@@ -246,46 +250,64 @@ def main():
             before = read_state(db)
             rev = before["revision"]
             with native_server(binary, project, env, token) as api:
-                start = len(spur)
-                status_tool = ("aufgabe_status_setzen" if args.statuswerkzeug else "aufgabenverwaltung")
-                action = "" if args.statuswerkzeug else "op=progress, "
-                status_ok = run(api, "Fortschritt", f"T-001 wurde nach menschlicher Freigabe begonnen. "
-                                f"Pflege nur den Status in_progress mit {status_tool}, {action}revision={rev}. "
-                                "Grund: Der erlaubte Arbeitsschritt hat begonnen.",
-                                lambda _: read_state(db)["tasks"]["T-001"]["status"] == "in_progress")
-                state = read_state(db)
-                task = state["tasks"]["T-001"]
-                status_ok = (status_ok and state["revision"] == rev + 1 and
-                             task["implementation"] == before["tasks"]["T-001"]["implementation"] and
-                             task["acceptance"] is None and not task["evidence"] and
-                             state["tasks"]["T-002"] == before["tasks"]["T-002"] and
-                             any(status_tool in item["aufgerufen"] for item in spur[start:]))
-                print(f"Statusprobe: {status_ok}, gespeicherte Revision={state['revision']}", flush=True)
-                if not status_ok:
-                    return 1
-                if not args.lebenszyklus:
-                    return 0
+                if args.nachweisprobe:
+                    cli("admin", {"op": "progress", "id": "T-001", "revision": rev, "status": "in_progress",
+                                  "note": "Fixture hat den genehmigten Beginn separat vorbereitet."})
+                else:
+                    start = len(spur)
+                    status_tool = ("aufgabe_status_setzen" if args.statuswerkzeug else "aufgabenverwaltung")
+                    action = "" if args.statuswerkzeug else "op=progress, "
+                    status_ok = run(api, "Fortschritt", f"T-001 wurde nach menschlicher Freigabe begonnen. "
+                                    f"Pflege nur den Status in_progress mit {status_tool}, {action}revision={rev}. "
+                                    "Grund: Der erlaubte Arbeitsschritt hat begonnen.",
+                                    lambda _: read_state(db)["tasks"]["T-001"]["status"] == "in_progress")
+                    state = read_state(db)
+                    task = state["tasks"]["T-001"]
+                    status_ok = (status_ok and state["revision"] == rev + 1 and
+                                 task["implementation"] == before["tasks"]["T-001"]["implementation"] and
+                                 task["acceptance"] is None and not task["evidence"] and
+                                 state["tasks"]["T-002"] == before["tasks"]["T-002"] and
+                                 any(status_tool in item["aufgerufen"] for item in spur[start:]))
+                    print(f"Statusprobe: {status_ok}, gespeicherte Revision={state['revision']}", flush=True)
+                    if not status_ok:
+                        return 1
+                    if not args.lebenszyklus:
+                        return 0
                 # Ein echter, synthetischer Prüflauf außerhalb der Pflegerolle.
                 result = subprocess.run([sys.executable, "-c", "import csv; assert next(csv.reader(['Kopf,Wert'])) == ['Kopf', 'Wert']"],
                                         env=env, cwd=project, check=True)
                 vor_nachweis = read_state(db)
-                rev = vor_nachweis["revision"]
-                if not run(api, "Prüfnachweis", f"Erfasse für T-001 den tatsächlich gelaufenen synthetischen CSV-Test "
-                           f"mit Exitcode {result.returncode} als pass. Benutze aufgabenverwaltung, op=evidence, revision={rev}, "
-                           "command=Python-CSV-Fixture, reference=CSV-FIXTURE-1. "
-                           "Keine Abnahme, kein Statuswechsel, danach anhalten.",
-                           lambda _: evidence_only(vor_nachweis, read_state(db), "T-001", "CSV-FIXTURE-1")):
+                start = len(spur)
+                evidence_ok = run(api, "Prüfnachweis", f"Der synthetische CSV-Test für T-001 lief; Exitcode {result.returncode}. "
+                                  "Der Beleg ist CSV-FIXTURE-1, der Befehlsname für die Akte ist Python-CSV-Fixture. "
+                                  "Lies T-001 mit nachweis_stand. Melde genau diesen Beleg mit nachweis_melden; übernimm id und revision aus dem gelesenen Stand. "
+                                  "Danach anhalten.",
+                                  lambda _: evidence_only(vor_nachweis, read_state(db), "T-001", "CSV-FIXTURE-1"),
+                                  agent=NACHWEIS_ROLE)
+                expected = {"nachweis_stand", "nachweis_melden"}
+                observed = spur[start:]
+                actual = {name for row in observed for name in row["aufgerufen"]}
+                evidence_ok = evidence_ok and actual == expected and all(set(row["angebot"]) == expected for row in observed)
+                print(f"Nachweisprobe: {evidence_ok}, gespeicherte Revision={read_state(db)['revision']}", flush=True)
+                if not evidence_ok:
                     return 1
+                if args.nachweisprobe and not args.lebenszyklus:
+                    return 0
             r = read_state(db)["tasks"]["T-001"]
             if r["acceptance"] is not None or r["evidence"][-1]["result"] != "pass" or r["evidence"][-1]["reference"] != "CSV-FIXTURE-1":
                 print("NICHT BESTANDEN: Prüfnachweis oder Abnahme falsch.", flush=True)
                 return 1
             gate("accept", "acceptance_digest")
-            rev = read_state(db)["revision"]
+            vor_archiv = read_state(db)
+            rev = vor_archiv["revision"]
+            erwartet = json.loads(json.dumps(vor_archiv))
+            erwartet["revision"] += 1
+            erwartet["tasks"]["T-001"]["status"] = "archived"
+            erwartet["tasks"]["T-001"]["history"].append({"op": "archive", "note": None, "revision": rev + 1})
             with native_server(binary, project, env, token) as api:
                 if not run(api, "Archiv", f"T-001 ist separat menschlich abgenommen. Archiviere nur diese Aufgabe "
-                           f"mit aufgabenverwaltung, op=archive, revision={rev}.",
-                           lambda _: read_state(db)["tasks"]["T-001"]["status"] == "archived"):
+                           f"mit aufgabenverwaltung, op=archive, revision={rev}. Danach anhalten.",
+                           lambda _: read_state(db) == erwartet):
                     return 1
             end = read_state(db)
             with native_server(binary, project, env, token) as api:
@@ -299,7 +321,7 @@ def main():
 
         resume = "Lies den nächsten freien Task mit aufgabenverwaltung (Aktion propose). Nenne die ID und ändere nichts."
 
-        if args.statusprobe:
+        if args.statusprobe or args.nachweisprobe:
             seed = {"id": "T-001", "title": "CSV-Kopf prüfen", "scope": "Nur synthetischen Test vorbereiten.",
                     "check": "CSV-Fixture vergleichen", "priority": 80, "depends_on": []}
             other = dict(seed, id="T-002", title="Fehlermeldung dokumentieren", priority=60, depends_on=["T-001"])
