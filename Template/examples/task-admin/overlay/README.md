@@ -1,0 +1,35 @@
+# Optionale Aufgabenpflege in OpenCode
+
+Dieses Overlay bietet für die [transaktionale Aufgabenakte](../README.md) eine ausdrücklich gewählte Rolle an: `projekt-aufgabenpflege`. In ihr kann der Agent administrative Arbeit tatsächlich übernehmen, statt nur Shell-Befehle zu formulieren. Die Standardrolle im Template bleibt unverändert. Das Overlay ist kein Ersatz für die getrennte menschliche Freigabe und Abnahme.
+
+## Bewusst aktivieren
+
+Für ein vertrauenswürdiges lokales Zielprojekt mit der restriktiven Standardkonfiguration, getestet unter Linux mit **OpenCode v2.4.4** und vorhandenem `python3`:
+
+1. Erst [Plugin](.opencode/plugins/aufgabenverwaltung/index.ts), [Rolle](.opencode/agents/projekt-aufgabenpflege.md) und [Python-Programm](../task_admin.py) prüfen. Wenn eine Ziel-Datei bereits existiert, nicht überschreiben, sondern bewusst entscheiden. Der Projektordner muss bereits `.project/` enthalten.
+2. In das Zielprojekt übernehmen: die Agentendatei nach `.opencode/agents/projekt-aufgabenpflege.md`, das Plugin nach `.opencode/plugins/aufgabenverwaltung/index.ts` und das Python-Programm nach `.opencode/task-admin/task_admin.py`. Das Plugin wird aus seinem Ordner nativ entdeckt. Verwende keine symbolischen Links für die übernommenen Pfade oder die Akte.
+3. Neue Sitzung im lokalen Zielprojekt starten und die Rolle `projekt-aufgabenpflege` **manuell** auswählen, nicht als Standard setzen. Prüfe das tatsächliche Werkzeugangebot. Unter der getesteten Policy sieht diese Rolle nur `aufgabenverwaltung`, nicht Shell, Edit, weitere Agenten oder Code Mode. Ohne Overlay findet die Standardrolle das Werkzeug nicht; selbst bei aktiviertem Overlay bleibt es ihr in der geprüften Konfiguration verborgen. Es gibt keinen Slash-Befehl, der fremde Texte über Host-Interpolation einspeist.
+4. Zum Entfernen die bewusst übernommenen Plugin-/Agentendateien aus dem Discovery-Pfad nehmen. `.project/tasks.sqlite` enthält den fachlichen Stand und wird dabei weder gelöscht noch in eine zweite Akte gespiegelt. Diese SQLite-Akte nicht gleichzeitig mit dem optionalen JSON-Ledger oder `work.md` als Aufgabequelle verwenden.
+
+## Was die Rolle tun kann
+
+| Aktion | Folge | Grenze |
+|---|---|---|
+| `view`, `propose` | Stand und Revision lesen, nächsten sinnvollen Kandidaten ermitteln. | Ein Vorschlag startet nichts und ist keine Freigabe. |
+| `intake`, `refine` | Tasks mit stabilen IDs aufnehmen, unfertige und noch nicht freigegebene Tasks präzisieren oder priorisieren. | Änderungen brauchen eine aktuelle Revision; der Speicher prüft IDs, Abhängigkeiten und Zustände. |
+| `progress`, `evidence` | Einen belegten Fortschritt, offene Frage oder Prüfbeleg erfassen. | Beginn setzt die separate menschliche Freigabe voraus. Der Prüfungsbefehl wird nur als Text gespeichert, nie ausgeführt. |
+| `archive` | Bereits menschlich abgenommene Aufgaben archivieren. | Behaupteter Testerfolg allein genügt nicht. Kein automatischer Folgeschritt. |
+
+**Außer Reichweite:** `authorize`, `accept` und `revoke` sind keine Werkzeugoperationen. Der getrennte menschliche Weg ist in der [Hauptanleitung](../README.md) beschrieben. Das Plugin ruft ohne Shell immer denselben lokalen Python-Pfad und immer die administrative Betriebsart `admin` auf. Kein Modellparameter wählt Prozess, Skript, Arbeitsverzeichnis oder SQLite-Datei. Der SQLite-Pfad bleibt `.project/tasks.sqlite`. Bei einem abgelehnten alten Stand, Timeout oder einer unvollständigen Antwort erneut lesen, bevor über eine Wiederholung entschieden wird.
+
+## Vertrauensgrenze und Nachweis
+
+Ein Projekt-Plugin ist **ausführbarer Server-Code**, keine Sandbox. Die OpenCode-Plugin-Laufzeit selbst und ihr lokaler Python-Kindprozess haben die OS-Rechte des Serverkontos. Nur geprüfte Projekte und Installationspfade verwenden, keine Geheimnisse in der Aufgabenakte speichern. Pfadprüfungen halten keinen Angreifer auf, der Dateien parallel direkt austauschen kann: Sie reduzieren versehentliche Fehlkonfiguration, sind aber keine Isolations- oder Parallelmanipulationsgarantie. Die Rollen- und native Berechtigungsprüfung regelt Modellaufrufe; das Programm erzwingt Transaktionen und die getrennten administrativen bzw. menschlichen Operationen. Die Technik entscheidet nicht, ob eine erlaubte administrative Änderung fachlich erwünscht ist.
+
+```bash
+python3 Template/examples/task-admin/test_native.py --opencode /pfad/zu/opencode
+```
+
+Der native Test verwendet OpenCode v2.4.4, die echte Python-/SQLite-Akte und ein deterministisches Modell-Mock auf Loopback. Er benutzt temporäre Dateien, kein Providerkonto und keine Produktionsdaten. Ein Modelltest mit tatsächlicher Aufgabeninterpretation ist davon getrennt.
+
+**Getaggte Primärquellen:** [experimentelle Todo-Option](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/schema/src/config/flag.ts), [native Todo-Implementierung](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/tool/plugin/todo.ts), [Server-Plugins und ausführende Rechteprüfung](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/build/plugins/server.mdx), [Plugin-Discovery](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/build/plugins/index.mdx). Der native Todo-Eingang in diesem Stand kennt nur Inhalt und Status und ist standardmäßig ausgeschaltet; seine Implementierung liefert Tool-Evidenz, keine eigene versionierbare Projektakte mit Abhängigkeiten und menschlichen Prüfsummen-Freigaben. Skills und Slash-Befehle allein sind Arbeitsanweisungen, keine transaktionale Schreibschnittstelle.

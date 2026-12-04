@@ -73,3 +73,8 @@ Pro Fähigkeit zuerst den Vertrag benennen: Auslöser, Eingabe, Kontext, Rechte,
 - **#10:** [Abnahmen und Grenzen](runtime-10-evidence.md): Der optionale Reader liefert eine nachvollziehbare Vorschau, keine Freigabe. Die menschliche Scope-Freigabe und STOP bleiben getrennt von nativen Tool-Berechtigungen.
 - **#14:** [Sprachprüfung und Inventar](audit-14-sprache.md). Gemeinsam verwendete Inhalte sind deutsch, die englische Buchfassung bleibt englisch. Stabile Aufrufnamen und Schnittstellen wurden nicht umbenannt.
 - **#12 bleibt offen:** Die deterministisch vorbereitete Kurzvorschau funktionierte in einem tatsächlichen Qwen3-1.7B-Lauf über Ollama; ungefilterte native Vorschau und mutierende Modellarbeit sind nicht pauschal abgenommen. Der nächste konkrete Versuch ist ein durchgängiger Lauf mit interaktiver Freigabe, kleinem Dateieingriff, Review und Wiederaufnahme; LM Studio wurde noch nicht ausgeführt. Die Testmatrix und Anleitung liegen in [design-12-modelle.md](design-12-modelle.md).
+
+## Bericht und administrative KI-Aufgabenpflege
+
+- **#16:** [Architekturbericht V1 → V2](../ARCHITEKTURBERICHT-V1-V2.md) mit genauen Git-Ständen, begründeten Kurskorrekturen und gleichartigem Praxisbeispiel, veröffentlicht in PR #1. Main und MIT-Lizenz bleiben unverändert.
+- **#15:** [Optionale Aufgabenpflege](../Template/examples/task-admin/README.md) mit getrennter Pflegerolle und lokaler transaktionaler Akte. Die KI führt den Verwaltungszustand, die fachlichen Gates bleiben separat. [Nachweise und Grenzen](design-15-task-admin.md).

@@ -29,6 +29,8 @@ Für **OpenCode v2.4.4**. Der Kern regelt die Zusammenarbeit, ohne Buildsystem, 
 
 Kein aktiver Auftrag nötig: `/repo-inventory` für einen ersten Repo-Überblick und `/readme-draft` für einen belegten Entwurf. Beides bleibt lesend.
 
+Für umfangreiche Aufgabenlisten gibt es eine bewusst aktivierbare [KI-Aufgabenverwaltung](examples/task-admin/README.md). Sie verwaltet Status und Nachweise selbst, ohne Umsetzung oder Abnahme zu übernehmen.
+
 ## Im Alltag
 
 Status lesen → Spezifikation und Plan vorschlagen → beide separat annehmen und festhalten → mit `/arbeit-step` einen Schritt lesend anzeigen → mit `/arbeit-ausfuehren` bewusst freigeben → passende Dateioperationen einzeln bestätigen → Ergebnis und tatsächliche Prüfnachweise prüfen → **STOP**. `/arbeit-review` dient der lesenden Prüfung vorhandener Nachweise; keine Shell-Tests aus der Prüfrolle erwarten. Die Arbeitsakte merkt sich, **was passiert ist**, nicht, **was als Nächstes automatisch erlaubt ist**.

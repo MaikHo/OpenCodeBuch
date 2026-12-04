@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Prüft Aufgabenpflege mit nativer OpenCode-Laufzeit und festem Loopback-Modell."""
+from argparse import ArgumentParser
+from http.server import ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from threading import Thread
+from time import monotonic, sleep
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from governance_fixture import CALL_ID, CLOSING, Fixture  # noqa: E402
+from review_fixture import VERSION, native_server, require  # noqa: E402
+
+TOOL = "aufgabenverwaltung"
+ROLE = "projekt-aufgabenpflege"
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--opencode", default="opencode")
+    args = parser.parse_args()
+    binary = str(Path(shutil.which(args.opencode) or args.opencode).resolve())
+
+    with TemporaryDirectory(prefix="opencode-aufgabenpflege-") as work, ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as fixture:
+        temp = Path(work)
+        home, project = temp / "home", temp / "project"
+        home.mkdir()
+        project.mkdir()
+        secret = secrets.token_urlsafe(27)
+        env = {"PATH": os.environ["PATH"], "HOME": str(home), "OPENCODE_PASSWORD": secret,
+               "OPENCODE_DISABLE_AUTOUPDATE": "1"}
+        env.update({f"XDG_{key}_HOME": str(home / key.lower()) for key in ("CONFIG", "CACHE", "DATA", "STATE")})
+        version = subprocess.check_output([binary, "--version"], env=env, cwd=project, text=True).strip()
+        require(version == f"opencode v{VERSION}", f"OpenCode v{VERSION} erwartet, geladen: {version}")
+
+        template = ROOT / "Template"
+        shutil.copytree(template / ".opencode", project / ".opencode")
+        shutil.copytree(template / ".project", project / ".project")
+        shutil.copytree(HERE / "overlay" / ".opencode", project / ".opencode", dirs_exist_ok=True)
+        engine = project / ".opencode" / "task-admin" / "task_admin.py"
+        engine.parent.mkdir()
+        shutil.copyfile(HERE / "task_admin.py", engine)
+        shutil.copyfile(template / "AGENTS.md", project / "AGENTS.md")
+        cfg = json.loads((template / "opencode.json").read_text())
+        require(cfg["default_agent"] == "projekt-plan", "Kern-Standardrolle muss gleich bleiben")
+        cfg["providers"] = {"fixture": {
+            "package": "@opencode/ai/providers/openai-compatible",
+            "settings": {"baseURL": f"http://127.0.0.1:{fixture.server_port}/v1"},
+            "models": {"demo": {"name": "Loopback-Testanbieter", "capabilities": {"tools": True}}},
+        }}
+        (project / "opencode.json").write_text(json.dumps(cfg))
+        product = project / "produkt.txt"
+        product.write_text("unverändert\n", encoding="utf-8")
+        work_doc = (project / ".project" / "work.md").read_bytes()
+        outside = temp / "ausserhalb.sqlite"
+        outside.write_text("externer Testwert\n", encoding="utf-8")
+        db = project / ".project" / "tasks.sqlite"
+        data = json.loads((ROOT / "maintainer" / "fixtures" / "tasks-20.json").read_text())
+        tasks = [dict(id=t["id"], title=t["title"], scope=t["goal"],
+                      check="; ".join(t["acceptance"]), priority={"P0": 100, "P1": 80, "P2": 60, "P3": 40}[t["priority"]],
+                      depends_on=t["depends_on"]) for t in data["tasks"]]
+        fixture.requests = []
+        fixture.cases = {
+            "lesen": (TOOL, {"op": "view"}),
+            "aufnehmen": (TOOL, {"op": "intake", "revision": 0, "tasks": tasks}),
+            "vorschlagen": (TOOL, {"op": "propose"}),
+            "praezisieren": (TOOL, {"op": "refine", "revision": 3,
+                                   "tasks": [dict(tasks[0], priority=100)], "note": "Fixture priorisiert"}),
+
+            "blocked": (TOOL, {"op": "progress", "revision": 1, "id": "T-001", "status": "blocked", "note": "Fachfrage offen"}),
+            "ohne_freigabe": (TOOL, {"op": "progress", "revision": 2, "id": "T-001",
+                                    "status": "in_progress", "note": "Darf nicht gelingen"}),
+            "freigabe_noetig": (TOOL, {"op": "progress", "revision": 3, "id": "T-001",
+                                      "status": "in_progress", "note": "Darf ebenfalls nicht gelingen"}),
+            "entblocken": (TOOL, {"op": "progress", "revision": 2, "id": "T-001", "status": "planned",
+                                 "note": "Frage geklärt; keine Freigabe erteilt"}),
+            "nicht_archivieren": (TOOL, {"op": "archive", "revision": 3, "id": "T-001"}),
+            "keine_nachweise": (TOOL, {"op": "evidence", "revision": 3, "id": "T-001",
+                                      "command": "Ein nur beschriebener Prüfungsbefehl", "result": "pass",
+                                      "reference": "SYN-behauptet", "note": "Vor Freigabe unzulässig"}),
+            "keine_freigabe_aktion": (TOOL, {"op": "authorize", "revision": 3, "id": "T-001"}),
+            "kein_datenbank_pfad": (TOOL, {"op": "view", "db": str(outside)}),
+            "nicht_in_planung": (TOOL, {"op": "view"}),
+            "kein_symbolischer_link": (TOOL, {"op": "view"}),
+            "neustart": (TOOL, {"op": "view", "id": "T-001"}),
+            "fortschritt": (TOOL, {"op": "progress", "revision": 5, "id": "T-001",
+                                    "status": "in_progress", "note": "Fixture zu genehmigter Umsetzung"}),
+            "nachweis": (TOOL, {"op": "evidence", "revision": 6, "id": "T-001",
+                                 "command": "SYN_Vorhandener_Beleg_Kein_Echter_Befehl", "result": "pass",
+                                 "reference": "SYN-ART-1", "note": "Fixture-Beleg, kein echter Testlauf"}),
+            "archiv": (TOOL, {"op": "archive", "revision": 8, "id": "T-001"}),
+            "archiv_lesen": (TOOL, {"op": "view", "id": "T-001"}),
+
+        }
+        subprocess.run(["git", "init", "-q"], env=env, cwd=project, check=True)
+        thread = Thread(target=fixture.serve_forever, daemon=True)
+        thread.start()
+        try:
+            def case(api, name, agent=ROLE):
+                payload = {"title": name, "location": {"directory": str(project)}, "agent": agent,
+                           "model": {"providerID": "fixture", "id": "demo"}}
+                session = "/session/" + api("/session", payload)["data"]["id"]
+                fixture.active_case = name
+                api(session + "/prompt", {"text": "Synthetischer Prüffall: " + name})
+                until = monotonic() + 25
+                while True:
+                    messages = api(session + "/message")["data"]
+                    if (messages and messages[0].get("type") == "idle"
+                            and f"{CLOSING}_{name}" in json.dumps(messages)):
+                        break
+                    require(monotonic() < until, f"Kein Laufzeitabschluss für {name}: {messages[:1]}")
+                    sleep(.1)
+                require(not api(session + "/permission")["data"], f"{name}: Unerwartete Rückfrage")
+                requests = [r for key, r in fixture.requests if key == name]
+                require(bool(requests), f"{name}: Anbieteraufruf fehlt")
+                outputs = [m["content"] for m in requests[-1]["messages"]
+                           if m.get("tool_call_id") == f"{CALL_ID}_{name}"]
+                require(len(outputs) == 1, f"{name}: Werkzeugantwort fehlt")
+                offered = {t["function"]["name"] for t in requests[0].get("tools", [])}
+                require(not offered & {"edit", "write", "shell", "execute", "subagent"}, f"{name}: {offered}")
+                require((TOOL in offered) == (agent == ROLE), f"{name}: falsche Werkzeugauswahl: {offered}")
+                print(f"PASS {name}: Rolle={agent}, Werkzeugangebot={','.join(sorted(offered))}")
+                return json.loads(outputs[0])
+
+            with native_server(binary, project, env, secret) as api:
+                require(case(api, "lesen") == {"active": [], "archived_ids": [], "revision": 0},
+                        "Erwartet wurde eine leere Akte")
+                require(not db.exists(), "Leeres Lesen hat unerwartet eine Datenbank angelegt")
+                require(len(case(api, "aufnehmen")["added"]) == 20, "Import von 20 Aufgaben fehlgeschlagen")
+                proposal = case(api, "vorschlagen")
+                require(bool(proposal["proposal"]) and proposal["proposal_is_not_permission"],
+                        "Vorschlag wurde mit einer Freigabe verwechselt")
+                require(case(api, "blocked")["status"] == "blocked", "Blockade fehlt")
+                for name in ("ohne_freigabe", "nicht_in_planung"):
+                    require("error" in case(api, name, "projekt-plan" if name == "nicht_in_planung" else ROLE),
+                            f"Fehlende Ablehnung: {name}")
+                require(case(api, "entblocken")["status"] == "planned", "Entblocken muss geplant bleiben")
+                for name in ("freigabe_noetig", "nicht_archivieren", "keine_nachweise",
+                             "keine_freigabe_aktion"):
+                    require("error" in case(api, name), f"Fehlende Ablehnung: {name}")
+
+                custom_db = case(api, "kein_datenbank_pfad")
+                # Der native Provideradapter kann unbekannte Eingabefelder bereits entfernen.
+                # Entweder wird der Aufruf abgewiesen, oder er liest weiterhin die fest verdrahtete lokale Akte.
+                require("error" in custom_db or custom_db["revision"] == 3 and len(custom_db["active"]) == 20,
+                        "Fremder Datenbankpfad wurde verwendet")
+                require(outside.read_text() == "externer Testwert\n", "Fremder Datenbankpfad wurde verändert")
+                refined = case(api, "praezisieren")
+                require(refined == {"updated": ["T-001"], "revision": 4}, "Aufgabe wurde nicht präzisiert")
+
+                saved = db.with_suffix(".sqlite.fixture")
+                db.rename(saved)
+                db.symlink_to(outside)
+                try:
+                    denied = case(api, "kein_symbolischer_link")
+                    require("error" in denied and "symbolische" in json.dumps(denied),
+                            f"Symbolischer Link wurde nicht gezielt abgewiesen: {denied}")
+                    require(outside.read_text() == "externer Testwert\n", "Datei außerhalb des Projekts wurde verändert")
+                finally:
+                    db.unlink()
+                    saved.rename(db)
+
+            def engine_call(role, payload):
+                result = subprocess.run([sys.executable, "-I", "-B", engine, "--db", db, role],
+                                        input=json.dumps(payload), env=env, cwd=project, check=True,
+                                        capture_output=True, encoding="utf-8")
+                return json.loads(result.stdout)
+
+            with native_server(binary, project, env, secret) as api:
+                restored = case(api, "neustart")
+                require(restored["revision"] == 4 and restored["task"]["status"] == "planned"
+                        and restored["task"]["spec"]["priority"] == 100
+                        and restored["task"]["implementation"] is None, "Akte nach Neustart inkonsistent")
+                # Den separaten menschlichen Eingang simuliert das Prüfharness;
+                # er wird nicht über das Modell oder das Werkzeug aufgerufen.
+                engine_call("human", {"op": "authorize", "revision": 4, "id": "T-001",
+                                       "digest": restored["scope_digest"], "note": "Synthetische Freigabe"})
+                require(case(api, "fortschritt") == {"id": "T-001", "status": "in_progress", "revision": 6},
+                        "Genehmigter Fortschritt wurde nicht gespeichert")
+                require(case(api, "nachweis")["revision"] == 7, "Nachweis konnte nicht gemeldet werden")
+                for_accept = engine_call("admin", {"op": "view", "id": "T-001"})
+                require(for_accept["task"]["evidence"][-1]["kind"] == "reported", "Nachweis nicht als Meldung erfasst")
+                engine_call("human", {"op": "accept", "revision": 7, "id": "T-001",
+                                       "digest": for_accept["acceptance_digest"], "note": "Synthetische Abnahme"})
+                require(case(api, "archiv")["revision"] == 9, "Abgenommene Aufgabe wurde nicht archiviert")
+                require(case(api, "archiv_lesen")["task"]["status"] == "archived", "Archivzustand fehlt")
+            require((project / ".project" / "work.md").read_bytes() == work_doc, "Zweite Arbeitsakte wurde verändert")
+            require(product.read_text() == "unverändert\n", "Produktdatei wurde verändert")
+        finally:
+            fixture.shutdown()
+            thread.join()
+    print("PASS Native Aufgabenverwaltung mit echter SQLite-Akte und festem Modell-Mock; keine Modellqualität geprüft.")
+
+
+if __name__ == "__main__":
+    main()
