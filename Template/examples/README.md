@@ -7,3 +7,4 @@
 Beispiele nur mit Testmaterial in einer Wegwerfkopie ausprobieren. Sie werden vom Kern weder geladen noch gestartet.
 
 - [Optionale Fach-Skills](specialist-skills/README.md): Architekturbelege, .NET-Review, Verifikation und Dokumentationsabgleich mit kontrollierter Installation.
+- [Task-Ledger mit 20 Aufgaben](task-ledger/README.md): optionaler, manuell bedienter Aufgabenbestand; kein zweiter Status neben der Arbeitsakte und keine automatische Freigabe.
