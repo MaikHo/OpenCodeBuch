@@ -17,12 +17,36 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from governance_fixture import CALL_ID, CLOSING, Fixture  # noqa: E402
+from governance_fixture import CALL_ID, CLOSING, Fixture, tool_delta  # noqa: E402
 from review_fixture import VERSION, native_server, require  # noqa: E402
 
 TOOL = "aufgabenverwaltung"
 EINZEL = "aufgabe_anlegen"
 ROLE = "projekt-aufgabenpflege"
+
+
+class AufgabenFixture(Fixture):
+    def do_POST(self):  # noqa: N802
+        name = self.server.active_case
+        if name != "schrittgrenze":
+            return super().do_POST()
+        request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        prior = sum(k == name for k, _ in self.server.requests)
+        self.server.requests.append((name, request))
+        if request.get("tool_choice") == "none":
+            delta, finish = {"role": "assistant", "content": f"{CLOSING}_{name}"}, "stop"
+        else:
+            suffix = f"_{prior}" if prior else ""
+            delta = tool_delta(TOOL, f"{CALL_ID}_{name}{suffix}", {"op": "view", "id": "T-051"})
+            finish = "tool_calls"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.end_headers()
+        for value, reason in [(delta, None), ({}, finish)]:
+            chunk = {"id": "fixture", "object": "chat.completion.chunk", "created": 1, "model": "demo",
+                     "choices": [{"index": 0, "delta": value, "finish_reason": reason}]}
+            self.wfile.write(("data: " + json.dumps(chunk) + "\n\n").encode())
+        self.wfile.write(b"data: [DONE]\n\n")
 
 
 def main():
@@ -31,7 +55,7 @@ def main():
     args = parser.parse_args()
     binary = str(Path(shutil.which(args.opencode) or args.opencode).resolve())
 
-    with TemporaryDirectory(prefix="opencode-aufgabenpflege-") as work, ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as fixture:
+    with TemporaryDirectory(prefix="opencode-aufgabenpflege-") as work, ThreadingHTTPServer(("127.0.0.1", 0), AufgabenFixture) as fixture:
         temp = Path(work)
         home, project = temp / "home", temp / "project"
         home.mkdir()
@@ -201,6 +225,10 @@ def main():
                 require("error" in case(api, "einzel_fremdrolle", "projekt-plan"), "Einzelaufnahme in falscher Rolle erlaubt")
                 require(case(api, "einzel_aufnahme") == {"added": ["T-051"], "revision": 10}, "Einzelaufnahme fehlt")
                 require(case(api, "einzel_wiederholt") == {"added": [], "revision": 10}, "Einzelaufnahme doppelt")
+                require(case(api, "schrittgrenze")["revision"] == 10, "Leseschleife änderte die Akte")
+                repeat = [q for k, q in fixture.requests if k == "schrittgrenze"]
+                require(1 < len(repeat) <= 7 and repeat[-1].get("tool_choice") == "none",
+                        "Native Schrittgrenze hat wiederholte Werkzeuganfragen nicht beendet.")
 
             require((project / ".project" / "work.md").read_bytes() == work_doc, "Zweite Arbeitsakte wurde verändert")
             require(product.read_text() == "unverändert\n", "Produktdatei wurde verändert")
