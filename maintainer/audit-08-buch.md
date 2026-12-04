@@ -65,3 +65,14 @@ Alle Punkte bleiben offen bis zu beidsprachiger Umsetzung und der angegebenen Ab
 - [ ] Erst nach den echten Prüfnachweisen die Änderungen und verbleibenden Grenzen in #8 zusammenfassen. Kein Merge durch die Buchredaktion.
 
 **In diesem Audit-Lauf ausgeführt:** `python3 tools/check.py` gegen den ausgewiesenen PR-Stand: statische Repository-Prüfung sowie Text-Chunking und Logfilter bestanden. Historische und aktuelle Kapitellisten sowie ausgewählte Vergleichstokens per Git/Python gegenübergestellt. **Nicht ausgeführt:** echter Provider, TUI-Freigaben, Review-Subagent, Modul-/20-Task-Praxisdurchstich, PowerShell-/Batch-/OCR-Workflows oder vollständige semantische DE/EN-Abnahme. Die offiziellen V2-Quellen dienen der Prüfung; die Tabelle enthält offen formulierte Korrektur- und Testaufträge, keine erledigten Buchkorrekturen.
+
+## Vertiefte Kapitel in dieser Etappe
+
+- Kapitel 6 (beide Sprachen): optionaler Kontextindex und tatsächlich gemessene Dateiauswahl, keine Token- oder Autonomiebehauptung.
+- Kapitel 7: drei verschiedene Ursachen von Kontextkosten, V2-Compaction-Einstellungen im Release-Tag, Grenzen sowie überprüfbare Alternativen.
+- Kapitel 15: tatsächlich überprüfte Grenzen in #10 bestehend aus lesender Vorschau, bewusstem Rollenwechsel, einzeln sichtbaren Toolentscheidungen und offenen Prompt-/STOP-Grenzen.
+- Kapitel 18: kleiner Einzelauftrag gegenüber optionalem 20-Task-Ledger; ein maßgeblicher Status, Reconciliation nach Abbruch, keine mitgespeicherte Ausführungsfreigabe.
+- Kapitel 19: klare Herkunft von Diff und Nachweis, Evidence getrennt vom Ausführungsagenten, Status je tatsächlich ausgeführter Prüfung.
+- Kapitel 9/10 und 20/24 wurden in den jeweiligen Implementierungsschritten gegen den aktuellen Command-, Review- und Freigabeablauf nachgeführt.
+
+DE/EN entlang von Beispielen, Begriffen, Befugnissen und Prüfgrenzen manuell abgeglichen; statische Repo-Prüfungen liefen durch. Die übrigen Kapitel haben weiterhin die oben ausgewiesenen offenen Prüfpunkte. Das ist keine abschließende Paritäts- oder Vollständigkeitsfreigabe.
