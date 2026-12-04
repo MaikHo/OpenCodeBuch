@@ -27,6 +27,8 @@ Für **OpenCode v2.4.4**. Der Kern regelt die Zusammenarbeit, ohne Buildsystem, 
 | [`docs/`](docs/DATEI-REFERENZ.md) | Lesen, nicht für den Betrieb nötig | Datei-Funktion, Bedienung und Migration |
 | [`examples/`](examples/README.md) · [`scripts/`](scripts/README.md) | Optional | Kontrolliertes Chunking, Quellenarbeit und manuelle Hilfen mit eigenen Voraussetzungen |
 
+Kein aktiver Auftrag nötig: `/repo-inventory` für einen ersten Repo-Überblick und `/readme-draft` für einen belegten Entwurf. Beides bleibt lesend.
+
 ## Im Alltag
 
 Status lesen → Plan vorschlagen → akzeptierten Plan notieren → einen Schritt auswählen → in der aktuellen Session freigeben → Ergebnis und echte Evidenz prüfen → **STOP**. `/arbeit-review` dient der lesenden Prüfung vorhandener Evidenz; keine Shell-Tests aus dem Review erwarten. Die Arbeitsakte merkt sich, **was passiert ist**, nicht, **was als Nächstes automatisch erlaubt ist**.

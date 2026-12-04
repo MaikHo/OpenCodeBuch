@@ -4,6 +4,8 @@ Ein Custom Command ist ein benannter Prompt aus `.opencode/commands/`, kein Shel
 
 | Command | Zweck | Was er nicht tut |
 |---|---|---|
+| `/repo-inventory [Scope]` | Unbekanntes Repository lesend und anhand von Dateien erfassen. | Keinen Build ausführen oder Arbeitsstand ändern. |
+| `/readme-draft [Zielgruppe]` | Technischen README-Vorschlag aus Belegen formulieren. | Keine Dateien ändern oder ungeprüfte Befehle erfinden. |
 | `/arbeit-plan` | Ziel, Akzeptanzkriterien und Steps vorschlagen. | Nicht implementieren. |
 | `/arbeit-status` | Die Arbeitsakte lesen, Belege und Blocker berichten. | Nicht automatisch fortsetzen. |
 | `/arbeit-step T-001` | Einen benannten Step mit klarer Freigabe und Grenzen bearbeiten. | Nicht durch den Aufruf allein freigeben. |

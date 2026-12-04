@@ -57,3 +57,11 @@ Stand: 2026-12-04. Verglichen: [main `4350e6f`](https://github.com/MaikHo/OpenCo
 - [OpenCode v2.4.4: Permissions](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/permissions.mdx) und [Agents](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/agents.mdx).
 - [OpenCode v2.4.4: Compaction](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/compaction.mdx) und [CLI](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/cli/commands.mdx) und [API-Endpunkt `session.command`](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/protocol/src/groups/session.ts).
 - [Issue #6](https://github.com/MaikHo/OpenCodeBuch/issues/6) · [PR #1](https://github.com/MaikHo/OpenCodeBuch/pull/1).
+
+## Erste Umsetzung: zwei lesende Fähigkeiten wiederhergestellt
+
+- `/repo-inventory [Scope]`: lesendes, belegtes Inventar auch ohne bestehende Arbeitsakte oder aktiven Step; kein breiter Shell-Scan.
+- `/readme-draft [Zielgruppe]`: belegter Textentwurf im Chat, ohne Dateien zu schreiben. Fehlende Requirements als TODO, statt Build-Befehle oder erfolgreiche Tests zu erfinden.
+- Die alte Shell-Vorverarbeitung wird nicht übernommen. Beide nutzen die lesende `projekt-plan`-Rolle; Rollen und Permissions blieben unverändert. Template-Anleitung und Kapitel 9 sind in beiden Sprachen nachgeführt.
+- **Ausgeführt:** `python3 tools/command_fixture.py --opencode /pfad/zu/opencode` auf Linux mit v2.4.4. Der native Session-Command-Endpunkt wählte für beide `projekt-plan`, lieferte expandierte Argumente und speicherte das deterministische Ergebnis. Das Modellangebot enthielt Read, aber kein Edit, Shell, Code Mode oder modellseitige Delegation. Projektbytes blieben unverändert. Zusätzlich `tools/check.py --opencode …`: Struktur, Registrierung und Streaming bestanden.
+- **Offen:** kein Fachurteil eines echten Modells, keine aktive Freigabe und keine Funktionsabnahme weiterer Kandidaten. Dataflow/Analyse, Abschluss, Kontextpflege und Git-Prüfpunkt hängen an #3/#4/#7/#9/#10 und bleiben offene Teilaufgaben.

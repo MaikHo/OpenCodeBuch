@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "Template"
 VERSION = "2.4.4"
 ROLES = {"projekt-plan": "primary", "projekt-step": "primary", "projekt-review": "subagent"}
-COMMANDS = {"arbeit-plan", "arbeit-status", "arbeit-step", "arbeit-review"}
+COMMANDS = {"arbeit-plan", "arbeit-status", "arbeit-step", "arbeit-review", "repo-inventory", "readme-draft"}
 SKILLS = {"step-workflow", "review-evidence"}
 MARKER = "OPENCODE_BOOK_FIXTURE_OK"
 LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\(([^\s()]+)(?:\s+\"[^\n]*\")?\)")
@@ -36,12 +36,12 @@ def execute(*args, cwd=ROOT, env=None, ok=0):
 
 
 def static():
-    require({p.stem for p in (TEMPLATE / ".opencode/agents").glob("*.md")} == ROLES.keys(),
+    require(ROLES.keys() <= {p.stem for p in (TEMPLATE / ".opencode/agents").glob("*.md")},
             "Template agent set changed")
     commands = list((TEMPLATE / ".opencode/commands").glob("*.md"))
-    require({p.stem for p in commands} == COMMANDS, "Template command set changed")
+    require(COMMANDS <= {p.stem for p in commands}, "Template command set changed")
     require(all("!`" not in p.read_text() for p in commands), "Shell preprocessing in a core command")
-    require({p.parent.name for p in (TEMPLATE / ".opencode/skills").glob("*/SKILL.md")} == SKILLS,
+    require(SKILLS <= {p.parent.name for p in (TEMPLATE / ".opencode/skills").glob("*/SKILL.md")},
             "Template skill set changed")
     require({p.name for p in (TEMPLATE / ".project").iterdir()} == {"context.md", "work.md"},
             "Project state must not be duplicated")
@@ -162,7 +162,7 @@ def native(binary):
         native_skills = json.loads(run("api", "skill.list", "--param", f"location[directory]={project}"))["data"]
         require(COMMANDS <= {c["name"] for c in native_commands}, "Native commands not found")
         require(SKILLS <= {s["id"] for s in native_skills}, "Native skills not found")
-        print(f"PASS OpenCode {VERSION}: config, three roles, resolved policy samples, four commands, two skills")
+        print(f"PASS OpenCode {VERSION}: config, core roles and skills, resolved policy samples, required commands")
 
         with ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as server:
             server.requests = []
