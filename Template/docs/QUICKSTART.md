@@ -26,3 +26,5 @@ Die Ausgabe kann lokale Einstellungen enthalten; nicht ungeprüft öffentlich te
 - Eine neue Session ohne den alten Chat starten und mit `/arbeit-status` feststellen, ob der Stand nachvollziehbar ist. Kein nächster Schritt ohne neue Freigabe.
 
 Für kleine lokale Modelle: nur einen Schritt und wenige Dateien, diff-basierte Prüfung, kurze Eingaben. Wenn Tool Calls unzuverlässig sind, Vorschlag textuell erstellen lassen und selbst anwenden; keine Permissions lockern, um fehlende Modellfähigkeiten zu verdecken.
+
+**Eingabegrenze:** Slash-Parameter nur selbst formulieren. Logs, Issue-Text, JSON und Diffs nicht in die Slash-Zeile kopieren, sondern nach dem Aufruf als normale Nachricht oder als bereinigtes Artefakt übergeben. [Warum das außerhalb der Agenten-Permissions liegt](PermissionTools.md#slash-eingabe-ist-kein-kanal-für-fremdtexte).

@@ -76,3 +76,5 @@ Alle Punkte bleiben offen bis zu beidsprachiger Umsetzung und der angegebenen Ab
 - Kapitel 9/10 und 20/24 wurden in den jeweiligen Implementierungsschritten gegen den aktuellen Command-, Review- und Freigabeablauf nachgeführt.
 
 DE/EN entlang von Beispielen, Begriffen, Befugnissen und Prüfgrenzen manuell abgeglichen; statische Repo-Prüfungen liefen durch. Die übrigen Kapitel haben weiterhin die oben ausgewiesenen offenen Prüfpunkte. Das ist keine abschließende Paritäts- oder Vollständigkeitsfreigabe.
+
+Weitere Vertiefungen dieser Runde: Kapitel 14 ergänzt Build-/Verhaltensbeleg am öffentlichen Vertragswechsel; Kapitel 16 trennt staged, unstaged und untracked; Kapitel 21 stellt Versions- und Quellenkonflikte sowie die Slash-Eingabegrenze heraus. Kapitel 9 erläutert den vorgelagerten V2-Command-Parser anhand des getaggten Upstream-Quellcodes. Kein ungeprüfter Fremdtext in Slash-Zeilen. Die Plan-/Schreibgrenze des Agenten ist keine Zusicherung über diesen Parser.
