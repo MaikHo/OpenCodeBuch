@@ -5,3 +5,5 @@
 - [Wissenssynthese](knowledge-synthesis-workflow/README.md): optionale Skills für Quelleneingang, je ein Thema und Abschlussprüfung. Vor Übernahme bewusst prüfen, nicht stillschweigend in das Kern-Template kopieren.
 
 Beispiele nur mit Testmaterial in einer Wegwerfkopie ausprobieren. Sie werden vom Kern weder geladen noch gestartet.
+
+- [Optionale Fach-Skills](specialist-skills/README.md): Architekturbelege, .NET-Review, Verifikation und Dokumentationsabgleich mit kontrollierter Installation.
