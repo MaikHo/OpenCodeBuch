@@ -23,6 +23,11 @@ COMMANDS = {"arbeit-plan", "arbeit-status", "arbeit-step", "arbeit-ausfuehren", 
 SKILLS = {"step-workflow", "review-evidence"}
 MARKER = "OPENCODE_BOOK_FIXTURE_OK"
 LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\(([^\s()]+)(?:\s+\"[^\n]*\")?\)")
+BOOK_TERM = re.compile(
+    r"/(?:arbeit-[a-z]+|repo-inventory|readme-draft|analyze|bug-dataflow|project-context|git-checkpoint|compact|models|connect)\b"
+    r"|(?:\.project|\.opencode)/[A-Za-z0-9._/-]+"
+    r"|\bprojekt-(?:plan|step|review|statuspflege)\b"
+)
 
 
 def require(ok, message):
@@ -56,9 +61,17 @@ def static():
     for p in (TEMPLATE / "config").glob("*.json"):
         profile = json.loads(p.read_text())
         require(profile.keys() == {"providers"}, f"{p}: only V2 provider fragments expected")
-    de = {p.name[:2] for p in (ROOT / "Buch").glob("[0-9][0-9]-*.md")}
-    en = {p.name[:2] for p in (ROOT / "Book_EN").glob("[0-9][0-9]-*.md")}
-    require(de == en and {f"{i:02}" for i in range(23)} <= de, "DE/EN chapter numbers diverge")
+    editions = [
+        {p.name[:2]: p for p in (ROOT / edition).glob("[0-9][0-9]-*.md")}
+        for edition in ("Buch", "Book_EN")
+    ]
+    de, en = editions
+    require(de.keys() == en.keys() and {f"{i:02}" for i in range(23)} <= de.keys(),
+            "DE/EN chapter numbers diverge")
+    for chapter in sorted(de):
+        left = set(BOOK_TERM.findall(de[chapter].read_text()))
+        right = set(BOOK_TERM.findall(en[chapter].read_text()))
+        require(left == right, f"Chapter {chapter}: operational refs differ - DE {left-right}, EN {right-left}")
     paths = execute("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")
     broken = []
     for path in set(paths):
@@ -75,7 +88,7 @@ def static():
     for path in sorted(set(paths)):
         if path.endswith(".sh") and (ROOT / path).is_file():
             execute("bash", "-n", path)
-    print("PASS static inventory, V2 JSON, DE/EN chapter numbers, local Markdown paths, Bash syntax")
+    print("PASS static inventory, V2 JSON, DE/EN chapter numbers and operational refs, local Markdown paths, Bash syntax")
 
 
 def examples():
