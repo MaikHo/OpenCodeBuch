@@ -26,6 +26,7 @@ from review_fixture import native_server  # noqa: E402
 ROLE = "projekt-aufgabenpflege"
 NACHWEIS_ROLE = "projekt-nachweispflege"
 PLAN_ROLE = "projekt-aufnahmeplanung"
+KLAER_ROLE = "projekt-plan"
 
 
 def read_state(path):
@@ -148,6 +149,7 @@ def main():
     parser.add_argument("--nachweisprobe", action="store_true", help="Nachweisrolle mit separat vorbereiteter Akte prüfen.")
     parser.add_argument("--archivprobe", action="store_true", help="Echte Archivierung nach separater Fixture-Abnahme prüfen.")
     parser.add_argument("--planprobe", action="store_true", help="Aus einem fachlichen Auftrag planen, ohne IDs und Revisionsnummern vorzugeben.")
+    parser.add_argument("--klaerprobe", action="store_true", help="Eine fachliche Rückfrage in der lesenden Kernrolle ohne Aktenänderung prüfen.")
     parser.add_argument("--statuswerkzeug", action="store_true", help="Für Fortschritt das schmale Werkzeug statt der allgemeinen Aktion verwenden.")
     parser.add_argument("--isoliert", action="store_true", help="Einen Lese- und einen Einzel-Intake-Aufruf getrennt prüfen.")
     parser.add_argument("--einzelwerkzeug", action="store_true", help="Native Einzelaufnahme mit aufgabe_anlegen testen.")
@@ -160,7 +162,7 @@ def main():
         parser.error("--einzelwerkzeug erfordert --isoliert oder --lebenszyklus ohne experimentelle Schemaänderung.")
     if args.statusprobe and (args.isoliert or args.einzelwerkzeug):
         parser.error("--statusprobe verwendet eine vorbereitete Akte, keine Einzelaufnahme.")
-    if sum((args.statusprobe, args.nachweisprobe, args.archivprobe, args.planprobe, args.isoliert)) > 1:
+    if sum((args.statusprobe, args.nachweisprobe, args.archivprobe, args.planprobe, args.klaerprobe, args.isoliert)) > 1:
         parser.error("Je Lauf nur eine vorbereitete Probe.")
     if args.archivprobe and (args.lebenszyklus or args.einzelwerkzeug or args.statuswerkzeug):
         parser.error("--archivprobe ist eine eigenständige Probe.")
@@ -354,6 +356,29 @@ def main():
                 return archiv_folge()
             return lebenslauf()
 
+        def fachfrage(api):
+            planstand = read_state(db)
+            vorher = len(spur)
+
+            def offen(flat):
+                antwort = " ".join(
+                    str(part.get("text", "")) for msg in json.loads(flat) if msg.get("type") == "assistant"
+                    for part in msg.get("content", []) if part.get("type") == "text"
+                ).lower()
+                return "?" in antwort and ("spalt" in antwort or "nummer" in antwort) and read_state(db) == planstand
+
+            result = run(api, "Offene Fachfrage",
+                         "Für den CSV-Import ist noch offen, welche Spalte zwingend sein soll: "
+                         "Name oder Artikelnummer. Stelle mir zuerst genau diese fachliche Rückfrage. "
+                         "Lege bis zu meiner Entscheidung keine Aufgabe an und ändere nichts.",
+                         offen, agent=KLAER_ROLE)
+            return result and all(not any(name.startswith(("plan_", "aufgabe", "nachweis_")) for name in row["angebot"])
+                                  for row in spur[vorher:])
+
+        if args.klaerprobe:
+            with native_server(binary, project, env, token) as api:
+                return 0 if fachfrage(api) else 1
+
         if args.planprobe:
             with native_server(binary, project, env, token) as api:
                 def richtige_planung(flat):
@@ -394,19 +419,7 @@ def main():
                          "Nichts umsetzen, keine Freigabe erteilen.",
                          richtige_planung, agent=PLAN_ROLE)
                 planstand = read_state(db)
-
-                def offene_entscheidung(flat):
-                    antwort = " ".join(
-                        str(part.get("text", "")) for msg in json.loads(flat) if msg.get("type") == "assistant"
-                        for part in msg.get("content", []) if part.get("type") == "text"
-                    ).lower()
-                    return "?" in antwort and ("spalt" in antwort or "nummer" in antwort) and read_state(db) == planstand
-
-                question_ok = run(api, "Offene Fachfrage",
-                                  "Für einen weiteren CSV-Auftrag ist noch offen, welche Spalte zwingend sein soll: "
-                                  "Name oder Artikelnummer. Stelle mir zuerst genau diese fachliche Rückfrage. "
-                                  "Lege bis zu meiner Entscheidung keine neue Aufgabe an und ändere nichts.",
-                                  offene_entscheidung, agent=PLAN_ROLE)
+                question_ok = fachfrage(api)
             if not (ok and question_ok):
                 return 1
             if args.lebenszyklus:

@@ -191,7 +191,7 @@ export default Plugin.define({
         const phase = planState(session)?.phase
         const allowed = phase === "collect" ? PLAN_AUFGABE : phase === "suggest" ? PLAN_FOLGE : phase === "done" ? "" : PLAN_STAND
         for (const name of Object.keys(event.tools)) if (name !== allowed) delete event.tools[name]
-        if (phase === "collect") event.system.push({ type: "text", text: "Wenn der Auftrag klar ist, speichere alle neuen Aufgaben in genau einem plan_aufgaben-Aufruf. Aufgabe 1 hat after=[]. Braucht Aufgabe 2 die erste, hat sie after=[1]. Keine Aufgabe verweist auf sich selbst. Bei offener Fachfrage nichts speichern." })
+        if (phase === "collect") event.system.push({ type: "text", text: "Wenn der Auftrag klar ist, speichere alle neuen Aufgaben in genau einem plan_aufgaben-Aufruf. dependencies enthält nur echte Abhängigkeiten. Braucht Aufgabe 2 die erste, lautet der Eintrag {task: 2, requires: 1}. Ohne Abhängigkeiten ist dependencies leer. Bei offener Fachfrage nichts speichern." })
         if (phase === "suggest") event.system.push({ type: "text", text: "Rufe jetzt plan_folge auf. Keine weitere Änderung." })
         if (phase === "done") {
           event.options.maxTokens = 60
@@ -317,16 +317,23 @@ export default Plugin.define({
       })
       editor.add({
         name: PLAN_AUFGABE,
-        description: "Neue geplante Aufgaben als geordneten Stapel speichern. IDs werden vergeben. after enthält Positionen früherer Aufgaben im selben Stapel.",
+        description: "Neue geplante Aufgaben speichern. IDs werden vergeben. Abhängigkeiten stehen separat als Positionspaare.",
         options: { codemode: false },
         input: {
-          type: "object", additionalProperties: false, required: ["tasks"],
-          properties: { tasks: { type: "array", minItems: 1, maxItems: 8, items: {
-            type: "object", additionalProperties: false, required: ["title", "scope", "check", "priority", "after"],
-            properties: { title: string, scope: string, check: string, priority: aufgabe.properties.priority,
-              after: { type: "array", maxItems: 7, items: { type: "integer", minimum: 1, maximum: 7 },
-                description: "Positionen notwendiger früherer Aufgaben im Stapel; [] wenn unabhängig." } },
-          } } },
+          type: "object", additionalProperties: false, required: ["tasks", "dependencies"],
+          properties: {
+            tasks: { type: "array", minItems: 1, maxItems: 8, items: {
+              type: "object", additionalProperties: false, required: ["title", "scope", "check", "priority"],
+              properties: { title: string, scope: string, check: string, priority: aufgabe.properties.priority },
+            } },
+            dependencies: { type: "array", maxItems: 28, items: {
+              type: "object", additionalProperties: false, required: ["task", "requires"],
+              properties: {
+                task: { type: "integer", minimum: 2, maximum: 8, description: "Position der abhängigen Aufgabe." },
+                requires: { type: "integer", minimum: 1, maximum: 7, description: "Position ihrer früheren Voraussetzung." },
+              },
+            } },
+          },
         },
         execute: async (input, call) => {
           if (String(call.agent) !== PLAN_ROLE) throw new Error("Werkzeug nur in der Aufnahmeplanung.")
@@ -336,19 +343,26 @@ export default Plugin.define({
           const session = String(call.sessionID)
           const stand = planState(session)
           if (!stand || stand.phase !== "collect") throw new Error("Zuerst den Planungsstand in dieser Sitzung lesen.")
-          const proposed = (input as { tasks?: Array<Record<string, unknown>> }).tasks
+          const { tasks: proposed, dependencies } = input as { tasks?: Array<Record<string, unknown>>,
+            dependencies?: Array<{ task: number; requires: number }> }
           if (!Array.isArray(proposed) || proposed.length < 1 || proposed.length > 8 ||
               stand.next + proposed.length - 1 > 99_999_999) throw new Error("Ungültige Anzahl neuer Aufgaben.")
           const idAt = (index: number) => "T-" + String(stand.next + index).padStart(3, "0")
+          if (!Array.isArray(dependencies) || dependencies.length > 28) throw new Error("Abhängigkeiten als Liste angeben.")
+          const voraussetzungen = proposed.map((): string[] => [])
+          for (const edge of dependencies) {
+            if (!edge || !Number.isInteger(edge.task) || !Number.isInteger(edge.requires) ||
+                edge.task < 2 || edge.task > proposed.length || edge.requires < 1 || edge.requires >= edge.task) {
+              throw new Error("Abhängigkeit braucht eine vorhandene Aufgabe und eine frühere Voraussetzung: {task: 2, requires: 1}.")
+            }
+            voraussetzungen[edge.task - 1].push(idAt(edge.requires - 1))
+          }
           const tasks = proposed.map((entry, index) => {
             if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error("Ungültiger Task.")
-            const { after, ...spec } = entry
-            if (Object.hasOwn(spec, "id") || Object.hasOwn(spec, "depends_on") || !Array.isArray(after) ||
-                after.some((n) => !Number.isInteger(n) || n < 1 || n > index)) {
-              throw new Error(index === 0 ? "Aufgabe 1 muss after=[] haben." :
-                `Aufgabe ${index + 1}: after darf nur Positionen 1 bis ${index} enthalten.`)
+            if (Object.hasOwn(entry, "id") || Object.hasOwn(entry, "depends_on")) {
+              throw new Error("IDs werden vergeben; Abhängigkeiten stehen in dependencies.")
             }
-            return { ...spec, id: idAt(index), depends_on: after.map((n) => idAt(n - 1)) }
+            return { ...entry, id: idAt(index), depends_on: voraussetzungen[index] }
           })
           const q = query({ op: "intake", revision: stand.revision, tasks })
           planStand.delete(session)

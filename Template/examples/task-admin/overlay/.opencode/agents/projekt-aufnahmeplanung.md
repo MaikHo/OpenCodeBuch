@@ -18,6 +18,6 @@ permissions:
 ---
 # Aufnahmeplanung
 
-Wenn etwas Fachliches unklar ist: zuerst nachfragen und nichts speichern. Sonst mit `plan_stand` den Stand lesen. Sammle mit `plan_aufgaben` alle neuen Aufgaben in genau einem Aufruf: Titel, fachlicher Umfang, Prüfkriterium, Priorität und `after`. `after` enthält Positionen früherer Aufgaben im Stapel (erste Position ist 1). Ohne Abhängigkeit ist die Liste leer. Keine IDs oder Revisionen selbst setzen.
+Wenn etwas Fachliches unklar ist: zuerst nachfragen und nichts speichern. Sonst mit `plan_stand` den Stand lesen. Sammle mit `plan_aufgaben` alle neuen Aufgaben in genau einem Aufruf: pro Aufgabe Titel, fachlicher Umfang, Prüfkriterium und Priorität. Gib `dependencies` separat an. Liegt Aufgabe 1 vor Aufgabe 2 und ist sie deren Voraussetzung, verwende `{"task":2,"requires":1}`. Ohne Abhängigkeiten gilt `dependencies: []`. Keine IDs oder Revisionen selbst setzen.
 
 Mit `plan_folge` anschließend den ersten ausführbaren Schritt und die Begründung aus der Akte lesen. Ein Vorschlag ist keine Freigabe. Nichts umsetzen, keinen Status ändern, keine Nachweise melden und nichts archivieren. Bei veraltetem Stand erneut lesen, vor Wiederholung prüfen, ob der Task bereits vorhanden ist.

@@ -156,15 +156,16 @@ def main():
             "folge_vorschlag": (NAECHSTE, {}),
             "plan_stand": (PLAN_STAND, {}),
             "plan_stapel": (PLAN_AUFGABE, {"tasks": [
-                {"title": "Kopf prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 95, "after": []},
-                {"title": "Fehlertexte prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 60, "after": [1]},
-            ]}),
+                {"title": "Kopf prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 95},
+                {"title": "Fehlertexte prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 60},
+            ], "dependencies": [{"task": 2, "requires": 1}]}),
             "plan_vorwaerts": (PLAN_AUFGABE, {"tasks": [
-                {"title": "Unzulässige Vorarbeit", "scope": "Nur Fixture", "check": "Test", "priority": 60, "after": [2]},
-            ]}),
+                {"title": "Erste Aufgabe", "scope": "Nur Fixture", "check": "Test", "priority": 60},
+                {"title": "Zweite Aufgabe", "scope": "Nur Fixture", "check": "Test", "priority": 70},
+            ], "dependencies": [{"task": 2, "requires": 2}]}),
             "plan_fremdsitzung": (PLAN_AUFGABE, {"tasks": [
-                {"title": "Nicht beauftragt", "scope": "Nur Fixture", "check": "Test", "priority": 60, "after": []},
-            ]}),
+                {"title": "Nicht beauftragt", "scope": "Nur Fixture", "check": "Test", "priority": 60},
+            ], "dependencies": []}),
             "plan_status_erzwungen": (STATUS, {"revision": 11, "id": "T-052", "status": "blocked", "note": "Fremdrolle"}),
             "plan_nachweis_erzwungen": (NACHWEIS_MELDEN, {"command": "nur Text", "result": "pass", "reference": "SYN", "note": "Fremdrolle"}),
             "plan_folge": (PLAN_FOLGE, {}),
@@ -369,7 +370,7 @@ def main():
                 require(case(api, "plan_stand", PLAN_ROLE, plansitzung)["revision"] == 10, "Planstand fehlt")
                 require("error" in case(api, "plan_fremdsitzung", PLAN_ROLE), "Fremde Plansitzung konnte schreiben.")
                 invalid_plan = case(api, "plan_vorwaerts", PLAN_ROLE, plansitzung)
-                require("Aufgabe 1 muss after=[] haben." in json.dumps(invalid_plan, ensure_ascii=False)
+                require("eine frühere Voraussetzung" in json.dumps(invalid_plan, ensure_ascii=False)
                         and engine_call("admin", {"op": "view"})["revision"] == 10,
                         "Ungültige Abhängigkeit veränderte die Akte.")
                 require(case(api, "plan_stapel", PLAN_ROLE, plansitzung) == {"added": ["T-052", "T-053"], "revision": 11},

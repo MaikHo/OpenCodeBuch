@@ -13,6 +13,8 @@ Für ein vertrauenswürdiges lokales Zielprojekt mit der restriktiven Standardko
 
 ## Was die Rollen tun können
 
+**Fachliche Klärung vor der Aufnahme:** Ist eine Entscheidung erkennbar offen oder soll zunächst nichts gespeichert werden, verwende die unveränderte lesende Kernrolle `projekt-plan`. Sie kann Rückfragen formulieren, erhält aber keine Werkzeuge der SQLite-Akte. Wechsle bei einem ausreichend klaren Auftrag in `projekt-aufnahmeplanung`. In dieser Rolle soll das Modell nicht raten; ihre Schreibrechte garantieren aber nicht, dass ein kleines Modell jede Mehrdeutigkeit erkennt. Ein geplanter Task ist deshalb nie eine Freigabe.
+
 | Aktion | Folge | Grenze |
 |---|---|---|
 | `view`, `propose`, `aufgabe_naechste` | Stand und Revision lesen, nächsten sinnvollen Kandidaten ermitteln. | Ein Vorschlag startet nichts und ist keine Freigabe. |
