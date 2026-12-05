@@ -164,3 +164,18 @@ Mit der reinen Wiederaufnahmerolle bestand anschließend die Archivprobe gegen d
 **Fachauftrag mit Qwen3.5 2B:** Das Modell formulierte beide gewünschten Aufgaben, benutzte für die zweite jedoch Priorität 200. Der native Adapter wies die Eingabe ab. Außerdem enthielt der nicht gespeicherte Entwurf eine im Auftrag nicht genannte Mindestspaltenzahl. Der Lauf hatte zuvor drei HTTP-500-Startfehler und erreichte das 300-s-Budget. Die Aufnahme verwendet nun die im Modellvertrag eindeutigen Prioritäten `hoch`, `normal` und `niedrig`, abgebildet auf 80, 50 und 20 in der unveränderten Akte. Die manuelle Feineinstellung behält die numerische Skala. Die Rolle weist ausdrücklich darauf hin, keine fachlichen Regeln zu erfinden. Der Dialog ist weiterhin kein Ersatz für die spätere Scope-Freigabe. Modellquelle: [Ollama-Bibliothek Qwen3.5 2B](https://ollama.com/library/qwen3.5%3A2b).
 
 Der numerische Einzelprozess wiederholte den Fehler viermal (225,3 s). Mit fachlichen Stufen entwarf Qwen3.5 2B beide Aufgaben mit `hoch` und `normal`, ohne die unbelegte Mindestspaltenzahl. Im Kanten-Aufruf fügte es aber zur richtigen Beziehung `2 → 1` dreimal eine Selbstreferenz `1 → 1` hinzu. Deshalb blieb die Akte unverändert (186,2 s); die getrennte Fachfrage bestand (38,5 s). Der Adapter bietet beim Verbinden nun nur die Kanten des tatsächlichen Entwurfs als auswählbare Zeichenketten an: für zwei geordnete Positionen ausschließlich `2-nach-1` oder eine leere Auswahl ohne Abhängigkeit. Ausgewählte Kanten werden serverseitig wieder gegen genau diesen Entwurf geprüft. Keine Selbstreferenz wird still entfernt. Grundlage ist der [native Modellkontext-Hook in OpenCode 2.4.4](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/build/plugins/server.mdx#model-requests).
+
+## Abnahmenachweis der natürlichen Planung
+
+Der Fachauftrag ist mit **Qwen3.5 2B Q8_0** (Ollama-Modell-ID `0689d44085e0`, Ollama 0.40.21, OpenCode 2.4.4, Linux/CPU, 8192 Runtime-Kontext, Temperatur 0, `reasoning_effort=none`) bestanden. Aus einer leeren Akte und ohne vorgegebene IDs, Revision oder Werkzeugargumente entstand in einem atomaren Schreibvorgang (Revision 1):
+
+| Aufgabe | Priorität | Voraussetzung |
+|---|---:|---|
+| T-001: Validierung der Kopfzeile für CSV-Import | 80 | keine |
+| T-002: Dokumentation der Fehlertexte | 50 | T-001 |
+
+Beide blieben `planned` und ohne Umsetzungsfreigabe. Der echte Modellaufruf wählte die angebotene Kante `2-nach-1` und rief den Vorschlag ab. Die Engine schlug T-001 mit gespeichertem Grund vor; T-002 war wegen der offenen Voraussetzung nicht ausführbar. Der Fachauftrag endete regulär (265,1 s). Die Dauer gehört zur CPU-Probe, nicht zu einem allgemeinen Leistungsversprechen.
+
+Die separate, werkzeuglose Fachfrage wurde mit Qwen3 1,7B und Qwen3.5 2B belegt, ohne die Akte zu ändern. Fachliche Formulierungen im Plan bleiben Entwürfe für die menschliche Scope-Freigabe; etwa muss der Mensch prüfen, ob bei einer Kopfzeile überhaupt Datentypen Teil des Kriteriums sind. Der Beispieltest prüft insbesondere, dass keine ausgedachte Spaltenanzahl zum Kriterium wird, nicht die fachliche Korrektheit beliebiger CSV-Spezifikationen.
+
+Die Verwaltung ist separat mit Qwen3 1,7B belegt (Status und echter synthetischer Testnachweis, Archiv nach separater menschlicher Fixture-Abnahme, frischer Start und unverändernder Vorschlag T-002). 55 native OpenCode-/SQLite-Fälle mit deterministischem Modell-Mock, 15 CLI-Fälle und Repository-Checks bestanden. Das sind getrennte Nachweise, keine pauschale Zusage für jedes Modell oder eine getestete Produktimplementierung.
