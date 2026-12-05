@@ -162,8 +162,8 @@ def main():
                 {"title": "Kopf prüfen", "scope": "Nur Fixture", "check": "Test", "priority": "hoch"},
                 {"title": "Fehlertexte prüfen", "scope": "Nur Fixture", "check": "Test", "priority": "normal"},
             ]}),
-            "plan_stapel": (PLAN_VERBINDEN, {"dependencies": [{"task": 2, "requires": 1}]}),
-            "plan_vorwaerts": (PLAN_VERBINDEN, {"dependencies": [{"task": 2, "requires": 2}]}),
+            "plan_stapel": (PLAN_VERBINDEN, {"dependencies": ["2-nach-1"]}),
+            "plan_vorwaerts": (PLAN_VERBINDEN, {"dependencies": ["3-nach-1"]}),
             "plan_verbinden_fremd": (PLAN_VERBINDEN, {"dependencies": []}),
             "klaerung_schreiben_erzwungen": (PLAN_VERBINDEN, {"dependencies": []}),
             "plan_fremdsitzung": (PLAN_AUFGABE, {"tasks": [
@@ -398,11 +398,15 @@ def main():
                 require("error" in case(api, "plan_verbinden_fremd", PLAN_ROLE),
                         "Eine fremde Sitzung konnte den Entwurf verbinden.")
                 invalid_plan = case(api, "plan_vorwaerts", PLAN_ROLE, plansitzung)
-                require("eine frühere Voraussetzung" in json.dumps(invalid_plan, ensure_ascii=False)
+                require("error" in invalid_plan
                         and engine_call("admin", {"op": "view"})["revision"] == 10,
                         "Ungültige Abhängigkeit veränderte die Akte.")
                 require(case(api, "plan_stapel", PLAN_ROLE, plansitzung) == {"added": ["T-052", "T-053"], "revision": 11},
                         "Stapel oder stabile IDs fehlen")
+                verbindung_calls = [r for key, r in fixture.requests if key == "plan_stapel"]
+                kanten = verbindung_calls[0]["tools"][0]["function"]["parameters"]["properties"]["dependencies"]
+                require(kanten.get("maxItems") == 1 and kanten["items"].get("enum") == ["2-nach-1"],
+                        "Kantenauswahl wurde im echten Modellrequest nicht auf den Entwurf begrenzt.")
                 geplant = engine_call("admin", {"op": "view", "id": "T-053"})
                 vorarbeit = engine_call("admin", {"op": "view", "id": "T-052"})
                 require(geplant["task"]["spec"]["depends_on"] == ["T-052"]

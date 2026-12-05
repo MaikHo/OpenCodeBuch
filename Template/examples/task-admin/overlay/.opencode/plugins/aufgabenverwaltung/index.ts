@@ -47,6 +47,26 @@ const revision = { type: "integer", minimum: 0, description: "Frisch gelesene Re
 const status = { type: "string", enum: ["planned", "in_progress", "blocked"] } as const
 const prioritaeten = { hoch: 80, normal: 50, niedrig: 20 } as const
 
+function planKanten(anzahl: number) {
+  const kanten = new Map<string, { task: number; requires: number }>()
+  for (let task = 2; task <= anzahl; task++) {
+    for (let requires = 1; requires < task; requires++) {
+      kanten.set(`${task}-nach-${requires}`, { task, requires })
+    }
+  }
+  return kanten
+}
+
+function kantenSchema(anzahl: number) {
+  const moeglich = [...planKanten(anzahl).keys()]
+  return {
+    type: "object", additionalProperties: false, required: ["dependencies"],
+    properties: {
+      dependencies: { type: "array", uniqueItems: true, maxItems: moeglich.length,
+        items: moeglich.length ? { type: "string", enum: moeglich } : { type: "string" } },
+    },
+  }
+}
 
 function query(input: unknown): Query {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Objekt erwartet.")
@@ -218,13 +238,20 @@ export default Plugin.define({
         return
       }
       if (String(event.agent) === PLAN_ROLE) {
-        const phase = planState(session)?.phase
+        const stand = planState(session)
+        const phase = stand?.phase
         const allowed = phase === "collect" ? PLAN_AUFGABE : phase === "connect" ? PLAN_VERBINDEN :
           phase === "suggest" ? PLAN_FOLGE : phase === "done" ? "" : PLAN_STAND
         for (const name of Object.keys(event.tools)) if (name !== allowed) delete event.tools[name]
         if (phase === undefined) event.system.push({ type: "text", text: "Lies einmal den Arbeitsstand mit plan_stand. Keine Umsetzung." })
         if (phase === "collect") event.system.push({ type: "text", text: "Bei klarem Auftrag: erfasse mit plan_aufgaben alle verlangten Teilergebnisse. priority ist hoch, normal oder niedrig. Keine fachlichen Regeln ausdenken. Bei offener Fachfrage nichts erfassen." })
-        if (phase === "connect") event.system.push({ type: "text", text: "Rufe plan_verbinden mit allen fachlich nötigen dependencies auf. task ist die spätere abhängige Position, requires die frühere Voraussetzung. Braucht Aufgabe 2 die erste, lautet der Eintrag {task: 2, requires: 1}. Niemals gleiche Positionen. [] gilt nur ohne Abhängigkeit. Bei offener Fachfrage nicht speichern." })
+        if (phase === "connect" && stand?.draft) {
+          const anzahl = stand.draft.length
+          const tool = event.tools[PLAN_VERBINDEN]
+          if (tool) event.tools[PLAN_VERBINDEN] = { ...tool, input: kantenSchema(anzahl) }
+          const moeglich = [...planKanten(anzahl).keys()].join(", ")
+          event.system.push({ type: "text", text: `Wähle für dependencies nur tatsächliche Beziehungen aus diesen gültigen Kanten: ${moeglich || "keine"}. "2-nach-1" bedeutet, dass Aufgabe 2 Aufgabe 1 braucht. Unabhängige Aufgaben erhalten keinen Eintrag. Keine Nummern und keine Objekte übergeben. Bei offener Fachfrage nicht speichern.` })
+        }
         if (phase === "suggest") event.system.push({ type: "text", text: "Rufe jetzt plan_folge auf. Keine weitere Änderung." })
         if (phase === "done") {
           event.options.maxTokens = 60
@@ -405,20 +432,9 @@ export default Plugin.define({
       })
       editor.add({
         name: PLAN_VERBINDEN,
-        description: "Abhängigkeiten des Sitzungsentwurfs als Positionspaare angeben und den vollständigen Graphen speichern.",
+        description: "Gültige Abhängigkeitskanten des Sitzungsentwurfs auswählen und den vollständigen Graphen speichern.",
         options: { codemode: false },
-        input: {
-          type: "object", additionalProperties: false, required: ["dependencies"],
-          properties: {
-            dependencies: { type: "array", maxItems: 28, items: {
-              type: "object", additionalProperties: false, required: ["task", "requires"],
-              properties: {
-                task: { type: "integer", minimum: 2, maximum: 8, description: "Position der abhängigen Aufgabe." },
-                requires: { type: "integer", minimum: 1, maximum: 7, description: "Position ihrer früheren Voraussetzung." },
-              },
-            } },
-          },
-        },
+        input: kantenSchema(8),
         execute: async (input, call) => {
           if (String(call.agent) !== PLAN_ROLE) throw new Error("Werkzeug nur in der Aufnahmeplanung.")
           await ctx.permission.assert({ sessionID: call.sessionID, agent: call.agent,
@@ -428,15 +444,16 @@ export default Plugin.define({
           const stand = planState(session)
           if (!stand?.draft || stand.phase !== "connect") throw new Error("Zuerst den Aufgabenentwurf in dieser Sitzung erfassen.")
           const proposed = stand.draft
-          const { dependencies } = input as { dependencies?: Array<{ task: number; requires: number }> }
+          const { dependencies } = input as { dependencies?: string[] }
           const idAt = (index: number) => "T-" + String(stand.next + index).padStart(3, "0")
-          if (!Array.isArray(dependencies) || dependencies.length > 28) throw new Error("Abhängigkeiten als Liste angeben.")
+          const kanten = planKanten(proposed.length)
+          if (!Array.isArray(dependencies) || dependencies.length > kanten.size || new Set(dependencies).size !== dependencies.length) {
+            throw new Error("Wähle jede gültige Abhängigkeitskante höchstens einmal.")
+          }
           const voraussetzungen = proposed.map((): string[] => [])
-          for (const edge of dependencies) {
-            if (!edge || !Number.isInteger(edge.task) || !Number.isInteger(edge.requires) ||
-                edge.task < 2 || edge.task > proposed.length || edge.requires < 1 || edge.requires >= edge.task) {
-              throw new Error("Abhängigkeit braucht eine vorhandene Aufgabe und eine frühere Voraussetzung: {task: 2, requires: 1}.")
-            }
+          for (const key of dependencies) {
+            const edge = kanten.get(key)
+            if (!edge) throw new Error("Kante gehört nicht zu diesem Entwurf. Wähle nur angebotene Werte.")
             voraussetzungen[edge.task - 1].push(idAt(edge.requires - 1))
           }
           const tasks = proposed.map((entry, index) => {
