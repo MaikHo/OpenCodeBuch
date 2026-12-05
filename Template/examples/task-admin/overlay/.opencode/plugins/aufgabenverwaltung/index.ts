@@ -10,6 +10,7 @@ const NAECHSTE = "aufgabe_naechste"
 const ROLE = "projekt-aufgabenpflege"
 const NACHWEIS_ROLE = "projekt-nachweispflege"
 const PLAN_ROLE = "projekt-aufnahmeplanung"
+const KLAER_ROLE = "projekt-aufnahme-klaeren"
 const PLAN_STAND = "plan_stand"
 const PLAN_AUFGABE = "plan_aufgaben"
 const PLAN_VERBINDEN = "plan_verbinden"
@@ -152,7 +153,8 @@ export default Plugin.define({
     if (ctx.location.workspaceID) return
     // Nur ein zuvor in derselben Sitzung gelesener Stand ist für eine Meldung verwendbar.
     const nachweisStand = new Map<string, { id: string; revision: number; expires: number }>()
-    const quittiert = new Map<string, number>()
+    type Quittung = "nachweis" | "status"
+    const quittiert = new Map<string, {art: Quittung; bis: number}>()
     type PlanPhase = "collect" | "connect" | "suggest" | "done"
     type Draft = Array<Record<string, unknown>>
     const planStand = new Map<string, { revision: number; next: number; expires: number; phase: PlanPhase; draft?: Draft }>()
@@ -170,11 +172,18 @@ export default Plugin.define({
       }
       planStand.set(session, { revision, next, phase, draft, expires: Date.now() + 300_000 })
     }
-    function istQuittiert(session: string): boolean {
-      const bis = quittiert.get(session)
-      if (bis !== undefined && bis > Date.now()) return true
+    function istQuittiert(session: string, art: Quittung): boolean {
+      const current = quittiert.get(session)
+      if (current && current.bis > Date.now()) return current.art === art
       quittiert.delete(session)
       return false
+    }
+    function quittieren(session: string, art: Quittung) {
+      if (quittiert.size >= 64) {
+        const oldest = quittiert.keys().next()
+        if (!oldest.done) quittiert.delete(oldest.value)
+      }
+      quittiert.set(session, { art, bis: Date.now() + 300_000 })
     }
     function offenerNachweis(session: string) {
       const current = nachweisStand.get(session)
@@ -189,6 +198,12 @@ export default Plugin.define({
     })
     await ctx.session.hook("context", (event) => {
       const session = String(event.sessionID)
+      if (String(event.agent) === KLAER_ROLE) {
+        for (const name of Object.keys(event.tools)) delete event.tools[name]
+        event.options.maxTokens = 72
+        event.system.push({ type: "text", text: "Für diese Klärungsrunde ist kein Arbeitsplan gefragt. Stelle auf Deutsch genau eine fachliche Frage zum offenen Punkt der letzten Benutzernachricht. Gib keine Befehle aus." })
+        return
+      }
       if (String(event.agent) === PLAN_ROLE) {
         const phase = planState(session)?.phase
         const allowed = phase === "collect" ? PLAN_AUFGABE : phase === "connect" ? PLAN_VERBINDEN :
@@ -203,8 +218,14 @@ export default Plugin.define({
         }
         return
       }
+      if (String(event.agent) === ROLE && istQuittiert(session, "status")) {
+        for (const name of Object.keys(event.tools)) delete event.tools[name]
+        event.options.maxTokens = 24
+        event.system.push({ type: "text", text: "Der Status wurde gespeichert. Bestätige dies in einem kurzen Satz. Keine weitere Aktion." })
+        return
+      }
       if (String(event.agent) !== NACHWEIS_ROLE) return
-      const abgeschlossen = istQuittiert(session)
+      const abgeschlossen = istQuittiert(session, "nachweis")
       const allowed = abgeschlossen ? "" : offenerNachweis(session) ? NACHWEIS_MELDEN : NACHWEIS_STAND
       for (const name of Object.keys(event.tools)) if (name !== allowed) delete event.tools[name]
       if (abgeschlossen) {
@@ -272,13 +293,20 @@ export default Plugin.define({
         },
         execute: async (input, call) => {
           if (String(call.agent) !== ROLE) throw new Error("Werkzeug nur in der ausdrücklichen Aufgabenpflege-Rolle.")
+          const session = String(call.sessionID)
+          if (istQuittiert(session, "status")) throw new Error("Status bereits quittiert.")
           const q = query({ ...(input as Record<string, unknown>), op: "progress" })
           await ctx.permission.assert({
             sessionID: call.sessionID, agent: call.agent,
             source: { type: "tool", messageID: call.messageID, id: call.id },
             action: STATUS, resources: ["progress"], save: [],
           })
-          return { content: await admin(cwd, q, call.signal) }
+          const content = await admin(cwd, q, call.signal)
+          const receipt = JSON.parse(content)
+          if (receipt.id === q.id && receipt.status === q.status && !("error" in receipt)) {
+            quittieren(session, "status")
+          }
+          return { content }
         },
       })
       editor.add({
@@ -427,7 +455,7 @@ export default Plugin.define({
         input: { type: "object", additionalProperties: false, required: ["id"], properties: { id } },
         execute: async (input, call) => {
           if (String(call.agent) !== NACHWEIS_ROLE) throw new Error("Werkzeug nur in der Nachweisrolle.")
-          if (istQuittiert(String(call.sessionID))) throw new Error("Nachweis bereits quittiert.")
+          if (istQuittiert(String(call.sessionID), "nachweis")) throw new Error("Nachweis bereits quittiert.")
           const q = query({ ...(input as Record<string, unknown>), op: "view" })
           if (typeof q.id !== "string") throw new Error("Task-ID fehlt.")
           await ctx.permission.assert({
@@ -466,7 +494,7 @@ export default Plugin.define({
         },
         execute: async (input, call) => {
           if (String(call.agent) !== NACHWEIS_ROLE) throw new Error("Werkzeug nur in der Nachweisrolle.")
-          if (istQuittiert(String(call.sessionID))) throw new Error("Nachweis bereits quittiert.")
+          if (istQuittiert(String(call.sessionID), "nachweis")) throw new Error("Nachweis bereits quittiert.")
           const fieldsFromModel = input as Record<string, unknown>
           if (Object.hasOwn(fieldsFromModel, "id") || Object.hasOwn(fieldsFromModel, "revision")) {
             throw new Error("Task und Revision werden aus dem gelesenen Nachweisstand übernommen.")
@@ -486,13 +514,7 @@ export default Plugin.define({
           nachweisStand.delete(session)
           const content = await admin(cwd, q, call.signal)
           const receipt = JSON.parse(content)
-          if (receipt.id === stand.id && !("error" in receipt)) {
-            if (quittiert.size >= 64) {
-              const oldest = quittiert.keys().next()
-              if (!oldest.done) quittiert.delete(oldest.value)
-            }
-            quittiert.set(session, Date.now() + 300_000)
-          }
+          if (receipt.id === stand.id && !("error" in receipt)) quittieren(session, "nachweis")
           return { content }
         },
       })

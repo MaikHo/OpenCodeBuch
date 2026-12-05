@@ -227,6 +227,8 @@ def main():
                 expected = {ROLE: admin_tools}
                 if agent == "projekt-aufnahme-klaeren":
                     require(not offered, "Klärungsrolle hat unerwartet Werkzeuge.")
+                    require("Für diese Klärungsrunde ist kein Arbeitsplan gefragt." in json.dumps(requests[0], ensure_ascii=False),
+                            "Spezifischer Klärungsauftrag fehlt im Modellkontext.")
                 require(agent in {PLAN_ROLE, NACHWEIS_ROLE} or (offered == expected[agent] if agent in expected else
                         not offered.intersection(admin_tools | evidence_tools | plan_tools)),
                         f"{name}: falsche Werkzeugauswahl: {offered}")
@@ -306,6 +308,11 @@ def main():
                         "Veralteter Prüfstand konnte nicht vorbereitet werden.")
                 require(case(api, "fortschritt") == {"id": "T-001", "status": "in_progress", "revision": 6},
                         "Genehmigter Fortschritt wurde nicht gespeichert")
+                fortschritt_calls = [r for key, r in fixture.requests if key == "fortschritt"]
+                fortschritt_ende = fortschritt_calls[-1]
+                require(len(fortschritt_calls) == 2 and not fortschritt_ende.get("tools")
+                        and fortschritt_ende.get("max_tokens", fortschritt_ende.get("max_completion_tokens")) == 24,
+                        "Nach gespeichertem Einzelstatus blieb das Tool-Angebot offen.")
                 before_evidence = engine_call("admin", {"op": "view", "id": "T-001"})
                 nachweissitzung = neue_sitzung(api, "Ein Beleg", NACHWEIS_ROLE)
                 info = case(api, "nachweis_lesen", NACHWEIS_ROLE, nachweissitzung)
