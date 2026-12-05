@@ -90,3 +90,20 @@ Nach der Verwechslung von Akzeptanz und geplantem Prüfpfad liefert der [optiona
 python3 tools/model_lab.py --opencode /pfad/zu/opencode --provider ollama \
   --model qwen3:1.7b --url http://127.0.0.1:11434/v1 --projected-preview --timeout 100
 ```
+
+## Zusammenhängendes natives Labor für den Kernworkflow
+
+`tools/model_workflow.py` verwendet dieselben Projekt-Commands in einem Wegwerfrepository. Das Labor prüft getrennte Sitzungen für Planung, Ausführung, Review und Wiederaufnahme; Vorschau und Ausführung teilen bewusst dieselbe Sitzung. Es erlaubt weder Shell noch irgendeinen Zugriff auf ein Produktprojekt. Der temporäre Agent darf höchstens die eine bekannte synthetische Zieldatei zur Einzelfreigabe anfragen. Die temporäre Policy ist damit **enger** als die Kern-Policy, nicht großzügiger.
+
+```sh
+python3 tools/model_workflow.py --opencode /pfad/zu/opencode \
+  --provider ollama --model qwen3.5:2b-q8_0 --timeout 120 --fixture-freigabe
+python3 tools/model_workflow.py --opencode /pfad/zu/opencode \
+  --provider lmstudio --model EXAKTE-LOKALE-MODELL-ID --timeout 120 --fixture-freigabe
+```
+
+Der Schalter `--fixture-freigabe` bedeutet **ausschließlich** Zustimmung zu einem vorher vollständig definierten synthetischen Datei-Effekt. Das Labor stellt die fachliche Freigabe mit einem getrennten Command und bestätigt höchstens einen konkreten nativen Berechtigungsdialog, nach Prüfung von Aktion, Pfad, erwarteten Bytes und unverändertem Ausgangsstand. Ohne den Schalter findet keine Umsetzung statt. Wird eine fehlgeschlagene Vorschau zur isolierten Implementierungsdiagnose durch eine bereitgestellte Fixture-Projektion überbrückt, bleibt die Vorschau ein **FAIL** und der Gesamtlauf schlägt fehl. Eine solche Projektion ist keine Produktfreigabe. Die Änderung wird mit Dateidiff und unabhängigem Bytevergleich bewertet, nicht nach der Modellantwort. Bei aktivem Review werden das tatsächliche Lesen der Artefakte im Kindagenten und die Rückgabe des Befunds getrennt erfasst. Der separate Marker-Test in `model_lab.py` prüft zusätzlich einen neuen **Prozess** und einen geänderten Arbeitsstand, nicht nur eine weitere Sitzungs-ID.
+
+**LM Studio vorbereiten:** Eine vom Maintainer bereits betriebene lokale Instanz auf `127.0.0.1:1234` verwenden. Modell im Server laden, genaue ID aus der lokalen Modellliste entnehmen, Kontext (z. B. 8192) und Quantisierung protokollieren. [LM Studio: native Modellliste](https://lmstudio.ai/docs/developer/rest/list) und [Tool Use am OpenAI-kompatiblen Endpoint](https://lmstudio.ai/docs/developer/openai-compat/tools) sind zwei verschiedene Verträge; ein erreichbarer Endpoint oder Modellname beweist nicht, dass Tool Calling funktioniert. Wenn möglich dieselben Gewichte und dieselbe Quantisierung wie mit Ollama verwenden; andernfalls keinen gepaarten Vergleich behaupten. Das Labor erwartet absichtlich einen lokalen Server ohne API-Schlüssel und installiert nichts. Die Cloud-Spalte bleibt optional und wurde nicht ausgeführt.
+
+Für einen Ollama-Folgelauf kann `--ollama-kurzprofil` die OpenAI-kompatiblen Request-Felder `temperature: 0` und `reasoning_effort: none` explizit setzen. Das Profil ist nicht für LM Studio verallgemeinert. Die Projektion im Labor, die native Vorschau und der echte Testlauf sind separat zu protokollieren. Das [versionsgebundene OpenCode-Modellkapitel](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/models.mdx#options) beschreibt die Weitergabe von `body`-Feldern.

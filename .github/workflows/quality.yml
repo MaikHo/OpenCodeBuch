@@ -39,6 +39,7 @@ jobs:
         shell: bash
         run: |
           python3 tools/check.py
+          python3 tools/test_model_workflow.py
           python3 Template/examples/task-ledger/test_ledger.py
           python3 Template/examples/task-admin/test_task_admin.py
           python3 Template/examples/ticket-intake/test_preview.py

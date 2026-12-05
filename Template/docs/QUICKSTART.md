@@ -19,8 +19,19 @@ Die Ausgabe kann lokale Einstellungen enthalten; nicht ungeprüft öffentlich te
 
 ## 3. Erste Aufgabe ohne Produktivzugriff
 
-- `/arbeit-plan Korrigiere einen absichtlichen Tippfehler in README.md; keine weiteren Dateien ändern.`
-- Änderungsumfang, Akzeptanzkriterium und Verifikation prüfen. Den akzeptierten Plan selbst in `.project/work.md` übernehmen.
+Lege im Wegwerfprojekt eine nachvollziehbare Ausgangsrevision an. Nach dem Kopieren der Vorlage beispielsweise in der Projektwurzel:
+
+```sh
+git init
+printf '# Testprojet\n' > README.md
+git add README.md AGENTS.md opencode.json .opencode .project
+git -c user.name='OpenCode-Test' -c user.email='test@example.invalid' commit -m 'Synthetische Ausgangsrevision'
+```
+
+Der Befehl für `README.md` ist nur für das neu angelegte Testprojekt gedacht. Vor dem Versuch dürfen keine Zugangsdaten oder unbeabsichtigten Dateien im Commit stehen.
+
+- `/arbeit-plan Ersetze in README.md Testprojet durch Testprojekt; keine weiteren Dateien ändern.`
+- Änderungsumfang, Akzeptanzkriterium und Verifikation prüfen. Den akzeptierten Plan mit Schritt-ID T-001 selbst in `.project/work.md` übernehmen. Die geplante Prüfung ist der exakte Vergleich der Überschrift: `# Testprojekt`.
 - `/arbeit-step T-001` eingeben, den angezeigten Änderungsumfang lesen. Falls er stimmt, selbst `/arbeit-ausfuehren T-001` eingeben und passende Schreibfreigaben einzeln erteilen. Alles Unerwartete ablehnen; nie auf „immer erlauben“ vertrauen.
 - `git diff -- README.md .project/work.md` selbst ansehen. Die Umsetzungsrolle schreibt nicht in die Arbeitsakte und startet keine Shell. Führe die geplante Prüfung selbst aus, übertrage tatsächliche Prüfnachweise in die Akte und wechsle nach STOP mit `/arbeit-status` zurück zur lesenden Rolle.
 - Eine neue Sitzung ohne den alten Chat starten und mit `/arbeit-status` feststellen, ob der Stand nachvollziehbar ist. Kein nächster Schritt ohne neue Freigabe.

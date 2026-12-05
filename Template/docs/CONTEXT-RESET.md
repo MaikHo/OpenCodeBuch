@@ -4,6 +4,8 @@
 
 Für einen **Neustart ohne vorherigen Chat**: Git-Stand prüfen, `AGENTS.md`, `.project/context.md` und `.project/work.md` lesen, mit `/arbeit-status` abgleichen. Beim nächsten Schritt eine aktuelle Freigabe einholen. Ein gespeicherter Timeout oder offener Schritt ist kein Auftrag zum Wiederholen. Bei einem möglicherweise bereits ausgeführten Seiteneffekt erst prüfen, bevor man neu startet.
 
+Mit dem [optionalen SQLite-Overlay](../examples/task-admin/README.md) starte stattdessen für die administrative Wiederaufnahme bewusst `projekt-aufgaben-fortsetzen`: Die Rolle liest den nächsten Vorschlag aus der Akte und startet nichts. Eine vorhandene Markdown-Projektion ist keine zweite führende Akte und keine neue Freigabe.
+
 [Offizielle Compaction-Dokumentation im Ziel-Tag](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/compaction.mdx).
 
 ## Optional: mehrere Fachbereiche

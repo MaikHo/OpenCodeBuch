@@ -1,6 +1,6 @@
 # 18. Persistent Work State
 
-Chat may disappear. Two small files remain authoritative:
+Chat may disappear. In the core template, two small files remain authoritative:
 
 | File | Contents |
 |---|---|
@@ -15,11 +15,17 @@ One file is enough for one active line of work. Several independent teams may ne
 
 ## One Work Item or a Backlog?
 
-The work record suffices for a one-file fix. In a project with 20 changing tasks and dependencies, selection becomes a separate problem. The [optional ledger](../Template/examples/task-ledger/README.md) keeps each task's status, evidence and steps in one authoritative file and produces a narrow view of the explicitly selected task. Do not update both files for the same work item. IDs and links to external tickets identify provenance, not another source of status.
+The work record suffices for a one-file fix. With 20 changing tasks and dependencies, selection becomes a separate problem. Choose **one** authoritative record for the same work item:
 
-After interruption, first check whether the Git diff, target files and latest evidence agree with the selected task. The human-operated ledger's revision guards against stale cooperative writes; it does not detect whether an external tool already caused an effect. A planned or selected step is **not approved**. Unresolved selection is reported, not silently replaced by the “best” next task.
+| Variant | Use and responsibility |
+|---|---|
+| Core Markdown: `.project/work.md` | One active line of work, a Git diff and human-reviewed handoff. The standard commands read this record. |
+| [Optional JSON task ledger](../Template/examples/task-ledger/README.md) | A person maintains tasks, status, evidence, and steps. A narrow view shows the explicitly selected task; an orphaned selection is reported, not replaced with another task. |
+| [Optional AI task administration with SQLite](../Template/examples/task-admin/README.md) | The AI records tasks, maintains status and evidence, and proposes a runnable task. Explicitly select the appropriate OpenCode role; a person authorizes and accepts work through the separate local CLI. SQLite remains authoritative; an optional Markdown projection is only a handoff to the core commands, not a second source of status. |
 
-**Acceptance point:** A fresh process reconstructs selected work, any blocker or open step, and recorded evidence. The [20-task fixture](../maintainer/design-04-tasks.md) demonstrates this deterministically; it is not a model test or a guarantee for concurrent Git or network-drive writers.
+IDs or external issue links indicate provenance, not another source of status. After interruption, first reconcile the Git diff, target files, and latest evidence with the record. Revisions help reject stale cooperative writes; a transaction cannot roll back a Git diff or external effects. A planned, selected, or proposed step is **not approved**. With SQLite, explicitly selecting `projekt-aufgaben-fortsetzen` in a fresh session only reads the next proposal; it starts nothing.
+
+**Acceptance point:** A fresh process can recover current work, a blocker or open step, and recorded evidence without chat. See the [deterministic 20-task JSON fixture](../maintainer/design-04-tasks.md) and [separate SQLite CLI, native, and real-model evidence](../maintainer/design-15-task-admin.md). None proves distributed synchronization across clones, network drives, or independent Git working copies.
 
 ## Migrate an Older Work State
 
@@ -27,7 +33,7 @@ Carry over content, not parallel copies of state. The old active plan contains s
 
 | Old artifact | Carry forward |
 |---|---|
-| Specification and active plan | Transfer the goal, non-goals, step ID, allowed paths, and accepted check into the authoritative record or ledger. |
+| Specification and active plan | Transfer the goal, non-goals, step ID, allowed paths, and accepted check into the chosen authoritative format. |
 | `current.yaml` and `RESUME.md` | Reconcile the last evidenced step, concrete blockers, and next candidate; do not carry over past approval. |
 | `activeContext.md`, checkpoints, and `CHANGELOG.md` | Transfer durable facts into `.project/context.md`; retain completed outcomes, affected files, checks, and open risks as evidence with a Git reference. Do not maintain a work buffer as another source of truth. |
 

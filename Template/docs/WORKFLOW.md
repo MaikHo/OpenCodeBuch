@@ -19,4 +19,4 @@ Die Umsetzungsrolle hat keine Shell und kann die Arbeitsakte nicht bearbeiten. D
 
 ## Wo liegt die Wahrheit?
 
-Git zeigt den tatsächlichen Code-Stand. `.project/context.md` hält nur stabile Regeln und Quellen fest. `.project/work.md` ist die führende Arbeitsakte. Ein Chat, eine Aufgabenliste oder eine Zusammenfassung durch Kontextkompression kann Kontext liefern, ist aber keine Freigabe oder dauerhafte Zustandsquelle.
+Git zeigt den tatsächlichen Code-Stand. `.project/context.md` hält nur stabile Regeln und Quellen fest. Im Kernworkflow ist `.project/work.md` die führende Arbeitsakte. Wer die [optionale SQLite-Aufgabenverwaltung](../examples/task-admin/README.md) nutzt, führt Aufgabenstatus, Nachweise und Abnahme dort; eine erzeugte work.md ist nur eine Ableitung für die Kernbefehle. Ein Chat, eine Aufgabenliste oder eine Zusammenfassung durch Kontextkompression kann Kontext liefern, ist aber keine Freigabe oder dauerhafte Zustandsquelle.
