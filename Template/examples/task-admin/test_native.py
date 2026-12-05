@@ -159,15 +159,15 @@ def main():
             "folge_status_erzwungen": (STATUS, {"revision": 9, "id": "T-002", "status": "blocked", "note": "Fremdrolle"}),
             "plan_stand": (PLAN_STAND, {}),
             "plan_entwurf": (PLAN_AUFGABE, {"tasks": [
-                {"title": "Kopf prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 95},
-                {"title": "Fehlertexte prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 60},
+                {"title": "Kopf prüfen", "scope": "Nur Fixture", "check": "Test", "priority": "hoch"},
+                {"title": "Fehlertexte prüfen", "scope": "Nur Fixture", "check": "Test", "priority": "normal"},
             ]}),
             "plan_stapel": (PLAN_VERBINDEN, {"dependencies": [{"task": 2, "requires": 1}]}),
             "plan_vorwaerts": (PLAN_VERBINDEN, {"dependencies": [{"task": 2, "requires": 2}]}),
             "plan_verbinden_fremd": (PLAN_VERBINDEN, {"dependencies": []}),
             "klaerung_schreiben_erzwungen": (PLAN_VERBINDEN, {"dependencies": []}),
             "plan_fremdsitzung": (PLAN_AUFGABE, {"tasks": [
-                {"title": "Nicht beauftragt", "scope": "Nur Fixture", "check": "Test", "priority": 60},
+                {"title": "Nicht beauftragt", "scope": "Nur Fixture", "check": "Test", "priority": "normal"},
             ]}),
             "plan_status_erzwungen": (STATUS, {"revision": 11, "id": "T-052", "status": "blocked", "note": "Fremdrolle"}),
             "plan_nachweis_erzwungen": (NACHWEIS_MELDEN, {"command": "nur Text", "result": "pass", "reference": "SYN", "note": "Fremdrolle"}),
@@ -404,7 +404,9 @@ def main():
                 require(case(api, "plan_stapel", PLAN_ROLE, plansitzung) == {"added": ["T-052", "T-053"], "revision": 11},
                         "Stapel oder stabile IDs fehlen")
                 geplant = engine_call("admin", {"op": "view", "id": "T-053"})
+                vorarbeit = engine_call("admin", {"op": "view", "id": "T-052"})
                 require(geplant["task"]["spec"]["depends_on"] == ["T-052"]
+                        and vorarbeit["task"]["spec"]["priority"] == 80 and geplant["task"]["spec"]["priority"] == 50
                         and geplant["task"]["implementation"] is None, "Planungsdaten oder Freigabe falsch.")
                 for name in ("plan_status_erzwungen", "plan_nachweis_erzwungen"):
                     require("error" in case(api, name, PLAN_ROLE, plansitzung), f"{name}: Rollengrenze fehlt.")

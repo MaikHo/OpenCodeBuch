@@ -45,6 +45,7 @@ const aufgabe = {
 } as const
 const revision = { type: "integer", minimum: 0, description: "Frisch gelesene Revision für Änderungen." } as const
 const status = { type: "string", enum: ["planned", "in_progress", "blocked"] } as const
+const prioritaeten = { hoch: 80, normal: 50, niedrig: 20 } as const
 
 
 function query(input: unknown): Query {
@@ -222,7 +223,7 @@ export default Plugin.define({
           phase === "suggest" ? PLAN_FOLGE : phase === "done" ? "" : PLAN_STAND
         for (const name of Object.keys(event.tools)) if (name !== allowed) delete event.tools[name]
         if (phase === undefined) event.system.push({ type: "text", text: "Lies einmal den Arbeitsstand mit plan_stand. Keine Umsetzung." })
-        if (phase === "collect") event.system.push({ type: "text", text: "Bei klarem Auftrag: erfasse mit plan_aufgaben alle verlangten Teilergebnisse in einem Entwurf. Nicht nur die erste Aufgabe erfassen. Bei offener Fachfrage nichts erfassen." })
+        if (phase === "collect") event.system.push({ type: "text", text: "Bei klarem Auftrag: erfasse mit plan_aufgaben alle verlangten Teilergebnisse. priority ist hoch, normal oder niedrig. Keine fachlichen Regeln ausdenken. Bei offener Fachfrage nichts erfassen." })
         if (phase === "connect") event.system.push({ type: "text", text: "Rufe plan_verbinden mit allen fachlich nötigen dependencies auf. task ist die spätere abhängige Position, requires die frühere Voraussetzung. Braucht Aufgabe 2 die erste, lautet der Eintrag {task: 2, requires: 1}. Niemals gleiche Positionen. [] gilt nur ohne Abhängigkeit. Bei offener Fachfrage nicht speichern." })
         if (phase === "suggest") event.system.push({ type: "text", text: "Rufe jetzt plan_folge auf. Keine weitere Änderung." })
         if (phase === "done") {
@@ -374,7 +375,8 @@ export default Plugin.define({
           properties: {
             tasks: { type: "array", minItems: 1, maxItems: 8, items: {
               type: "object", additionalProperties: false, required: ["title", "scope", "check", "priority"],
-              properties: { title: string, scope: string, check: string, priority: aufgabe.properties.priority },
+              properties: { title: string, scope: string, check: string,
+                priority: { type: "string", enum: Object.keys(prioritaeten), description: "Relative Dringlichkeit: hoch vor normal vor niedrig." } },
             } },
           },
         },
@@ -390,7 +392,14 @@ export default Plugin.define({
           if (!Array.isArray(tasks) || tasks.length < 1 || tasks.length > 8 ||
               stand.next + tasks.length - 1 > 99_999_999 ||
               Buffer.byteLength(JSON.stringify(tasks), "utf8") > MAX_BYTES / 2) throw new Error("Ungültiger Task-Entwurf.")
-          bindPlan(session, stand.revision, stand.next, "connect", tasks)
+          const draft = tasks.map((spec) => {
+            const p = spec.priority
+            if (typeof p !== "string" || !Object.hasOwn(prioritaeten, p)) {
+              throw new Error("Priorität muss hoch, normal oder niedrig sein.")
+            }
+            return { ...spec, priority: prioritaeten[p as keyof typeof prioritaeten] }
+          })
+          bindPlan(session, stand.revision, stand.next, "connect", draft)
           return { content: JSON.stringify({ draft_only: true, positions: tasks.map((spec, i) => ({position: i + 1, title: spec.title})) }) }
         },
       })

@@ -8,6 +8,7 @@ from ipaddress import ip_address
 import json
 from pathlib import Path
 import os
+import re
 import secrets
 import shutil
 import sqlite3
@@ -398,6 +399,10 @@ def main():
                     if kopf is None or fehler is None or kopf is fehler:
                         return False
                     k, f = kopf["spec"], fehler["spec"]
+                    beschreibung = " ".join(task[key].lower() for task in (k, f) for key in ("scope", "check"))
+                    if re.search(r"\b(?:mindestens|höchstens|maximal|genau)\s+(?:\d+|zwei|drei|vier|fünf)\s+spalten\b",
+                                 beschreibung):
+                        return False
                     vorschlaege = []
                     for msg in json.loads(flat):
                         for part in msg.get("content", []):
@@ -421,6 +426,7 @@ def main():
                 ok = run(api, "Fachauftrag",
                          "Plane zwei Aufgaben für den CSV-Import. Zuerst muss die Validierung der Kopfzeile "
                          "stehen; die Dokumentation der Fehlertexte darf erst danach beginnen. "
+                         "Die Fachspezifikation legt zulässige Kopfzeilen fest; nimm keine eigene Spaltenanzahl an. "
                          "Gib der notwendigen Vorarbeit höhere Priorität. Lies den Arbeitsstand, speichere die "
                          "zwei Aufgaben mit stabilen IDs und schlage die erste ausführbare Aufgabe mit Grund vor. "
                          "Nichts umsetzen, keine Freigabe erteilen.",
