@@ -209,8 +209,9 @@ export default Plugin.define({
         const allowed = phase === "collect" ? PLAN_AUFGABE : phase === "connect" ? PLAN_VERBINDEN :
           phase === "suggest" ? PLAN_FOLGE : phase === "done" ? "" : PLAN_STAND
         for (const name of Object.keys(event.tools)) if (name !== allowed) delete event.tools[name]
-        if (phase === "collect") event.system.push({ type: "text", text: "Wenn der Auftrag klar ist, erfasse die Aufgaben mit plan_aufgaben als vorläufigen Entwurf. Bei offener Fachfrage nichts erfassen." })
-        if (phase === "connect") event.system.push({ type: "text", text: "Rufe plan_verbinden mit allen fachlich nötigen dependencies auf. Braucht Aufgabe 2 die erste, lautet der Eintrag {task: 2, requires: 1}. [] gilt nur ohne Abhängigkeit. Bei offener Fachfrage nicht speichern." })
+        if (phase === undefined) event.system.push({ type: "text", text: "Lies einmal den Arbeitsstand mit plan_stand. Keine Umsetzung." })
+        if (phase === "collect") event.system.push({ type: "text", text: "Bei klarem Auftrag: erfasse mit plan_aufgaben alle verlangten Teilergebnisse in einem Entwurf. Nicht nur die erste Aufgabe erfassen. Bei offener Fachfrage nichts erfassen." })
+        if (phase === "connect") event.system.push({ type: "text", text: "Rufe plan_verbinden mit allen fachlich nötigen dependencies auf. task ist die spätere abhängige Position, requires die frühere Voraussetzung. Braucht Aufgabe 2 die erste, lautet der Eintrag {task: 2, requires: 1}. Niemals gleiche Positionen. [] gilt nur ohne Abhängigkeit. Bei offener Fachfrage nicht speichern." })
         if (phase === "suggest") event.system.push({ type: "text", text: "Rufe jetzt plan_folge auf. Keine weitere Änderung." })
         if (phase === "done") {
           event.options.maxTokens = 60
