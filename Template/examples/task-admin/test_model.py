@@ -26,7 +26,7 @@ from review_fixture import native_server  # noqa: E402
 ROLE = "projekt-aufgabenpflege"
 NACHWEIS_ROLE = "projekt-nachweispflege"
 PLAN_ROLE = "projekt-aufnahmeplanung"
-KLAER_ROLE = "projekt-plan"
+KLAER_ROLE = "projekt-aufnahme-klaeren"
 
 
 def read_state(path):
@@ -149,7 +149,7 @@ def main():
     parser.add_argument("--nachweisprobe", action="store_true", help="Nachweisrolle mit separat vorbereiteter Akte prüfen.")
     parser.add_argument("--archivprobe", action="store_true", help="Echte Archivierung nach separater Fixture-Abnahme prüfen.")
     parser.add_argument("--planprobe", action="store_true", help="Aus einem fachlichen Auftrag planen, ohne IDs und Revisionsnummern vorzugeben.")
-    parser.add_argument("--klaerprobe", action="store_true", help="Eine fachliche Rückfrage in der lesenden Kernrolle ohne Aktenänderung prüfen.")
+    parser.add_argument("--klaerprobe", action="store_true", help="Eine fachliche Rückfrage in der werkzeuglosen Klärungsrolle ohne Aktenänderung prüfen.")
     parser.add_argument("--statuswerkzeug", action="store_true", help="Für Fortschritt das schmale Werkzeug statt der allgemeinen Aktion verwenden.")
     parser.add_argument("--isoliert", action="store_true", help="Einen Lese- und einen Einzel-Intake-Aufruf getrennt prüfen.")
     parser.add_argument("--einzelwerkzeug", action="store_true", help="Native Einzelaufnahme mit aufgabe_anlegen testen.")
@@ -232,6 +232,12 @@ def main():
             print("HTTP-Struktur:", json.dumps(spur[vor:], ensure_ascii=False), flush=True)
             result = enough(flat) and bool(messages and messages[0].get("type") == "idle")
             if not result:
+                # Diese Probe enthält ausschließlich synthetische Eingaben.
+                for msg in messages:
+                    if msg.get("type") == "assistant":
+                        for item in msg.get("content", []):
+                            if item.get("type") == "text":
+                                print("Modelltext:", str(item.get("text", ""))[:240], flush=True)
                 def tool_events(value):
                     if isinstance(value, dict):
                         if value.get("type") == "tool":
@@ -372,8 +378,7 @@ def main():
                          "Name oder Artikelnummer. Stelle mir zuerst genau diese fachliche Rückfrage. "
                          "Lege bis zu meiner Entscheidung keine Aufgabe an und ändere nichts.",
                          offen, agent=KLAER_ROLE)
-            return result and all(not any(name.startswith(("plan_", "aufgabe", "nachweis_")) for name in row["angebot"])
-                                  for row in spur[vorher:])
+            return result and bool(spur[vorher:]) and all(not row["angebot"] for row in spur[vorher:])
 
         if args.klaerprobe:
             with native_server(binary, project, env, token) as api:

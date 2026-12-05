@@ -163,6 +163,7 @@ def main():
             "plan_stapel": (PLAN_VERBINDEN, {"dependencies": [{"task": 2, "requires": 1}]}),
             "plan_vorwaerts": (PLAN_VERBINDEN, {"dependencies": [{"task": 2, "requires": 2}]}),
             "plan_verbinden_fremd": (PLAN_VERBINDEN, {"dependencies": []}),
+            "klaerung_schreiben_erzwungen": (PLAN_VERBINDEN, {"dependencies": []}),
             "plan_fremdsitzung": (PLAN_AUFGABE, {"tasks": [
                 {"title": "Nicht beauftragt", "scope": "Nur Fixture", "check": "Test", "priority": 60},
             ]}),
@@ -224,6 +225,8 @@ def main():
                     require(offered == ({NACHWEIS_MELDEN} if name in melden else {NACHWEIS_STAND}),
                             f"{name}: falsche Nachweisphase: {offered}")
                 expected = {ROLE: admin_tools}
+                if agent == "projekt-aufnahme-klaeren":
+                    require(not offered, "Klärungsrolle hat unerwartet Werkzeuge.")
                 require(agent in {PLAN_ROLE, NACHWEIS_ROLE} or (offered == expected[agent] if agent in expected else
                         not offered.intersection(admin_tools | evidence_tools | plan_tools)),
                         f"{name}: falsche Werkzeugauswahl: {offered}")
@@ -373,6 +376,8 @@ def main():
                 require(case(api, "plan_entwurf", PLAN_ROLE, plansitzung)["draft_only"] is True
                         and engine_call("admin", {"op": "view"})["revision"] == 10,
                         "Unvollständiger Entwurf hat die Akte verändert.")
+                require("error" in case(api, "klaerung_schreiben_erzwungen", "projekt-aufnahme-klaeren"),
+                        "Klärungsrolle konnte einen Schreibaufruf erzwingen.")
                 require("error" in case(api, "plan_verbinden_fremd", PLAN_ROLE),
                         "Eine fremde Sitzung konnte den Entwurf verbinden.")
                 invalid_plan = case(api, "plan_vorwaerts", PLAN_ROLE, plansitzung)
