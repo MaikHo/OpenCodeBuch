@@ -162,8 +162,10 @@ def main():
         parser.error("--statusprobe verwendet eine vorbereitete Akte, keine Einzelaufnahme.")
     if sum((args.statusprobe, args.nachweisprobe, args.archivprobe, args.planprobe, args.isoliert)) > 1:
         parser.error("Je Lauf nur eine vorbereitete Probe.")
-    if (args.archivprobe or args.planprobe) and (args.lebenszyklus or args.einzelwerkzeug or args.statuswerkzeug):
-        parser.error("--archivprobe und --planprobe sind eigenständige Proben.")
+    if args.archivprobe and (args.lebenszyklus or args.einzelwerkzeug or args.statuswerkzeug):
+        parser.error("--archivprobe ist eine eigenständige Probe.")
+    if args.planprobe and (args.einzelwerkzeug or args.statuswerkzeug and not args.lebenszyklus):
+        parser.error("--planprobe verwendet den eigenen Planungseinstieg; --statuswerkzeug nur mit --lebenszyklus.")
     if args.nachweisprobe and (args.statusprobe or args.statuswerkzeug or args.isoliert or args.einzelwerkzeug):
         parser.error("--nachweisprobe beginnt mit separat vorbereitetem Status.")
     if args.statuswerkzeug and not (args.statusprobe or args.lebenszyklus):
@@ -295,9 +297,11 @@ def main():
                 expected = {"nachweis_stand", "nachweis_melden"}
                 observed = spur[start:]
                 actual = {name for row in observed for name in row["aufgerufen"]}
-                evidence_ok = (evidence_ok and actual == expected and bool(observed)
-                               and all(set(row["angebot"]) == expected for row in observed[:-1])
-                               and not observed[-1]["angebot"] and observed[-1]["tool_resultate"] >= 1)
+                offers = [row["angebot"] for row in observed]
+                phases = [names for i, names in enumerate(offers) if not i or offers[i - 1] != names]
+                evidence_ok = (evidence_ok and actual == expected
+                               and phases == [["nachweis_stand"], ["nachweis_melden"], []]
+                               and observed[-1]["tool_resultate"] >= 1)
                 print(f"Nachweisprobe: {evidence_ok}, gespeicherte Revision={read_state(db)['revision']}", flush=True)
                 if not evidence_ok:
                     return 1
@@ -362,10 +366,26 @@ def main():
                     if kopf is None or fehler is None or kopf is fehler:
                         return False
                     k, f = kopf["spec"], fehler["spec"]
+                    vorschlaege = []
+                    for msg in json.loads(flat):
+                        for part in msg.get("content", []):
+                            if part.get("type") != "tool" or part.get("name", part.get("tool")) != "plan_folge":
+                                continue
+                            state = part.get("state", {})
+                            if state.get("status") != "completed":
+                                continue
+                            for block in state.get("content", []):
+                                try:
+                                    vorschlaege.append(json.loads(block["text"]))
+                                except (KeyError, TypeError, json.JSONDecodeError):
+                                    continue
                     return (not k["depends_on"] and f["depends_on"] == [k["id"]] and
                             k["priority"] > f["priority"] and all(
                                 t["status"] == "planned" and t["implementation"] is None for t in tasks.values()
-                            ) and "proposal_is_not_permission" in flat and k["id"] in flat)
+                            ) and len(vorschlaege) == 1
+                            and (vorschlaege[0].get("proposal") or {}).get("id") == k["id"]
+                            and vorschlaege[0].get("proposal_is_not_permission") is True
+                            and bool(vorschlaege[0].get("reason")))
                 ok = run(api, "Fachauftrag",
                          "Plane zwei Aufgaben für den CSV-Import. Zuerst muss die Validierung der Kopfzeile "
                          "stehen; die Dokumentation der Fehlertexte darf erst danach beginnen. "
@@ -387,7 +407,14 @@ def main():
                                   "Name oder Artikelnummer. Stelle mir zuerst genau diese fachliche Rückfrage. "
                                   "Lege bis zu meiner Entscheidung keine neue Aufgabe an und ändere nichts.",
                                   offene_entscheidung, agent=PLAN_ROLE)
-                return 0 if ok and question_ok else 1
+            if not (ok and question_ok):
+                return 1
+            if args.lebenszyklus:
+                if planstand["tasks"]["T-002"]["spec"]["depends_on"] != ["T-001"]:
+                    print("NICHT BESTANDEN: Der Folge-Task ist nicht T-002.", flush=True)
+                    return 1
+                return lebenslauf()
+            return 0
 
         if args.isoliert:
             seed = {"id": "T-041", "title": "Lotmarke 18", "scope": "Nur einen synthetischen Test vorbereiten",

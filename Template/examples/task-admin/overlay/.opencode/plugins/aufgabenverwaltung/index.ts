@@ -174,6 +174,12 @@ export default Plugin.define({
       quittiert.delete(session)
       return false
     }
+    function offenerNachweis(session: string) {
+      const current = nachweisStand.get(session)
+      if (current && current.expires > Date.now()) return current
+      nachweisStand.delete(session)
+      return undefined
+    }
     await ctx.session.hook("prompt", (event) => {
       const session = String(event.sessionID)
       quittiert.delete(session)
@@ -185,7 +191,7 @@ export default Plugin.define({
         const phase = planState(session)?.phase
         const allowed = phase === "collect" ? PLAN_AUFGABE : phase === "suggest" ? PLAN_FOLGE : phase === "done" ? "" : PLAN_STAND
         for (const name of Object.keys(event.tools)) if (name !== allowed) delete event.tools[name]
-        if (phase === "collect") event.system.push({ type: "text", text: "Wenn der Auftrag klar ist, speichere alle neuen Aufgaben in genau einem plan_aufgaben-Aufruf. after verweist auf Positionen früherer Aufgaben im selben Stapel, beginnend bei 1. Bei offener Fachfrage nichts speichern." })
+        if (phase === "collect") event.system.push({ type: "text", text: "Wenn der Auftrag klar ist, speichere alle neuen Aufgaben in genau einem plan_aufgaben-Aufruf. Aufgabe 1 hat after=[]. Braucht Aufgabe 2 die erste, hat sie after=[1]. Keine Aufgabe verweist auf sich selbst. Bei offener Fachfrage nichts speichern." })
         if (phase === "suggest") event.system.push({ type: "text", text: "Rufe jetzt plan_folge auf. Keine weitere Änderung." })
         if (phase === "done") {
           event.options.maxTokens = 60
@@ -193,10 +199,14 @@ export default Plugin.define({
         }
         return
       }
-      if (String(event.agent) !== NACHWEIS_ROLE || !istQuittiert(session)) return
-      for (const name of Object.keys(event.tools)) delete event.tools[name]
-      event.options.maxTokens = 24
-      event.system.push({ type: "text", text: "Der Prüfnachweis wurde gespeichert. Bestätige dies in einem kurzen Satz. Keine weitere Aktion." })
+      if (String(event.agent) !== NACHWEIS_ROLE) return
+      const abgeschlossen = istQuittiert(session)
+      const allowed = abgeschlossen ? "" : offenerNachweis(session) ? NACHWEIS_MELDEN : NACHWEIS_STAND
+      for (const name of Object.keys(event.tools)) if (name !== allowed) delete event.tools[name]
+      if (abgeschlossen) {
+        event.options.maxTokens = 24
+        event.system.push({ type: "text", text: "Der Prüfnachweis wurde gespeichert. Bestätige dies in einem kurzen Satz. Keine weitere Aktion." })
+      }
     })
     await ctx.tool.transform((editor) => {
       editor.add({
@@ -335,7 +345,8 @@ export default Plugin.define({
             const { after, ...spec } = entry
             if (Object.hasOwn(spec, "id") || Object.hasOwn(spec, "depends_on") || !Array.isArray(after) ||
                 after.some((n) => !Number.isInteger(n) || n < 1 || n > index)) {
-              throw new Error("after muss auf frühere Positionen im Stapel verweisen.")
+              throw new Error(index === 0 ? "Aufgabe 1 muss after=[] haben." :
+                `Aufgabe ${index + 1}: after darf nur Positionen 1 bis ${index} enthalten.`)
             }
             return { ...spec, id: idAt(index), depends_on: after.map((n) => idAt(n - 1)) }
           })
@@ -425,9 +436,8 @@ export default Plugin.define({
             action: NACHWEIS_MELDEN, resources: ["evidence"], save: [],
           })
           const session = String(call.sessionID)
-          const stand = nachweisStand.get(session)
-          if (!stand || stand.expires <= Date.now()) {
-            nachweisStand.delete(session)
+          const stand = offenerNachweis(session)
+          if (!stand) {
             throw new Error("Zuerst den Task mit nachweis_stand in dieser Sitzung lesen.")
           }
           const q = query({ note: "Prüfnachweis gemeldet.", ...fieldsFromModel,

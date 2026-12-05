@@ -217,8 +217,12 @@ def main():
                         "plan_nachweis_erzwungen": PLAN_FOLGE,
                     }
                     require(offered == {plan_expected[name]}, f"{name}: falsche Planungsphase: {offered}")
-                expected = {ROLE: admin_tools, NACHWEIS_ROLE: evidence_tools}
-                require(agent == PLAN_ROLE or (offered == expected[agent] if agent in expected else
+                if agent == NACHWEIS_ROLE:
+                    melden = {"keine_nachweise", "nachweis_status_erzwungen", "nachweis_stale", "nachweis"}
+                    require(offered == ({NACHWEIS_MELDEN} if name in melden else {NACHWEIS_STAND}),
+                            f"{name}: falsche Nachweisphase: {offered}")
+                expected = {ROLE: admin_tools}
+                require(agent in {PLAN_ROLE, NACHWEIS_ROLE} or (offered == expected[agent] if agent in expected else
                         not offered.intersection(admin_tools | evidence_tools | plan_tools)),
                         f"{name}: falsche Werkzeugauswahl: {offered}")
                 print(f"PASS {name}: Rolle={agent}, Werkzeugangebot={','.join(sorted(offered))}")
@@ -309,7 +313,7 @@ def main():
                 require("Stand hat sich geändert" in stale.get("error", ""),
                         "Veralteter gelesener Stand wurde nicht durch die Revisionsprüfung abgewiesen.")
                 fremd = case(api, "nachweis_fremde_sitzung", NACHWEIS_ROLE)
-                require("in dieser Sitzung lesen" in json.dumps(fremd, ensure_ascii=False),
+                require("error" in fremd,
                         "Gelesener Stand war aus einer zweiten Sitzung nutzbar.")
                 for name in ("nachweis_fremdrolle", "nachweis_sammel_in_pflege"):
                     require("error" in case(api, name, ROLE), f"{name}: Nachweis außerhalb der Nachweisrolle")
@@ -324,7 +328,7 @@ def main():
                         f"Quittungsgrenze unerwartet: {len(receipt_requests)} Anfragen, "
                         f"{len(end_request.get('tools', []))} Werkzeuge, {end_limit} Tokens.")
                 wieder = case(api, "nachweis_wiederverwendung", NACHWEIS_ROLE, nachweissitzung)
-                require("in dieser Sitzung lesen" in json.dumps(wieder, ensure_ascii=False),
+                require("error" in wieder and engine_call("admin", {"op": "view", "id": "T-001"})["revision"] == 7,
                         "Lesegebundener Stand war wiederverwendbar.")
                 for_accept = engine_call("admin", {"op": "view", "id": "T-001"})
                 require(for_accept["revision"] == 7 and len(for_accept["task"]["evidence"]) == 1
@@ -364,7 +368,8 @@ def main():
                 plansitzung = neue_sitzung(api, "Planung aus zwei Aufgaben", PLAN_ROLE)
                 require(case(api, "plan_stand", PLAN_ROLE, plansitzung)["revision"] == 10, "Planstand fehlt")
                 require("error" in case(api, "plan_fremdsitzung", PLAN_ROLE), "Fremde Plansitzung konnte schreiben.")
-                require("error" in case(api, "plan_vorwaerts", PLAN_ROLE, plansitzung)
+                invalid_plan = case(api, "plan_vorwaerts", PLAN_ROLE, plansitzung)
+                require("Aufgabe 1 muss after=[] haben." in json.dumps(invalid_plan, ensure_ascii=False)
                         and engine_call("admin", {"op": "view"})["revision"] == 10,
                         "Ungültige Abhängigkeit veränderte die Akte.")
                 require(case(api, "plan_stapel", PLAN_ROLE, plansitzung) == {"added": ["T-052", "T-053"], "revision": 11},
