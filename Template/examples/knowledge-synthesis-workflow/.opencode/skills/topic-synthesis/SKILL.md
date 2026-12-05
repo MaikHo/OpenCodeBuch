@@ -1,7 +1,7 @@
 ---
 name: topic-synthesis
 description: Führt für genau ein Dokumentationsthema relevante Informationen aus bereits klassifizierten Quellen zusammen und ergänzt das bestehende Kapitel inkrementell.
-compatibility: OpenCode project skill
+compatibility: Projekt-Skill für OpenCode
 ---
 
 # Ein Thema konsolidieren

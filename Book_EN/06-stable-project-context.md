@@ -1,102 +1,24 @@
 # 6. Stable Project Context
 
-Project knowledge should not have to be rediscovered from source code every time.
+Put the project goal, relevant entry points, technical constraints, and sources in `.project/context.md`. Short and evidenced is better than exhaustive and speculative. A compact architectural fingerprint can explain scope and dependencies, but should not become an automatically maintained parallel artifact.
 
-That is what `.project/` is for.
+Use four terms for provenance:
 
-## Stable knowledge
+- **observed**: visible in source, a build file, or a documented interface.
+- **decided**: a decision with evidence, not an inferred motivation.
+- **unknown**: the rationale is missing.
+- **conflict**: credible sources disagree; name both.
 
-The most important files are:
+Example: `Importer.cs` calls an adapter (**observed**); why no queue is used remains **unknown**. An ADR may separately establish intent. An architecture change based on an old diagram is not a side effect of a bug fix. Mutable step information belongs in [the work record](18-persistent-work-state.md).
 
-```text
-.project/projekt.md
-.project/architecture.md
-.project/entscheidungen.md
-.project/tech.md
-.project/tasks.md
-.project/bugs.md
-.project/context/repository.md
-.project/context/architecture-fingerprint.yaml
-```
+## When a Context Index Helps
 
-The filenames stay as they are in the template. They are part of the actual workflow structure, even in this English book.
+One file is enough for smaller projects. For independently maintained domains, `.project/context.md` can be a short index of optional `.project/context/<domain>.md` modules. Read only modules and original evidence relevant to the question; do not make an entire directory automatic instructions. Keep the work record separate.
 
-### `projekt.md`
+The [reproducible context experiment](../maintainer/design-09-kontext.md) compared a complete read against two focused queries: the synthetic large project used 44–46% fewer UTF-8 content bytes despite reading more files. That is not a token or model-quality claim. Two independent OpenCode sessions demonstrated selected native reads and resumption without prior chat; the fixture specified the selections rather than measuring an actual model choosing them.
 
-Describes the purpose, boundaries and domain scope of the project.
+## A small, evidenced context profile
 
-### `architecture.md`
+For the importer in [chapter 8](08-small-steps-spec-plan-step.md), one paragraph is enough: it imports lines, the entry is `importer.py#import_rows`, and the reference is a reproducible three-line test. **Observed:** the test establishes order and warning count for this sample. **Unknown:** it does not tell us whether the real application ignores empty lines for the same reason. In a larger project, provenance and storage might warrant separate modules; navigation should point at files, not synchronized copies of those facts.
 
-Contains the more detailed technical architecture and its relationships.
-
-### `entscheidungen.md`
-
-This is where real decisions belong, including their rationale and source.
-
-Not this:
-
-```text
-This was probably done for performance reasons.
-```
-
-If the reason is unknown, then it is unknown.
-
-### `tech.md`
-
-Contains technologies, runtime, important tools and technical constraints.
-
-### `repository.md`
-
-Contains the compact technical inventory of the existing repository.
-
-## Architecture fingerprint
-
-The file:
-
-```text
-.project/context/architecture-fingerprint.yaml
-```
-
-is not a second architecture document.
-
-It is a small navigation map for agents:
-
-```yaml
-architecture:
-  style: "<architecture style>"
-  entrypoints:
-    - "<entry point>"
-  modules:
-    - "<module>"
-  boundaries:
-    - "<important boundary>"
-```
-
-That means an agent does not have to reconstruct the complete architecture for every small task.
-
-## Observed is not the same as decided
-
-Architecture knowledge is separated into four states:
-
-```text
-Observed
-Decided
-Unknown
-Conflict
-```
-
-**Observed** means: I can prove this from the repository.
-
-**Decided** means: There is a documented decision and source for it.
-
-**Unknown** means: The reason is not documented.
-
-**Conflict** means: Two sources contradict each other. In that case, the more convenient version is not simply chosen.
-
-This distinction matters especially in older projects. Code shows **what** was done. It does not automatically explain **why** it was done that way.
-
-## Maintenance instead of a documentation graveyard
-
-Project context should contain current knowledge, not every intermediate state from the last three years.
-
-Completed work belongs in checkpoints, plans, Git and the changelog. Stable knowledge stays in the project context.
+Keep a contradiction visible: “An ADR says to filter before persistence; configuration shows filtering on the client.” Link both locations and their revisions rather than assuming a document is correct because of its name. Update the module that describes the finding, not a second architecture fingerprint containing the same material.

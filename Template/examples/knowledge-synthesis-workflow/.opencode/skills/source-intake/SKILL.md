@@ -1,7 +1,7 @@
 ---
 name: source-intake
 description: Nimmt genau eine neue Wissensquelle auf, validiert sie und ordnet relevante Bereiche Themen zu, ohne die Zieldokumentation zu verändern.
-compatibility: OpenCode project skill
+compatibility: Projekt-Skill für OpenCode
 ---
 
 # Neue Quelle aufnehmen

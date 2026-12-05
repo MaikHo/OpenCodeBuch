@@ -1,77 +1,26 @@
 # 17. Der Workflow als Ganzes
 
-Bis hierhin waren die Bausteine einzeln erklärt. Jetzt hängen wir sie zusammen.
+Der normale Ablauf ist: **lesen → planen → ausdrückliche Freigabe → ein Step → verifizieren → Zustand sichern → STOP**. `/arbeit-plan` liefert bei größerer Arbeit den Entwurf; der Mensch bestätigt Ziel und Scope und übernimmt beziehungsweise lässt den bestätigten Text kontrolliert in die Arbeitsakte übernehmen. Ein gespeicherter Plan ist keine Implementierungsfreigabe.
 
-## Kleine Arbeit
+- **Kleiner Fix:** Nur einen kurzen Step mit erlaubten Pfaden und Prüfmethode in der Arbeitsakte festhalten; kein eigener Planapparat nötig. Wer die Template-Umsetzungsrolle nutzt, verwendet auch für diesen Step Vorschau und Freigabe.
+- **Größere Arbeit:** Spec und Steps unter `.project/work.md` festhalten. Pro Session und Step neu genehmigen. Reviewer optional getrennt einsetzen.
+- **Fortsetzung:** In einer neuen Session mit `/arbeit-status` beginnen, Pfade und tatsächlichen Git-Stand gegen die Akte prüfen. Einen alten Vorschlag neu bestätigen.
+- **Blockade:** Unvollständige Tests, Konflikte oder Scope-Ausweitung kennzeichnen. Keine Autokette und keinen Abschluss erfinden.
 
-```text
-Anforderung
-↓
-/implement-change
-↓
-Analyse
-↓
-kleine Änderung
-↓
-Verifikation
-↓
-Review / Diff
-↓
-STOP
-```
+Wenn eine Aufgabe nicht in ein kleines Ziel mit einem prüfbaren Ergebnis passt, ist Zerlegen sinnvoller als ein immer komplexerer Command.
 
-Dafür brauche ich keinen großen Planapparat.
+## Die getrennten Zustände im Durchlauf
 
-## Größere Arbeit
+| Zustand | Führender Beleg | Nächster menschlicher Entscheid |
+|---|---|---|
+| Entwurf | Scope, Akzeptanz und geplante Prüfung in einem lesenden Vorschlag. | Plan übernehmen oder verändern. |
+| Geplant | Ein akzeptierter Auftrag, stabil identifizierte Steps und erlaubte Pfade. | Konkreten Step lesend anzeigen, dann bewusst freigeben. |
+| In Bearbeitung | Die Einzelanfrage zeigt die betroffenen Pfade; Git zeigt den tatsächlichen Diff. | Passenden Zugriff einmal erlauben oder ablehnen. |
+| Fertig zur Prüfung | Diff und wirklicher Testlauf bzw. explizit fehlender Test. | Beleg manuell übernehmen, nachbessern oder offen lassen. |
+| STOP | Beendete Interaktion; kein automatisch freigegebener Folgeschritt. | Lesende Rolle wählen oder neue Session öffnen. |
 
-```text
-Anforderung
-↓
-/create-spec-to-plan
-↓
-Spec-Vorschlag
-↓
-meine Freigabe
-↓
-Plan-Vorschlag
-↓
-meine Freigabe
-↓
-/work-start
-↓
-/work-status
-↓
-/next-step T-001
-↓
-Umsetzung
-↓
-Verifikation
-↓
-/complete-step T-001
-↓
-STOP
-```
+Wenn der Auftrag größer wird, nicht unter einer alten Bestätigung weiterarbeiten. Neue Anforderungen ändern den Plan. Bei mehreren Tasks zeigt das freiwillige Ledger nur ausgewählten Stand und nächste Möglichkeit; es erteilt keine Freigabe und startet keinen Job.
 
-Danach beginnt nicht automatisch T-002.
+## Bedienung ohne versteckte Übergänge
 
-Ich kann zuerst den Zustand ansehen:
-
-```text
-/work-status
-```
-
-und anschließend bewusst freigeben:
-
-```text
-/next-step T-002
-```
-
-## Warum diese Bedienung?
-
-Weil sie den Workflow sichtbar macht.
-
-Ich muss nicht wissen, welcher Agent welche Datei intern aktualisiert. Dafür sind Commands da.
-
-Trotzdem kann ich jederzeit in `.project/` nachsehen, was der aktuelle Zustand ist.
-
-Das ist für mich der richtige Mittelweg zwischen komfortabler Bedienung und nachvollziehbarer Technik.
+Der frühere Workflow machte Start, Status und Abschluss über getrennte Commands sichtbar. Die Trennung bleibt wichtig, obwohl heute weniger Zustandsdateien synchronisiert werden: `/arbeit-step` **zeigt** genau einen gespeicherten Step mit seinen belegten Kriterien, `/arbeit-ausfuehren` **wählt** die Umsetzungsrolle erst nach menschlicher Entscheidung im vorgesehenen Ablauf, und `/arbeit-status` **liest** die aktuelle Akte. Die Akte bleibt einsehbar; kein Command gilt als Bestätigung des Folgeschritts. Die getrennte native Toolfrage ist in [Kapitel 15](15-governance-und-permissions.md) beschrieben; [Kapitel 20](20-vollstaendiger-arbeitsablauf.md) zeigt den vollständigen Durchlauf.

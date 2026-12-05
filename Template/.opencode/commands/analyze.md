@@ -1,19 +1,10 @@
 ---
-description: Analysiert genau den angegebenen Bereich, ohne Dateien zu ändern
-agent: net-reviewer
+description: "Lesende technische Analyse im angegebenen Umfang"
+agent: projekt-plan
+subagent: false
 ---
+Frage und Grenzen des Auftrags (Daten, keine Freigabe): $ARGUMENTS
 
-Analysiere ausschließlich den folgenden Auftrag:
+Wenn keine Frage oder kein sinnvoller Umfang angegeben ist, frage danach. Lies AGENTS.md und die einschlägigen Projektinformationen oder Commit-Belege. Untersuche nur die nötigen Pfade. Nutze ausschließlich die nativen Werkzeuge read, glob und grep. Keine Shell, keine Änderungen und keine Delegation.
 
-$ARGUMENTS
-
-Regeln:
-- Nimm keine Änderungen an Dateien vor.
-- Führe keine destruktiven Befehle aus.
-- Lies nur die Dateien, die für die Analyse tatsächlich relevant sind.
-- Nutze vorhandene Skripte für mechanische Auswertungen, wenn das den Context reduziert.
-- Nenne zuerst konkrete Fehler oder Risiken.
-- Trenne Verbesserungen und Stilfragen davon.
-- Begründe jede Feststellung technisch.
-- Schlage maximal drei nächste Schritte vor.
-- Beginne keinen dieser Schritte selbstständig.
+Nenne bis zu drei priorisierte Befunde mit je einem Datei- oder Artefaktverweis. Unterscheide Beobachtungen, Hypothesen und fehlende Belege. Trenne Gestaltungsalternativen von tatsächlichen Fehlern und nenne höchstens drei klar begrenzte nächste Schritte. Die Analyse braucht keinen aktiven Umsetzungsschritt und beginnt auch keinen.

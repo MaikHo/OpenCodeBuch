@@ -23,3 +23,5 @@
 20. [Vollständiger Arbeitsablauf](20-vollstaendiger-arbeitsablauf.md)
 21. [Wissensquellen kontrolliert einarbeiten](21-wissensquellen.md)
 22. [FeatherSpec als Ideengeber](22-featherspec.md)
+23. [Tool Calling, Custom Tools, MCP und Plugins](23-tools-mcp-plugins.md)
+24. [Labor: Fähigkeiten und Workflow abnehmen](24-labor-und-technische-abnahme.md)

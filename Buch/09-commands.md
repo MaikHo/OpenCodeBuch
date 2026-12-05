@@ -1,76 +1,30 @@
 # 9. Commands – die Bedienoberfläche
 
-Commands sorgen dafür, dass ich wiederkehrende Abläufe nicht jedes Mal neu formulieren muss.
+Ein Custom Command ist ein benannter Prompt aus `.opencode/commands/`, kein Shell-Alias und keine Freigabe. Markdown liefert den Prompt, YAML-Metadaten wählen gegebenenfalls den Agenten. `$ARGUMENTS` setzt den eingegebenen Text ein; er bleibt Eingabe, keine zusätzliche Autorisierung.
 
-Sie liegen unter:
+| Command | Zweck | Was er nicht tut |
+|---|---|---|
+| `/repo-inventory [Scope]` | Unbekanntes Repository lesend und anhand von Dateien erfassen. | Keinen Build ausführen oder Arbeitsstand ändern. |
+| `/readme-draft [Zielgruppe]` | Technischen README-Vorschlag aus Belegen formulieren. | Keine Dateien ändern oder ungeprüfte Befehle erfinden. |
+| `/arbeit-plan` | Ziel, Akzeptanzkriterien und Steps vorschlagen. | Nicht implementieren. |
+| `/arbeit-status` | Die Arbeitsakte lesen, Belege und Blocker berichten. | Nicht automatisch fortsetzen. |
+| `/arbeit-step T-001` | Step, Scope und Prüfkriterium lesend anzeigen. | Nicht freigeben oder umsetzen. |
+| `/arbeit-ausfuehren T-001` | Den zuvor geprüften Step bewusst freigeben und die Rolle wechseln. | Keine Tool-Freigaben vorwegnehmen oder Arbeitsakte/Shell erlauben. |
+| `/arbeit-review` | Einen lesenden Review-Subagenten mit Diff und Prüfbelegen beauftragen. | Nicht reparieren, committen oder mergen. |
 
-```text
-.opencode/commands/
-```
+Benannte Abläufe reduzieren Bedienfehler. Zu viele Commands mit fast derselben Bedeutung verschieben dagegen Komplexität in die Bedienoberfläche. Keine Shell-Substitution für erforderliche Vorbedingungen der Kern-Commands: zuerst lesen, erwartetes Verhalten darlegen, bei Bedarf gezielt ein geprüftes Werkzeug aufrufen. [Native Command-Felder](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/commands.mdx) zeigen unter anderem `agent` und `subagent` (`subtask` ist der alte Alias).
 
-Das Template enthält aktuell diese Commands:
+Für eigenständige Lesearbeit gibt es zusätzlich `/analyze` (abgegrenzte Befunde), `/bug-dataflow` (Symptom entlang eines belegten Pfads), `/project-context` (belegter Kontextentwurf), `/git-checkpoint` (bereitgestellte Git-Evidenz) und `/arbeit-abschluss` (Akzeptanz und tatsächlichen Nachweis prüfen). Diese Befehle brauchen keinen neuen Staatstyp und führen weder Shell noch Abschlussmutationen aus. Für das freiwillige Ledger schließt der Mensch über dessen ausdrücklich schreibenden CLI-Schritt ab; der lesende Command dupliziert keinen Status.
 
-| Command | Aufgabe |
-|---|---|
-| `/help-workflow` | Bedienungsfrage zum Workflow beantworten |
-| `/work-status` | aktuellen Arbeitszustand anzeigen |
-| `/repo-inventory` | Repository grob inventarisieren |
-| `/project-context` | relevanten Projektkontext ermitteln |
-| `/analyze` | eine Aufgabe analysieren, ohne direkt zu ändern |
-| `/structure-work` | eine größere Arbeit strukturieren |
-| `/create-spec-to-plan` | größere .NET-Änderung als Spec und danach als Plan vorbereiten |
-| `/work-start` | eine freigegebene geplante Arbeit aktivieren |
-| `/next-step T-xxx` | genau einen .NET-Step ausdrücklich freigeben |
-| `/complete-step T-xxx` | abgeschlossenen Step in `.project/` synchronisieren |
-| `/work-continue` | vorhandenen Zustand rekonstruieren, aber nichts implizit freigeben |
-| `/work-finish` | eine abgeschlossene Work-Session sauber beenden |
-| `/context-compact` | Übergabe für einen Context-Wechsel vorbereiten |
-| `/implement-change` | kleine .NET-Änderung ohne vollständigen Spec-/Plan-Ablauf bearbeiten |
-| `/review-step` | einen Änderungsschritt prüfen |
-| `/git-checkpoint` | Git-Diff und Umfang eines Steps prüfen |
-| `/update-context` | stabilen Projektkontext gezielt aktualisieren |
-| `/readme-draft` | README-Entwurf aus dem Repository erstellen |
-| `/bug-dataflow` | Datenfluss eines Fehlers analysieren |
-| `/review-dotnet` | .NET-spezifische Review-Unterstützung |
+**Vertrauensgrenze:** V2.4.4 verarbeitet die expandierte Slash-Eingabe vor dem Agenten. Dazu gehört die Auswertung von Shell-Blöcken, auch wenn ein Command-Schreibschutz später Tool-Aufrufe abweist. In Slash-Zeilen nur selbst geschriebene kurze Angaben einsetzen; fremde Diff-, Log-, Issue- oder JSON-Texte als gewöhnliche Nachricht oder gezielt bereitgestellte Datei behandeln. [Versionsbezogener Quellcode](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/config/plugin/command.ts#L168-L224).
 
-## Der wichtigste Bedienablauf
+## Ein alter Ablauf, drei getrennte Entscheidungen
 
-Vor einem Step kann ich zuerst nachsehen:
+| Bisher auf Main | Heutiger Ersatz | Was sich bewusst geändert hat |
+|---|---|---|
+| `/work-status`, `/work-continue` | `/arbeit-status` in einer frischen Session | Fortsetzen bedeutet zuerst Zustand lesen, nicht den nächsten Step auslösen. |
+| `/next-step T-003` | Erst `/arbeit-step T-003`, dann nach passender Vorschau `/arbeit-ausfuehren T-003` | Vorschau und Ausführung sind verschiedene Rollen. Der zweite Aufruf ersetzt weder den menschlichen Blick auf den Scope noch die einzelne native Toolentscheidung. |
+| `/complete-step`, `/work-finish` | Mensch pflegt die Arbeitsakte; `/arbeit-abschluss` prüft Akzeptanz und Nachweis lesend | Kein Agent synchronisiert mehrere Kopien; fehlender Nachweis bleibt offen. |
+| `/context-compact` | Persistente Übergabe und native Chat-Kompaktierung getrennt verwenden | Chat-Kompression darf keine Akte, Entscheidung oder Freigabe ersetzen. |
 
-```text
-/work-status
-```
-
-Beispielausgabe:
-
-```text
-Aktueller / nächster Step: T-003
-```
-
-Diesen Step gebe ich bewusst frei:
-
-```text
-/next-step T-003
-```
-
-Nach Umsetzung und Verifikation wird der persistente Zustand synchronisiert:
-
-```text
-/complete-step T-003
-```
-
-Wichtig:
-
-```text
-/next-step
-```
-
-ohne Step-ID startet keinen Step.
-
-Ein in `current.yaml` gespeicherter `next_step` ist Arbeitszustand und keine Freigabe.
-
-## Command ist nicht Agent
-
-Ein Command beschreibt den Ablauf, ein Agent die Rolle, die ihn ausführt.
-
-Dadurch kann beispielsweise ein schreibender Step mit `net-coder` laufen, während die Synchronisation von `.project/` durch `workflow-syncer` erfolgt.
+Eine leere, falsche oder abweichende ID ist keine Erlaubnis. Das ist eine Arbeitsregel, keine serverseitige Prüfung der früheren Vorschau; siehe [Kapitel 15](15-governance-und-permissions.md). Für den optionalen Ledger-Modus [`/arbeit-ledger`](../Template/examples/task-ledger/README.md) ohne Argumente starten und die kompakte Projektion als normale Folgechatnachricht übergeben. Vollständige Herkunft und Prüfnachweis je Command stehen in der [Alt-Neu-Matrix](../maintainer/audit-06-commands.md).

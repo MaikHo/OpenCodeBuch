@@ -1,0 +1,10 @@
+{
+  "work_id": "DEMO-S",
+  "baseline": "synthetischer Stand S1",
+  "goal": "UTF-8-Export für Unicode-Dateinamen prüfen",
+  "scope": "src/export.py, tests/test_export.py",
+  "next_step": "T-002",
+  "acceptance": "Export mit Umlaut im Dateinamen; UTF-8-Inhalt unverändert",
+  "last_evidence": "T-001: Unicode-Regressionstest vorgeschlagen; nicht ausgeführt",
+  "authorization": "none"
+}

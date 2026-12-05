@@ -23,3 +23,5 @@
 20. [Complete Workflow](20-complete-workflow.md)
 21. [Working with Knowledge Sources in a Controlled Way](21-working-with-knowledge-sources.md)
 22. [FeatherSpec as a Source of Ideas](22-featherspec.md)
+23. [Tool Calling, Custom Tools, MCP, and Plugins](23-tools-mcp-plugins.md)
+24. [Lab: Technical and Workflow Acceptance](24-lab-and-technical-acceptance.md)

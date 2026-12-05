@@ -1,7 +1,7 @@
 ---
 name: source-finalization
 description: Prüft, ob eine klassifizierte Quelle vollständig verarbeitet wurde, aktualisiert den Status und schlägt die Archivierung vor.
-compatibility: OpenCode project skill
+compatibility: Projekt-Skill für OpenCode
 ---
 
 # Quelle abschließen

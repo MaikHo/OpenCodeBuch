@@ -1,0 +1,3 @@
+# S-02 · Synthetischer Konfigurationsauszug, Stand L7
+ranking = lexical_reference
+visibility_filter = ui_only

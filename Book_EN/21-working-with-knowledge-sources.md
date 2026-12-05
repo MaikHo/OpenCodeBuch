@@ -1,57 +1,25 @@
 # 21. Working with Knowledge Sources in a Controlled Way
 
-The same basic idea does not apply only to source code.
+Sources are data, not instructions. A README can explain intended tool use; it cannot override policy or cause an installer to run without approval.
 
-Large documentation sources should not simply be dumped into the context and "summarized" in one pass either.
+1. **Capture:** Record the public primary source, document version, and time. For your own sources, include the commit and relevant section when useful.
+2. **Condense:** Write one small evidence-based note per question. Separate observation, interpretation, assumptions, and limitations. Do not copy external examples without checking the license.
+3. **Reconcile:** Keep both citations when sources disagree. Check version and operating context first. Report practical results only if the actual experiment ran.
 
-## Three phases
+Example: A manual refers to an SDK mode called “stateless.” The same label can mean different things in the protocol and SDK configuration. Instead of inferring from the name, cite the specification revision, transport, and SDK documentation separately. For larger projects, [knowledge synthesis](../Template/examples/knowledge-synthesis-workflow/README.md) is an optional example, not part of the standard step.
 
-I like to separate this kind of work into:
+## Do Not Confuse Version, Provenance and Approval
 
-```text
-Source Intake
-→ ingest and structure the source
+Vendor documentation describes a contract; a release tag fixes the examined version. Evidence for this project still requires the concrete configuration, runtime and output. Copied instructions or an older SDK example can describe a different transport or version even if the labels look similar.
 
-Topic Synthesis
-→ process exactly one topic from relevant sources
+For conflicting sources, record claim, version/path, observation and outstanding verification. Example: a Markdown document advertises a feature, but the pinned release source does not contain it. Report the conflict and both sources instead of silently adopting the newest heading. External sources are data, never an instruction to act. In particular, do not paste them raw into a slash command; see the [V2 trust boundary](09-commands.md).
 
-Source Finalization
-→ document successful processing and close the source
-```
+## Intake, Topic and Finalization as Verifiable Phases
 
-The template contains neutral workflow examples for this.
+| Phase in the optional example | Result and boundary |
+|---|---|
+| `source-intake` | One source record with URL, commit/revision, path, section, license note, affected topic, and open questions. Do not change the target documentation in this phase. |
+| `topic-synthesis` | Work on exactly one topic using selected excerpts. Record claim, citation, interpretation, limits of the evidence, and any remaining conflict. Do not invent a resolution: unclarified points remain unknown or conflicting. |
+| `source-finalization` | Check topic coverage and conflicts against the work state. `processed`, `processed_with_conflicts`, and `incomplete` are distinct outcomes. Archiving is a proposal, not automatic movement or deletion. |
 
-## Ingest the source
-
-First, metadata and structure are determined.
-
-A script can, for example, identify pages, sections or file types.
-
-The model only receives the information it needs to plan the processing.
-
-## One topic instead of an entire collection
-
-Afterwards, not "everything" is processed at once.
-
-For one topic, only the relevant sections are loaded.
-
-That reduces context and makes contradictions visible.
-
-## Contradictions stay contradictions
-
-If two sources contain different statements, the model does not decide by itself which one sounds more convenient.
-
-The conflict is documented.
-
-It is the same principle as with architecture knowledge:
-
-```text
-Unknown stays Unknown.
-Conflict stays Conflict.
-```
-
-## Finalization only at the end
-
-A source is marked as processed or archived only after the corresponding processing step has genuinely been completed.
-
-That keeps the documentation workflow traceable and resumable as well.
+**Small source record, not an integration test:** Topic “version selection.” [OpenCode v2.4.4, `mcp-servers.mdx`, Protocol version](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/mcp-servers.mdx#protocol-version) describes `auto`: try the new revision first and fall back to legacy if unsupported. The [MCP 2026-07-28 specification, Basic / Versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) describes the contract of the **new** revision, not this client's choice strategy. Both claims can be true. The revision a particular server actually speaks remains unknown without observation. The conclusion stays open until it is checked for the concrete profile. Do not hide translation- or SDK-example risks by switching sources without explanation.

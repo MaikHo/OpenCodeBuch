@@ -1,68 +1,22 @@
 # 11. Skills – Wissen bei Bedarf laden
 
-Ein Skill ist wiederverwendbares Arbeitswissen.
+Skills sind wiederverwendbare Aufgabenanleitungen, die bei Bedarf geladen werden. Eine kurze Beschreibung hilft der Auswahl; die ausführliche Anweisung lebt in `.opencode/skills/<id>/SKILL.md`. Sie erweitert Wissen, nicht Rechte. OpenCode sucht auch in zusätzlichen globalen und kompatiblen Verzeichnissen. Prüfe deshalb, was in deiner Umgebung tatsächlich gefunden wird.
 
-Er liegt unter:
+- `step-workflow`: Scope, Freigabe, Umsetzung, Prüfbeleg und Halt am Ende eines Steps.
+- `review-evidence`: Anforderungen, Diff und tatsächlich vorhandene Prüfbelege vergleichen. Fehlendes ausdrücklich markieren.
 
-```text
-.opencode/skills/<name>/SKILL.md
-```
+**Entscheidungshilfe:** Regeln, die immer gelten, gehören in `AGENTS.md`; einen manuell aufgerufenen Prompt als Command hinterlegen; einen wiederverwendbaren Ablauf mit Verweisen als Skill; eine technisch notwendige Sperre in die Tool-Policy. Bei einem kleinen Modell den Skill nennen statt auf zufällige Auswahl zu hoffen. Im Zweifel die wenigen benötigten Inhalte direkt lesen lassen. Eine sinnvolle Abnahme zeigt, *welcher* Skill gewählt wurde und ob seine Kriterien sichtbar angewandt wurden. [Skill-Discovery](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/skills.mdx)
 
-Das Template enthält aktuell:
+## Kleiner Kern, gezieltes Fachprofil
 
-```text
-architecture-knowledge
-change-governance
-code-review
-context-control
-git-checkpoint
-project-context
-resume-work
-small-step-workflow
-work-checkpoint
-workflow-guide
-```
+Ein generischer Prüf-Skill kennt keine .NET- oder C++-Domäne. Entfernt man darum einen Fachagenten, bleibt die Frage, wo dessen Fachwissen überhaupt wieder verfügbar wird. Die [optionalen Profile](../Template/examples/specialist-skills/README.md) erhalten unter anderem Ownership/ABI, Async und öffentliche .NET-Verträge, Architekturbelege, überprüfbare Tests und Doku-Abgleich. Sie liegen nicht in der Default-Discovery und benötigen beim Übernehmen bewusst vergebene Rechte auf die konkrete Skill-ID.
 
-## Warum nicht alles in `AGENTS.md`?
+Beispiel: Beim Review eines .NET-Diffs nur das dafür relevante Fachprofil laden. Bei einer Projektdoku erst feststellen, ob ein Entwurf, ein Abgleich nach akzeptiertem Diff oder ein Lektorat gefragt ist. Fehlende Fachprüfung als offen benennen, statt die fehlende Rolle durch erfundene Prüfergebnisse zu kaschieren.
 
-Weil `AGENTS.md` bei jeder Session relevant ist.
+**Abnahme:** In einer leeren Testkonfiguration zunächst sicherstellen, dass der optionale Skill nicht standardmäßig gefunden wird. Danach bewusst installieren, native Tool-Ladung und tatsächlich gelesenen Inhalt belegen. Ein Modelltest muss zusätzlich zeigen, dass der Agent die erwartete Rubrik korrekt anwendet. Die Repository-Fixtures prüfen Laden und unveränderte Dateien, nicht die Qualität eines Modellurteils.
 
-Ein spezieller Code-Review-Ablauf oder Regeln zum Architekturwissen werden aber nicht bei jeder Aufgabe gebraucht.
+## Was einen prüfbaren Skill ausmacht
 
-Skills halten dieses Wissen verfügbar, ohne es permanent in den Context zu laden.
+Ein Skill legt **Eingabe**, **Reihenfolge**, **verbotene Annahmen** und **Ausgabe** fest. Beispiel `verify-change`: Eingabe sind Diff, geprüfter Commit und Testausgabe. Erst den Bezug zwischen Code und Nachweis prüfen, dann die getesteten Akzeptanzkriterien benennen; kein grünes Resultat aus einem Test auf einer älteren Revision ableiten. Ausgabe ist pro Kriterium „belegt“, „fehlgeschlagen“ oder „nicht geprüft“ mit einer Quelle. Das ist wiederverwendbares Prüfwissen, keine neue Rolle.
 
-## Agent oder Skill?
-
-Eine einfache Regel:
-
-```text
-Wer arbeitet?
-→ Agent
-
-Wie wird eine spezielle Aufgabe bearbeitet?
-→ Skill
-```
-
-Beispiel:
-
-`net-reviewer` ist eine Rolle.
-
-`code-review` ist das wiederverwendbare Prüfwissen.
-
-## Skills müssen konkret sein
-
-Ein guter Skill beschreibt nicht nur:
-
-```text
-Prüfe den Code gut.
-```
-
-Sondern beispielsweise:
-
-- welche Fakten benötigt werden,
-- welche Annahmen verboten sind,
-- welche Reihenfolge sinnvoll ist,
-- wie Unsicherheit gekennzeichnet wird,
-- welches Ergebnis erwartet wird.
-
-Damit wird ein Skill reproduzierbares Arbeitswissen statt ein weiterer langer Prompt.
+Die [V2.4.4-Discovery](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/skills.mdx) trennt Registrierung, Sichtbarkeit im Modellkatalog und explizites Laden. Ein installierter Skill mit deaktiviertem Autoinvoke lässt sich weiterhin per ID anfordern, wenn die wirksame Policy dies erlaubt. Unterstützende Dateien werden nicht automatisch vollständig geladen. Verwende für ein kleines Modell lieber einen präzisen Skill plus die nötige Referenz als das gesamte Profile-Verzeichnis. Die [Skill-Matrix](../maintainer/audit-07-skills.md) ordnet frühere Aufgaben den heutigen Ablagen zu.
