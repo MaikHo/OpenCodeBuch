@@ -101,7 +101,7 @@ Der [Review-Nachweis #11](maintainer/audit-11-review.md) trennt einen ausdrückl
 | [CI #13](maintainer/design-13-ci.md) | Gehostete Matrix aus Linux, macOS und Windows-Skriptprobe auf früherem Commit; SHA-geprüfter nativer Runner separat. Für den Sprachstand meldet der PR lokale Tests. | Keine gehostete Matrix pauschal für `88f6ff6` oder alle folgenden Commits; kein Plattformvergleich der Modellqualität. |
 | Regression im Importer | Identische Python-Codeblöcke aus beiden Sprachen in separaten temporären Verzeichnissen extrahiert und geprüft: erwarteter Negativtest Exit 1; nur Importer geändert, derselbe Test Exit 0. | Kein durchlaufener V1-/V2-Dialog und kein Test eines produktiven Importers. |
 
-Der PR bleibt unter [#12](https://github.com/MaikHo/OpenCodeBuch/issues/12) hinsichtlich der vollständigen realen Modell-/Provider-Abnahme offen. Fachliche Zustimmung, Berechtigungsprüfung und getestete Implementierung müssen getrennt beurteilt werden. Das Erledigen eines Dokumentations- oder Fixture-Tickets ändert daran nichts.
+Die [Prüfung #12](maintainer/design-12-modelle.md#gemessener-zusatzlauf-am-abschlussstand) trennt einen abgeschlossenen Prüfauftrag ausdrücklich von der Freigabe eines Modells. Qwen3.5 2B las die richtige Arbeitsakte, gab für den Kern-Workflow aber den falschen Produktpfad aus und behauptete im Handoff eine noch nicht erteilte Freigabe. Der echte Kernlauf belegt keinen wirksamen Edit mit vollständigem Review. Die technische Laufzeit-Fixture auf Linux und die gehosteten Plattformprüfungen waren [Teil der Gesamtprüfung](maintainer/abschlusspruefung.md), keine Ersatzmessung für Modellverständnis. LM Studio und ein Cloud-Anbieter wurden nicht live ausgeführt.
 
 ## 6. Was ich heute beibehalten, anders machen und als Nächstes prüfen würde
 
@@ -141,6 +141,13 @@ Die Entscheidung ist nicht „alles automatisieren“. Sie verlagert **Mechanik*
 5. **Neu starten:** `projekt-aufgaben-fortsetzen` liest SQLite in einer tatsächlich neuen Sitzung und schlägt eine nächste zulässige Arbeit vor. Es schreibt nichts und startet keine Produktänderung. Bei unterbrochenen Läufen erst tatsächlichen Diff, Nachweise und Revision prüfen; nicht auf Verdacht wiederholen.
 
 Dieser Ablauf ist das **dokumentierte Bedienbeispiel** für denselben fachlichen Auftrag, nicht ein zusätzlicher kompletter Modelltest. Der tatsächliche Planungsversuch verwendete als benachbarten synthetischen CSV-Fachauftrag Kopfzeilenvalidierung plus Dokumentation der Fehlertexte. Der Verwaltungsversuch benutzte eine vorbereitete Akte. Die beiden Belege dürfen nicht als ein einziges durchgelaufenes Gespräch ausgegeben werden.
+
+### Wer für welche Entscheidung zuständig ist
+
+- **Modell:** Teilaufgaben, fachliche Bedeutung der Kanten, Prüfvorschläge und kurze Begründung liefern. Es kann einen fachlich falschen, aber formal gültigen Entwurf erzeugen. Das ist eine Unsicherheit, keine Freigabe.
+- **OpenCode-Adapter:** Nur zur aktuellen Phase passende Werkzeuge anbieten, gleichzeitig erwartete Kanten aus dem Entwurf enumerieren und eingehende Auswahl unabhängig prüfen. Der Adapter übergibt einen gebundenen Task- und Revisionsstand an die Nachweismutation, statt das Modell beide Werte erneut erzeugen zu lassen. Dieser flüchtige Nachweisstand ist sitzungsgebunden, einmalig und zeitlich begrenzt; nach Prozessneustart ist er weg. Keine stillen Fachwerte: Nur eine tatsächlich optionale Freitext-Notiz erhält einen neutralen Standard.
+- **SQLite-Engine:** Führende IDs, zulässige Graphen, geschützte Übergänge, Revisionsprüfung und die Sortierregel für die Folgeaufgabe deterministisch durchsetzen. Der gesamte gültige Plan wird einmal geschrieben; ein unvollständiger Entwurf verändert die Akte nicht. Wiederholungs- und Konflikttests prüfen den konkreten lokalen Effekt, nicht genau einmal wirksame externe Aktionen.
+- **Mensch:** Unklaren Auftrag entscheiden, fachlichen Scope freigeben, passende Produkt-Toolanfragen bestätigen, und tatsächliche Evidenz zur Abnahme heranziehen. Die Projektion nach Markdown bleibt eine bewusste Übergabe, keine Freigabe und keine zweite Quelle der Wahrheit.
 
 ### Welche Entscheidung sich durch die Tests geändert hat
 

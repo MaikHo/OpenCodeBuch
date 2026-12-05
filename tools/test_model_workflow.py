@@ -3,7 +3,7 @@
 
 import unittest
 
-from model_workflow import AFTER, TARGET, approved_arguments
+from model_workflow import AFTER, TARGET, approved_arguments, reads
 
 
 def edit(path=TARGET, old="ALT,C", new="A,B,C", replace_all=False):
@@ -32,6 +32,15 @@ class Freigabevertrag(unittest.TestCase):
                      edit(replace_all=True), {"type": "text", "text": "Datei passt"}):
             with self.subTest(part=part):
                 self.assertFalse(approved_arguments(self.one_file, [part]))
+
+    def test_read_braucht_exakten_pfad_und_abschluss(self):
+        def read(path, status="completed"):
+            return {"type": "tool", "name": "read",
+                    "state": {"status": status, "input": {"path": path}}}
+        for path in (".project/work.md", "/projekt/.project/work.md"):
+            self.assertTrue(reads([read(path)], ".project/work.md"))
+        self.assertFalse(reads([read("andere.project/work.md")], ".project/work.md"))
+        self.assertFalse(reads([read(".project/work.md", "running")], ".project/work.md"))
 
     def test_andere_oder_mehrere_ressourcen(self):
         for resources in ([], ["fremd.txt"], [TARGET, "fremd.txt"]):

@@ -32,7 +32,7 @@ Der Befehl für `README.md` ist nur für das neu angelegte Testprojekt gedacht. 
 
 - `/arbeit-plan Ersetze in README.md Testprojet durch Testprojekt; keine weiteren Dateien ändern.`
 - Änderungsumfang, Akzeptanzkriterium und Verifikation prüfen. Den akzeptierten Plan mit Schritt-ID T-001 selbst in `.project/work.md` übernehmen. Die geplante Prüfung ist der exakte Vergleich der Überschrift: `# Testprojekt`.
-- `/arbeit-step T-001` eingeben, den angezeigten Änderungsumfang lesen. Falls er stimmt, selbst `/arbeit-ausfuehren T-001` eingeben und passende Schreibfreigaben einzeln erteilen. Alles Unerwartete ablehnen; nie auf „immer erlauben“ vertrauen.
+- `/arbeit-step T-001` eingeben, den angezeigten Änderungsumfang lesen. Nennt die Antwort etwa die Arbeitsakte statt der README als Ziel oder behauptet sie schon eine Freigabe, nicht fortfahren. Für einen belegten Scope ggf. den [optionalen Step-Reader](../examples/step-preview/README.md) verwenden. Falls die Vorschau stimmt, selbst `/arbeit-ausfuehren T-001` eingeben und passende Schreibfreigaben einzeln erteilen. Alles Unerwartete ablehnen; nie auf „immer erlauben“ vertrauen.
 - `git diff -- README.md .project/work.md` selbst ansehen. Die Umsetzungsrolle schreibt nicht in die Arbeitsakte und startet keine Shell. Führe die geplante Prüfung selbst aus, übertrage tatsächliche Prüfnachweise in die Akte und wechsle nach STOP mit `/arbeit-status` zurück zur lesenden Rolle.
 - Eine neue Sitzung ohne den alten Chat starten und mit `/arbeit-status` feststellen, ob der Stand nachvollziehbar ist. Kein nächster Schritt ohne neue Freigabe.
 
