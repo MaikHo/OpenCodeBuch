@@ -27,6 +27,7 @@ ROLE = "projekt-aufgabenpflege"
 NACHWEIS_ROLE = "projekt-nachweispflege"
 PLAN_ROLE = "projekt-aufnahmeplanung"
 KLAER_ROLE = "projekt-aufnahme-klaeren"
+FORTSETZEN_ROLE = "projekt-aufgaben-fortsetzen"
 
 
 def read_state(path):
@@ -337,7 +338,8 @@ def main():
             end = read_state(db)
             with native_server(binary, project, env, token) as api:
                 if not run(api, "Folgeaufgabe nach Neustart", resume,
-                           lambda flat: "T-002" in flat and "proposal_is_not_permission" in flat):
+                           lambda flat: "T-002" in flat and "proposal_is_not_permission" in flat,
+                           agent=FORTSETZEN_ROLE):
                     return 1
             if read_state(db) != end:
                 return 1

@@ -155,6 +155,8 @@ def main():
             "archiv": (TOOL, {"op": "archive", "revision": 8, "id": "T-001"}),
             "archiv_lesen": (TOOL, {"op": "view", "id": "T-001"}),
             "folge_vorschlag": (NAECHSTE, {}),
+            "folge_neue_rolle": (NAECHSTE, {}),
+            "folge_status_erzwungen": (STATUS, {"revision": 9, "id": "T-002", "status": "blocked", "note": "Fremdrolle"}),
             "plan_stand": (PLAN_STAND, {}),
             "plan_entwurf": (PLAN_AUFGABE, {"tasks": [
                 {"title": "Kopf prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 95},
@@ -224,7 +226,7 @@ def main():
                     melden = {"keine_nachweise", "nachweis_status_erzwungen", "nachweis_stale", "nachweis"}
                     require(offered == ({NACHWEIS_MELDEN} if name in melden else {NACHWEIS_STAND}),
                             f"{name}: falsche Nachweisphase: {offered}")
-                expected = {ROLE: admin_tools}
+                expected = {ROLE: admin_tools, "projekt-aufgaben-fortsetzen": {NAECHSTE}}
                 if agent == "projekt-aufnahme-klaeren":
                     require(not offered, "Klärungsrolle hat unerwartet Werkzeuge.")
                     require("Für diese Klärungsrunde ist kein Arbeitsplan gefragt." in json.dumps(requests[0], ensure_ascii=False),
@@ -365,6 +367,14 @@ def main():
                 require(folge["proposal_is_not_permission"] is True and bool(folge["reason"]) and folge["proposal"]
                         and engine_call("admin", {"op": "view"}) == vor_folge,
                         "Lesevorschlag war unbegründet oder änderte den Zustand.")
+                require(case(api, "folge_neue_rolle", "projekt-aufgaben-fortsetzen") == folge,
+                        "Wiederaufnahme weicht vom gespeicherten Vorschlag ab.")
+                folge_requests = [r for key, r in fixture.requests if key == "folge_neue_rolle"]
+                require(len(folge_requests) == 2 and not folge_requests[-1].get("tools"),
+                        "Lesende Wiederaufnahme endet nicht werkzeuglos.")
+                require("error" in case(api, "folge_status_erzwungen", "projekt-aufgaben-fortsetzen")
+                        and engine_call("admin", {"op": "view"}) == vor_folge,
+                        "Wiederaufnahme konnte den Task-Stand ändern.")
                 require("error" in case(api, "einzel_fremdrolle", "projekt-plan"), "Einzelaufnahme in falscher Rolle erlaubt")
                 require(case(api, "einzel_aufnahme") == {"added": ["T-051"], "revision": 10}, "Einzelaufnahme fehlt")
                 require(case(api, "einzel_wiederholt") == {"added": [], "revision": 10}, "Einzelaufnahme doppelt")

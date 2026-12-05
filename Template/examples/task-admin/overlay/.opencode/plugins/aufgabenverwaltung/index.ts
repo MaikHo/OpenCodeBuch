@@ -11,6 +11,7 @@ const ROLE = "projekt-aufgabenpflege"
 const NACHWEIS_ROLE = "projekt-nachweispflege"
 const PLAN_ROLE = "projekt-aufnahmeplanung"
 const KLAER_ROLE = "projekt-aufnahme-klaeren"
+const FORTSETZEN_ROLE = "projekt-aufgaben-fortsetzen"
 const PLAN_STAND = "plan_stand"
 const PLAN_AUFGABE = "plan_aufgaben"
 const PLAN_VERBINDEN = "plan_verbinden"
@@ -153,7 +154,7 @@ export default Plugin.define({
     if (ctx.location.workspaceID) return
     // Nur ein zuvor in derselben Sitzung gelesener Stand ist für eine Meldung verwendbar.
     const nachweisStand = new Map<string, { id: string; revision: number; expires: number }>()
-    type Quittung = "nachweis" | "status"
+    type Quittung = "nachweis" | "status" | "folge"
     const quittiert = new Map<string, {art: Quittung; bis: number}>()
     type PlanPhase = "collect" | "connect" | "suggest" | "done"
     type Draft = Array<Record<string, unknown>>
@@ -198,6 +199,17 @@ export default Plugin.define({
     })
     await ctx.session.hook("context", (event) => {
       const session = String(event.sessionID)
+      if (String(event.agent) === FORTSETZEN_ROLE) {
+        const gelesen = istQuittiert(session, "folge")
+        for (const name of Object.keys(event.tools)) if (gelesen || name !== NAECHSTE) delete event.tools[name]
+        if (gelesen) {
+          event.options.maxTokens = 60
+          event.system.push({ type: "text", text: "Nenne den gelesenen Vorschlag mit ID und Grund oder dass keine ausführbare Aufgabe vorliegt. Nicht starten." })
+        } else {
+          event.system.push({ type: "text", text: "Lies jetzt ausschließlich aufgabe_naechste, damit der Vorschlag aus der Akte und nicht aus dem Chat kommt." })
+        }
+        return
+      }
       if (String(event.agent) === KLAER_ROLE) {
         for (const name of Object.keys(event.tools)) delete event.tools[name]
         event.options.maxTokens = 72
@@ -316,13 +328,18 @@ export default Plugin.define({
         options: { codemode: false },
         input: { type: "object", additionalProperties: false, properties: {} },
         execute: async (_input, call) => {
-          if (String(call.agent) !== ROLE) throw new Error("Werkzeug nur in der ausdrücklichen Aufgabenpflege-Rolle.")
+          const role = String(call.agent)
+          if (role !== ROLE && role !== FORTSETZEN_ROLE) throw new Error("Werkzeug nur in der Aufgabenpflege oder Wiederaufnahme.")
+          const session = String(call.sessionID)
+          if (role === FORTSETZEN_ROLE && istQuittiert(session, "folge")) throw new Error("Vorschlag bereits gelesen.")
           await ctx.permission.assert({
             sessionID: call.sessionID, agent: call.agent,
             source: { type: "tool", messageID: call.messageID, id: call.id },
             action: NAECHSTE, resources: ["propose"], save: [],
           })
-          return { content: await admin(cwd, { op: "propose" }, call.signal) }
+          const content = await admin(cwd, { op: "propose" }, call.signal)
+          if (role === FORTSETZEN_ROLE && !("error" in JSON.parse(content))) quittieren(session, "folge")
+          return { content }
         },
       })
       editor.add({
