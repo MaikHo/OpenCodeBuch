@@ -12,6 +12,7 @@ const NACHWEIS_ROLE = "projekt-nachweispflege"
 const PLAN_ROLE = "projekt-aufnahmeplanung"
 const PLAN_STAND = "plan_stand"
 const PLAN_AUFGABE = "plan_aufgaben"
+const PLAN_VERBINDEN = "plan_verbinden"
 const PLAN_FOLGE = "plan_folge"
 const NACHWEIS_STAND = "nachweis_stand"
 const NACHWEIS_MELDEN = "nachweis_melden"
@@ -152,21 +153,22 @@ export default Plugin.define({
     // Nur ein zuvor in derselben Sitzung gelesener Stand ist für eine Meldung verwendbar.
     const nachweisStand = new Map<string, { id: string; revision: number; expires: number }>()
     const quittiert = new Map<string, number>()
-    type PlanPhase = "collect" | "suggest" | "done"
-    const planStand = new Map<string, { revision: number; next: number; expires: number; phase: PlanPhase }>()
+    type PlanPhase = "collect" | "connect" | "suggest" | "done"
+    type Draft = Array<Record<string, unknown>>
+    const planStand = new Map<string, { revision: number; next: number; expires: number; phase: PlanPhase; draft?: Draft }>()
     function planState(session: string) {
       const current = planStand.get(session)
       if (current && current.expires > Date.now()) return current
       planStand.delete(session)
       return undefined
     }
-    function bindPlan(session: string, revision: number, next: number, phase: PlanPhase = "collect") {
+    function bindPlan(session: string, revision: number, next: number, phase: PlanPhase = "collect", draft?: Draft) {
       planStand.delete(session)
       if (planStand.size >= 64) {
         const oldest = planStand.keys().next()
         if (!oldest.done) planStand.delete(oldest.value)
       }
-      planStand.set(session, { revision, next, phase, expires: Date.now() + 300_000 })
+      planStand.set(session, { revision, next, phase, draft, expires: Date.now() + 300_000 })
     }
     function istQuittiert(session: string): boolean {
       const bis = quittiert.get(session)
@@ -189,9 +191,11 @@ export default Plugin.define({
       const session = String(event.sessionID)
       if (String(event.agent) === PLAN_ROLE) {
         const phase = planState(session)?.phase
-        const allowed = phase === "collect" ? PLAN_AUFGABE : phase === "suggest" ? PLAN_FOLGE : phase === "done" ? "" : PLAN_STAND
+        const allowed = phase === "collect" ? PLAN_AUFGABE : phase === "connect" ? PLAN_VERBINDEN :
+          phase === "suggest" ? PLAN_FOLGE : phase === "done" ? "" : PLAN_STAND
         for (const name of Object.keys(event.tools)) if (name !== allowed) delete event.tools[name]
-        if (phase === "collect") event.system.push({ type: "text", text: "Wenn der Auftrag klar ist, speichere alle neuen Aufgaben in genau einem plan_aufgaben-Aufruf. dependencies enthält nur echte Abhängigkeiten. Braucht Aufgabe 2 die erste, lautet der Eintrag {task: 2, requires: 1}. Ohne Abhängigkeiten ist dependencies leer. Bei offener Fachfrage nichts speichern." })
+        if (phase === "collect") event.system.push({ type: "text", text: "Wenn der Auftrag klar ist, erfasse die Aufgaben mit plan_aufgaben als vorläufigen Entwurf. Bei offener Fachfrage nichts erfassen." })
+        if (phase === "connect") event.system.push({ type: "text", text: "Rufe plan_verbinden mit allen fachlich nötigen dependencies auf. Braucht Aufgabe 2 die erste, lautet der Eintrag {task: 2, requires: 1}. [] gilt nur ohne Abhängigkeit. Bei offener Fachfrage nicht speichern." })
         if (phase === "suggest") event.system.push({ type: "text", text: "Rufe jetzt plan_folge auf. Keine weitere Änderung." })
         if (phase === "done") {
           event.options.maxTokens = 60
@@ -317,15 +321,40 @@ export default Plugin.define({
       })
       editor.add({
         name: PLAN_AUFGABE,
-        description: "Neue geplante Aufgaben speichern. IDs werden vergeben. Abhängigkeiten stehen separat als Positionspaare.",
+        description: "Aufgaben im Sitzungsentwurf erfassen. Das schreibt noch nichts in die Akte.",
         options: { codemode: false },
         input: {
-          type: "object", additionalProperties: false, required: ["tasks", "dependencies"],
+          type: "object", additionalProperties: false, required: ["tasks"],
           properties: {
             tasks: { type: "array", minItems: 1, maxItems: 8, items: {
               type: "object", additionalProperties: false, required: ["title", "scope", "check", "priority"],
               properties: { title: string, scope: string, check: string, priority: aufgabe.properties.priority },
             } },
+          },
+        },
+        execute: async (input, call) => {
+          if (String(call.agent) !== PLAN_ROLE) throw new Error("Werkzeug nur in der Aufnahmeplanung.")
+          await ctx.permission.assert({ sessionID: call.sessionID, agent: call.agent,
+            source: { type: "tool", messageID: call.messageID, id: call.id },
+            action: PLAN_AUFGABE, resources: ["draft"], save: [] })
+          const session = String(call.sessionID)
+          const stand = planState(session)
+          if (!stand || stand.phase !== "collect") throw new Error("Zuerst den Planungsstand in dieser Sitzung lesen.")
+          const { tasks } = input as { tasks?: Draft }
+          if (!Array.isArray(tasks) || tasks.length < 1 || tasks.length > 8 ||
+              stand.next + tasks.length - 1 > 99_999_999 ||
+              Buffer.byteLength(JSON.stringify(tasks), "utf8") > MAX_BYTES / 2) throw new Error("Ungültiger Task-Entwurf.")
+          bindPlan(session, stand.revision, stand.next, "connect", tasks)
+          return { content: JSON.stringify({ draft_only: true, positions: tasks.map((spec, i) => ({position: i + 1, title: spec.title})) }) }
+        },
+      })
+      editor.add({
+        name: PLAN_VERBINDEN,
+        description: "Abhängigkeiten des Sitzungsentwurfs als Positionspaare angeben und den vollständigen Graphen speichern.",
+        options: { codemode: false },
+        input: {
+          type: "object", additionalProperties: false, required: ["dependencies"],
+          properties: {
             dependencies: { type: "array", maxItems: 28, items: {
               type: "object", additionalProperties: false, required: ["task", "requires"],
               properties: {
@@ -339,14 +368,12 @@ export default Plugin.define({
           if (String(call.agent) !== PLAN_ROLE) throw new Error("Werkzeug nur in der Aufnahmeplanung.")
           await ctx.permission.assert({ sessionID: call.sessionID, agent: call.agent,
             source: { type: "tool", messageID: call.messageID, id: call.id },
-            action: PLAN_AUFGABE, resources: ["intake"], save: [] })
+            action: PLAN_VERBINDEN, resources: ["intake"], save: [] })
           const session = String(call.sessionID)
           const stand = planState(session)
-          if (!stand || stand.phase !== "collect") throw new Error("Zuerst den Planungsstand in dieser Sitzung lesen.")
-          const { tasks: proposed, dependencies } = input as { tasks?: Array<Record<string, unknown>>,
-            dependencies?: Array<{ task: number; requires: number }> }
-          if (!Array.isArray(proposed) || proposed.length < 1 || proposed.length > 8 ||
-              stand.next + proposed.length - 1 > 99_999_999) throw new Error("Ungültige Anzahl neuer Aufgaben.")
+          if (!stand?.draft || stand.phase !== "connect") throw new Error("Zuerst den Aufgabenentwurf in dieser Sitzung erfassen.")
+          const proposed = stand.draft
+          const { dependencies } = input as { dependencies?: Array<{ task: number; requires: number }> }
           const idAt = (index: number) => "T-" + String(stand.next + index).padStart(3, "0")
           if (!Array.isArray(dependencies) || dependencies.length > 28) throw new Error("Abhängigkeiten als Liste angeben.")
           const voraussetzungen = proposed.map((): string[] => [])

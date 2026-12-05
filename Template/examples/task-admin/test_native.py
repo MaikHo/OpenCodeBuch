@@ -29,6 +29,7 @@ NACHWEIS_STAND = "nachweis_stand"
 PLAN_ROLE = "projekt-aufnahmeplanung"
 PLAN_STAND = "plan_stand"
 PLAN_AUFGABE = "plan_aufgaben"
+PLAN_VERBINDEN = "plan_verbinden"
 PLAN_FOLGE = "plan_folge"
 NACHWEIS_MELDEN = "nachweis_melden"
 ROLE = "projekt-aufgabenpflege"
@@ -155,17 +156,16 @@ def main():
             "archiv_lesen": (TOOL, {"op": "view", "id": "T-001"}),
             "folge_vorschlag": (NAECHSTE, {}),
             "plan_stand": (PLAN_STAND, {}),
-            "plan_stapel": (PLAN_AUFGABE, {"tasks": [
+            "plan_entwurf": (PLAN_AUFGABE, {"tasks": [
                 {"title": "Kopf prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 95},
                 {"title": "Fehlertexte prüfen", "scope": "Nur Fixture", "check": "Test", "priority": 60},
-            ], "dependencies": [{"task": 2, "requires": 1}]}),
-            "plan_vorwaerts": (PLAN_AUFGABE, {"tasks": [
-                {"title": "Erste Aufgabe", "scope": "Nur Fixture", "check": "Test", "priority": 60},
-                {"title": "Zweite Aufgabe", "scope": "Nur Fixture", "check": "Test", "priority": 70},
-            ], "dependencies": [{"task": 2, "requires": 2}]}),
+            ]}),
+            "plan_stapel": (PLAN_VERBINDEN, {"dependencies": [{"task": 2, "requires": 1}]}),
+            "plan_vorwaerts": (PLAN_VERBINDEN, {"dependencies": [{"task": 2, "requires": 2}]}),
+            "plan_verbinden_fremd": (PLAN_VERBINDEN, {"dependencies": []}),
             "plan_fremdsitzung": (PLAN_AUFGABE, {"tasks": [
                 {"title": "Nicht beauftragt", "scope": "Nur Fixture", "check": "Test", "priority": 60},
-            ], "dependencies": []}),
+            ]}),
             "plan_status_erzwungen": (STATUS, {"revision": 11, "id": "T-052", "status": "blocked", "note": "Fremdrolle"}),
             "plan_nachweis_erzwungen": (NACHWEIS_MELDEN, {"command": "nur Text", "result": "pass", "reference": "SYN", "note": "Fremdrolle"}),
             "plan_folge": (PLAN_FOLGE, {}),
@@ -209,11 +209,12 @@ def main():
                 require(not offered & {"edit", "write", "shell", "execute", "subagent"}, f"{name}: {offered}")
                 admin_tools = {TOOL, EINZEL, STATUS, NAECHSTE}
                 evidence_tools = {NACHWEIS_STAND, NACHWEIS_MELDEN}
-                plan_tools = {PLAN_STAND, PLAN_AUFGABE, PLAN_FOLGE}
+                plan_tools = {PLAN_STAND, PLAN_AUFGABE, PLAN_VERBINDEN, PLAN_FOLGE}
                 if agent == PLAN_ROLE:
                     plan_expected = {
                         "plan_stand": PLAN_STAND, "plan_fremdsitzung": PLAN_STAND,
-                        "plan_stapel": PLAN_AUFGABE, "plan_vorwaerts": PLAN_AUFGABE,
+                        "plan_entwurf": PLAN_AUFGABE, "plan_verbinden_fremd": PLAN_STAND,
+                        "plan_stapel": PLAN_VERBINDEN, "plan_vorwaerts": PLAN_VERBINDEN,
                         "plan_folge": PLAN_FOLGE, "plan_status_erzwungen": PLAN_FOLGE,
                         "plan_nachweis_erzwungen": PLAN_FOLGE,
                     }
@@ -369,6 +370,11 @@ def main():
                 plansitzung = neue_sitzung(api, "Planung aus zwei Aufgaben", PLAN_ROLE)
                 require(case(api, "plan_stand", PLAN_ROLE, plansitzung)["revision"] == 10, "Planstand fehlt")
                 require("error" in case(api, "plan_fremdsitzung", PLAN_ROLE), "Fremde Plansitzung konnte schreiben.")
+                require(case(api, "plan_entwurf", PLAN_ROLE, plansitzung)["draft_only"] is True
+                        and engine_call("admin", {"op": "view"})["revision"] == 10,
+                        "Unvollständiger Entwurf hat die Akte verändert.")
+                require("error" in case(api, "plan_verbinden_fremd", PLAN_ROLE),
+                        "Eine fremde Sitzung konnte den Entwurf verbinden.")
                 invalid_plan = case(api, "plan_vorwaerts", PLAN_ROLE, plansitzung)
                 require("eine frühere Voraussetzung" in json.dumps(invalid_plan, ensure_ascii=False)
                         and engine_call("admin", {"op": "view"})["revision"] == 10,
