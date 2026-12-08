@@ -13,6 +13,22 @@ Not every problem needs an integration. The template uses built-in OpenCode tool
 
 The model proposes a tool and its arguments. The host checks schema and authorization before executing. For small models, choose a clear name, few required fields, short results, and discriminable error states. A small `get_build_status` taking a build ID is easier to test than a universal wrapper that constructs arbitrary commands. If streaming or a provider produces incomplete tool arguments, do not perform a write. An accepted proposal does not prove a successful result: record the structured status and actual effect separately.
 
+
+## Code Mode: group several calls into one script
+
+Code Mode lets OpenCode run a JavaScript-like program through the `execute` tool. The program can combine available tools, filter results, and run dependent steps without waiting for a new main-model response for each call. It is not merely a pseudocode plan, nor is it an ordinary Node.js application.
+
+**Version boundary:** The [v2.4.3 release notes](https://github.com/anomalyco/opencode/releases/tag/v2.4.3) list `agent()` and `llm()` behind `codemode_agents`, not the original introduction of Code Mode itself. When the effective role makes `execute` available, `"experimental": { "codemode_agents": true }` enables those functions in this version. Alternatively set `OPENCODE_FLAGS=codemode_agents`. The separate `full_codemode` flag turns on broader experimental functionality; it is **not a second requirement** for `agent()` or `llm()`. [Flag resolution](https://github.com/anomalyco/opencode/blob/4e517ca4987fd57daffef1b47dd16c31c165b114/packages/core/src/flag/resolve.ts) · [Tool selection](https://github.com/anomalyco/opencode/blob/4e517ca4987fd57daffef1b47dd16c31c165b114/packages/core/src/tool.ts) · [Agent plugin](https://github.com/anomalyco/opencode/blob/4e517ca4987fd57daffef1b47dd16c31c165b114/packages/core/src/tool/plugin/codemode-agents.ts).
+
+| Function | Useful for | Limit |
+| --- | --- | --- |
+| `agent(prompt, options?)` | A self-contained task, such as two independent read-only architecture investigations. Calls can run concurrently, but do not have to. | Separate child session without the parent's conversation history. Project instructions apply; the call checks the `subagent` action for the selected role. Provide the task scope and paths explicitly. |
+| `llm(prompt, options?)` | Classify text already available to the script or extract facts from it. | A single model call without tools or conversation history. A valid result is not proof of factual accuracy. |
+
+Both support an optional JSON Schema. The [version-pinned upstream guide](https://github.com/anomalyco/opencode/blob/4e517ca4987fd57daffef1b47dd16c31c165b114/packages/core/src/tool/plugin/codemode-agents.md) describes limitations: for example, `pattern` is guidance only in this version. Run independent tasks together where helpful, sequence dependent calls, and handle partial failures explicitly. Do not grant an additional permission wildcard.
+
+**During practical testing:** The template does not enable these flags. In a disposable project, first check `execute` and one bounded read-only call, then a controlled failure case. With a local model, compare completed checks, manual nudges, latency and invalid outputs against the existing workflow. This is a proposed test, not an executed model test. The source confirms the features, not that they make Qwen4-27B reliably complete long tasks. Durable task state, crash recovery and human acceptance remain separate requirements. The [v2.4.6 release notes](https://github.com/anomalyco/opencode/releases/tag/v2.4.6) show further interpreter changes, so tie findings to the version actually in use.
+
 ## Enable MCP deliberately
 
 V2 configures named servers under `mcp.servers`. Local servers start a process over stdio; remote servers use Streamable HTTP. This is a deliberately **disabled** reference, not a working endpoint:

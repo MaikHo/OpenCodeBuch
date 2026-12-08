@@ -13,6 +13,22 @@ Nicht jedes Problem braucht eine Integration. Das Template nutzt eingebaute Open
 
 Das Modell schlägt Werkzeug und Argumente vor. Der Host prüft Schema und Berechtigung und führt erst dann aus. Design für kleine Modelle: ein klarer Name, wenige Pflichtfelder, kurze Ergebnisse und eindeutig unterscheidbare Fehler. Ein kleines `get_build_status` mit einer Build-ID ist leichter zu testen als ein Universalwerkzeug, das beliebige Befehle zusammensetzt. Falls Streaming oder der Provider unvollständige Tool-Argumente liefert, kein Schreiben auslösen. Ein akzeptierter Vorschlag ist außerdem noch kein Nachweis für das Ergebnis: den strukturierten Rückgabestatus und die tatsächliche Wirkung getrennt erfassen.
 
+
+## Code Mode: mehrere Aufrufe in einem Skript bündeln
+
+Code Mode lässt OpenCode ein JavaScript-ähnliches Programm mit dem Werkzeug `execute` ausführen. Das Programm kann verfügbare Tools kombinieren, Ergebnisse filtern und abhängige Schritte ausführen, ohne für jeden einzelnen Aufruf eine neue Antwort des Hauptmodells abzuwarten. Es ist nicht bloß ein Plan in Pseudocode, aber auch keine gewöhnliche Node.js-Anwendung.
+
+**Versionsstand:** Die [Release Notes zu v2.4.3](https://github.com/anomalyco/opencode/releases/tag/v2.4.3) führen `agent()` und `llm()` hinter `codemode_agents` auf, nicht die erstmalige Einführung von Code Mode überhaupt. Sobald `execute` nach der effektiven Rolle verfügbar ist, schaltet in diesem Stand `"experimental": { "codemode_agents": true }` die beiden Funktionen zu. Alternativ gilt `OPENCODE_FLAGS=codemode_agents`. Das separate `full_codemode` aktiviert weitergehende experimentelle Funktionen; es ist **keine zweite Voraussetzung** für `agent()` oder `llm()`. [Flag-Auflösung](https://github.com/anomalyco/opencode/blob/4e517ca4987fd57daffef1b47dd16c31c165b114/packages/core/src/flag/resolve.ts) · [Werkzeugauswahl](https://github.com/anomalyco/opencode/blob/4e517ca4987fd57daffef1b47dd16c31c165b114/packages/core/src/tool.ts) · [Agenten-Plugin](https://github.com/anomalyco/opencode/blob/4e517ca4987fd57daffef1b47dd16c31c165b114/packages/core/src/tool/plugin/codemode-agents.ts).
+
+| Funktion | Geeignet für | Grenze |
+| --- | --- | --- |
+| `agent(prompt, options?)` | Eine eigenständige Teilaufgabe, etwa zwei voneinander unabhängige lesende Architekturrecherchen. Gleichzeitige Aufrufe sind möglich, aber nicht automatisch nötig. | Eigene Child-Session, kein Gesprächsverlauf des Elternagents. Projektanweisungen gelten; der Aufruf prüft die Aktion `subagent` für die ausgewählte Rolle. Task-Scope und Dateipfade ausdrücklich übergeben. |
+| `llm(prompt, options?)` | Einen bereits vorliegenden Text klassifizieren oder Fakten daraus extrahieren. | Einzelner Modellaufruf ohne Tools und ohne Gesprächsverlauf. Ein gültiges Ergebnis ist kein Nachweis inhaltlicher Richtigkeit. |
+
+Beide können ein optionales JSON Schema nutzen. Die [versionsgebundene Upstream-Anleitung](https://github.com/anomalyco/opencode/blob/4e517ca4987fd57daffef1b47dd16c31c165b114/packages/core/src/tool/plugin/codemode-agents.md) nennt Grenzen, z. B. dass `pattern` in diesem Stand nur als Hinweis dient. Unabhängige Aufgaben bei Bedarf gemeinsam starten, Abhängigkeiten nacheinander ausführen und Teilfehler ausdrücklich auswerten. Kein zusätzliches Berechtigungs-Wildcard setzen.
+
+**Für die Praxisphase:** Das Template aktiviert die Flags nicht. Auf einem Wegwerfprojekt erst `execute` und einen begrenzten lesenden Aufruf prüfen, danach einen kontrollierten Fehlfall. Mit einem lokalen Modell die abgeschlossenen Prüfschritte, nötige manuelle Nachfragen, Zeit und fehlerhafte Ausgaben gegen den bestehenden Workflow vergleichen. Das ist ein Testvorschlag, kein ausgeführter Modelltest. Der Code bestätigt die Funktionen, nicht die Behauptung, dass Qwen4-27B damit lange Aufgaben zuverlässig abschließt. Persistenter Aufgabenstand, Wiederanlauf nach Prozessausfall und menschliche Abnahme bleiben separate Anforderungen. Die [Release Notes zu v2.4.6](https://github.com/anomalyco/opencode/releases/tag/v2.4.6) zeigen weitere Änderungen am Interpreter; Aussagen deshalb an die jeweils eingesetzte Version binden.
+
 ## MCP bewusst zuschalten
 
 V2 konfiguriert benannte Server unter `mcp.servers`. Lokale Server starten einen Prozess über stdio; entfernte verwenden Streamable HTTP. Beispiel für eine bewusst **deaktivierte** Referenz, kein funktionierender Endpunkt:
