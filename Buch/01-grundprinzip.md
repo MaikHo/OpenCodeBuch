@@ -2,6 +2,8 @@
 
 **Ziel → Beleg → lesende Vorschau → Freigabe → ein Step → menschlicher Prüfnachweis → STOP.** Ein guter Agent kann erklären, welche Änderung vorgesehen ist, welche Pfade betroffen sind und woran man ein korrektes Ergebnis erkennt. Ob diese Änderung jetzt passieren soll, entscheidet der Mensch.
 
+**Das Fundament ist der fachlich verstandene Auftrag:** Ziel, repräsentative Eingaben, Grenzen und ein beobachtbares Akzeptanzkriterium vor der Umsetzung klären. Der Agent darf bestehende Belege zusammentragen und den Plan vorschlagen. Fehlt eine Regel, deren Wahl das Ergebnis verändert, fragt er konkret nach, statt sie zu erfinden. Der Mensch muss weder Parser noch Modell auswählen, aber für verbindliche Fachregeln und die Bewertung des Ergebnisses muss Fachwissen verfügbar sein. Ein grüner Build ersetzt diese Prüfung nicht.
+
 ## Was die Freigabe umfasst
 
 Eine Freigabe gilt für den ausdrücklich genannten Step **in der aktuellen Session**, nicht für den Plan als Ganzes. In dieser Vorlage ist `/arbeit-step T-003` eine lesende Vorschau. Erst nach ihrem Abgleich startet der Mensch mit `/arbeit-ausfuehren T-003` die fachliche Freigabe. Ein gespeicherter Step-Status, die direkte Auswahl der Umsetzungsrolle oder die Aussage eines früheren Modells reichen nicht. Tool-Abfragen bleiben Einzelentscheidungen: Einen überraschenden Dateipfad ablehnen, auch wenn der Step freigegeben ist.
