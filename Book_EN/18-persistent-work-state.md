@@ -13,6 +13,12 @@ Status does not grant authorization. A next step is a proposal. On resumption, c
 
 One file is enough for one active line of work. Several independent teams may need separate issues or Git history, not a chain of state copies. Runtime checkpoints in a production orchestrator are different: they capture executable state and may require transactional transitions and idempotency. This template's Markdown record is a human-reviewable handoff, not an exactly-once guarantee.
 
+## Case study: Save the checkpoint before handing work over
+
+When an agent reaches a usage limit, SleepyToken can let a second coding agent resume with the same specification and working copy. In the [reviewed source revision](https://github.com/erkamyaman/sleepytoken/blob/2e3d7b59e1b8be8fc5f92865f36d38d559e045e0/src/night.rs#L693-L773), the task becomes selectable again before the handoff note is written and the Git checkpoint is attempted. A second worker *can* therefore start earlier than intended. This is a source review finding, not the result of our own run.
+
+**In the OpenCode workflow:** Agent A stops work within the approved scope. Save a commit or a verifiable working snapshot, and record its revision, outstanding checks, and next step in the authoritative record. Agent B can take over only once those details agree and the revision and applicable approval have been checked. If the record is incomplete, the step stays blocked. Neither `DONE.md` nor a successful process exit is acceptance. In an asynchronous runner, publishing the artifact reference and making the task claimable must be visible as one transition in the authoritative ledger; the [technical test design](https://github.com/MaikHo/AI-KnowledgeBase/blob/5c491e65e95383ff186b4086c211e923bf182418/wissen/agentic/coding-harness-erinnerung-nachweis-freigabe.md#sleepytoken-erst-den-checkpoint-sichern-dann-den-auftrag-übergeben) explains that boundary. The template does not need a second record or a new runner for this.
+
 ## One Work Item or a Backlog?
 
 The work record suffices for a one-file fix. With 20 changing tasks and dependencies, selection becomes a separate problem. Choose **one** authoritative record for the same work item:

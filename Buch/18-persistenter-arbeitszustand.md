@@ -13,6 +13,12 @@ Zustände haben keine Autorisierungswirkung. Ein nächster Step ist ein Vorschla
 
 Eine Datei reicht für einen aktiven Arbeitsstrang. Mehrere unabhängige Teams brauchen ggf. getrennte Tickets oder Git-Historie, nicht eine Kette von Zustandskopien. Laufzeit-Checkpoints für einen produzierenden Orchestrator sind ein anderes Problem: Sie speichern ausführbaren Zustand und brauchen ggf. transaktionale Übergänge und Idempotenz. Die Markdown-Akte dieses Templates ist eine menschlich prüfbare Übergabe, keine Exactly-once-Garantie.
 
+## Praxisfall: Erst sichern, dann den Auftrag übergeben
+
+Bei einem Nutzungslimit kann SleepyToken einen zweiten Coding-Agenten mit derselben Spezifikation und Arbeitskopie weiterarbeiten lassen. Im [geprüften Quellstand](https://github.com/erkamyaman/sleepytoken/blob/2e3d7b59e1b8be8fc5f92865f36d38d559e045e0/src/night.rs#L693-L773) wird der Auftrag aber wieder auswählbar, bevor die Übergabenotiz geschrieben und der Git-Checkpoint versucht wird. Ein zweiter Worker *kann* dadurch früher starten als beabsichtigt. Das ist ein Befund aus dem Quellcode, kein eigener Lauf.
+
+**Im OpenCode-Workflow:** Agent A beendet die Arbeit im freigegebenen Scope. Sichere den Commit oder einen überprüfbaren Arbeitsstand und notiere in der führenden Akte die Revision, offene Prüfungen und den nächsten Schritt. Erst wenn diese Angaben zusammenpassen, kann Agent B nach gültiger Freigabe und Prüfung der Revision übernehmen. Fehlen sie, bleibt der Step blockiert. Ein `DONE.md` oder ein erfolgreicher Prozess-Exit gilt nicht als Abnahme. Für einen asynchronen Runner muss die Publikation der Artefaktreferenz und die Freigabe zur Übernahme im führenden Ledger als ein Zustandsübergang sichtbar werden; der [technische Nachweisentwurf](https://github.com/MaikHo/AI-KnowledgeBase/blob/5c491e65e95383ff186b4086c211e923bf182418/wissen/agentic/coding-harness-erinnerung-nachweis-freigabe.md#sleepytoken-erst-den-checkpoint-sichern-dann-den-auftrag-übergeben) beschreibt die Grenze. Das Template bekommt dafür keine zweite Akte und keinen neuen Runner.
+
 ## Ein Auftrag oder ein Backlog?
 
 Für einen Ein-Datei-Fix genügt die Arbeitsakte. Bei 20 wechselnden Aufgaben mit Abhängigkeiten wird die Auswahl ein eigenes Problem. Wähle **eine** maßgebliche Akte für denselben Auftrag:
