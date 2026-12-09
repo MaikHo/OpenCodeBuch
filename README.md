@@ -1,32 +1,38 @@
-# KI mit OpenCode
+# OpenCodeBuch
 
-Ein technisches Handbuch auf Deutsch und Englisch und ein nutzbares Template für Softwareentwicklung mit OpenCode. Für Menschen, die einer KI Analyse und Implementierung anvertrauen wollen, **ohne Scope, Freigabe und Integration aus der Hand zu geben**. Der Workflow ist für neue und bestehende Git-Projekte gedacht. Er setzt keinen bestimmten Tech-Stack voraus.
+![OpenCodeBuch: Lesen. Anwenden. Prüfen. Ein technisches Handbuch führt zum kontrollierten Einstieg im Terminal.](.github/assets/opencodebuch.svg)
+
+**Gib dem Agenten einen klaren Auftrag. Behalte die Entscheidung, was in dein Projekt kommt.** Das OpenCodeBuch erklärt den technischen Hintergrund. Das mitgelieferte Template macht daraus einen Arbeitsablauf für neue und bestehende Git-Projekte, ohne einen Tech-Stack oder Modellanbieter vorzuschreiben.
+
+[**Buch auf Deutsch lesen**](Buch/INHALT.md) · [**Englische Buchfassung**](Book_EN/CONTENTS.md) · [**Template ausprobieren**](Template/docs/QUICKSTART.md)
+
+## Warum dieses Buch?
+
+Ein Importer soll leere Datensätze überspringen, ohne seine API zu ändern. Das klingt nach einer kleinen Aufgabe. Trotzdem willst du wissen, **welche Dateien** der Agent anfassen darf, **welcher Test** die Änderung belegt und **wo** die nächste Session den Arbeitsstand findet. Genau diesen Fall führt das [Praxis-Kapitel](Buch/20-vollstaendiger-arbeitsablauf.md) von der ersten Analyse bis zum Review durch. Das Template liefert dafür Rollen, Commands und eine versionierbare Arbeitsakte.
+
+![Kontrollierter Schritt: planen, bewusst freigeben, umsetzen, prüfen und danach stoppen.](.github/assets/arbeitsschritt.svg)
 
 ## In fünf Minuten orientieren
 
-1. **Voraussetzungen:** Git, eine Installation von [OpenCode v2.4.4](https://github.com/anomalyco/opencode/releases/tag/v2.4.4) und Zugang zu einem geeigneten Modell. `opencode --version` prüft den Client. Projekt-Buildwerkzeuge und optionale Beispielscripts sind separate Voraussetzungen.
-2. **Modell wählen:** Ollama oder LM Studio lokal starten und ein passendes Modell unter `/models` auswählen; einen Cloud-Anbieter bei Bedarf mit `/connect` verbinden. [Provider-Anleitung und V2-Profile](Template/config/README.md). Keine Zugangsdaten ins Repo.
-3. **Template ausprobieren:** Erst in einem Wegwerfprojekt die OpenCode-Dateien nach [Quickstart](Template/docs/QUICKSTART.md) übernehmen. Bei bestehendem Projekt die Dateien gegen die vorhandenen Regeln zusammenführen, nicht überschreiben.
-4. **Einen Schritt ausprobieren:** Mit `/arbeit-status` starten. Ein Planentwurf aus `/arbeit-plan` ist noch kein Auftrag zur Änderung. Mit `/arbeit-step T-001` Scope und Prüfkriterium lesend anzeigen lassen. Erst danach als Mensch bewusst `/arbeit-ausfuehren T-001` eingeben; passende Schreibanfragen einzeln bestätigen.
-5. **Nachweis ansehen:** Diff und tatsächliche Tests prüfen; nach einem Schritt STOP. Ein Neustart orientiert sich an Git und den Projektdateien, nicht am alten Chat. Commit und Merge bleiben menschliche Entscheidungen.
+1. **Vorbereiten.** Git, ein geeignetes Modell und [OpenCode v2.4.4](https://github.com/anomalyco/opencode/releases/tag/v2.4.4) als Testbasis. Mit `opencode --version` prüfen. Build-Werkzeuge und optionale Beispielscripts sind separate Voraussetzungen.
+2. **Modell wählen.** Ollama oder LM Studio lokal starten und unter `/models` auswählen. Cloud bei Bedarf bewusst mit `/connect` anbinden. [Provider-Anleitung und V2-Profile](Template/config/README.md). Zugangsdaten gehören nicht ins Repo.
+3. **Template im Wegwerfprojekt erproben.** Dem [Quickstart](Template/docs/QUICKSTART.md) folgen. In einem bestehenden Projekt die Regeln gezielt zusammenführen, statt Dateien ungeprüft zu überschreiben.
+4. **Erst lesen, dann entscheiden.** `/arbeit-status` zeigt den Stand. `/arbeit-plan` entwirft einen Plan, gibt aber nichts frei. `/arbeit-step T-001` zeigt den schon gespeicherten Schritt, seinen Scope und seine Prüfkriterien. Nur wenn das passt, selbst in derselben Session `/arbeit-ausfuehren T-001` eingeben und zulässige Schreibanfragen einzeln bestätigen. Die ID ist ein Beispiel.
+5. **Nachweis ansehen und anhalten.** Diff und tatsächliche Tests prüfen; nach einem Schritt STOP. Eine neue Session orientiert sich an Git und den Projektdateien, nicht am alten Chat. Commit und Merge bleiben menschliche Entscheidungen.
 
-## Was finde ich wo?
+## Wenn du …, fang hier an
 
-| Ziel | Direkter Einstieg |
-|---|---|
-| Architektur, Trade-offs und Praxis | [Deutsches Buch](Buch/INHALT.md) · [Englische Buchfassung](Book_EN/CONTENTS.md) |
-| Technische Entscheidungen und Vergleich | [Architekturbericht V1 → V2](ARCHITEKTURBERICHT-V1-V2.md) |
-| Dateien übernehmen | [Template](Template/README.md) · [Quickstart](Template/docs/QUICKSTART.md) |
-| Rollen und Bedienung | [Agenten](Template/.opencode/agents/) · [Commands](Template/.opencode/commands/) · [Skills](Template/.opencode/skills/) · [Rollenübersicht](Template/docs/AGENTEN-PLAN.md) |
-| Konfiguration und Grenzen | [V2-Projektpolicy](Template/opencode.json) · [Provider-Profile](Template/config/README.md) · [Permissions](Template/docs/PermissionTools.md) |
-| Workflow und Zustand | [Datei-Referenz](Template/docs/DATEI-REFERENZ.md) · [Spec → Plan → Step](Template/docs/WORKFLOW.md) · [Wiederaufnahme](Template/docs/CONTEXT-RESET.md) |
-| Praktische Bausteine | [Beispiele](Template/examples/README.md) · [manuell nutzbare Skripte](Template/scripts/README.md) |
-| Prüfen und migrieren | [Prüfskript](tools/check.py) · [Prüfprotokoll](MODERNISIERUNG.md) · [Migration von der älteren Vorlage](Template/docs/MODERNISIERUNG.md) |
+| Wenn du … | Fang hier an |
+| --- | --- |
+| **den Workflow verstehen** willst | [Deutsches Buch](Buch/INHALT.md) · [Englische Buchfassung](Book_EN/CONTENTS.md) · [Durchstich mit einem Importer](Buch/20-vollstaendiger-arbeitsablauf.md) |
+| **die Vorlage ausprobieren** willst | [Template und Dateien](Template/README.md) · [Quickstart](Template/docs/QUICKSTART.md) · [Provider-Profile](Template/config/README.md) |
+| **Agenten und ihre Rechte** einordnen willst | [Rollenübersicht](Template/docs/AGENTEN-PLAN.md) · [Agenten](Template/.opencode/agents/) · [Commands](Template/.opencode/commands/) · [Skills](Template/.opencode/skills/) · [Permissions](Template/docs/PermissionTools.md) · [V2-Projektpolicy](Template/opencode.json) |
+| **nach einer Unterbrechung weiterarbeiten** willst | [Datei-Referenz](Template/docs/DATEI-REFERENZ.md) · [Spec → Plan → Step](Template/docs/WORKFLOW.md) · [Wiederaufnahme](Template/docs/CONTEXT-RESET.md) |
+| **ein kleines Modell einschätzen** willst | [Abnahmelabor](Buch/24-labor-und-technische-abnahme.md) · [Beispiele](Template/examples/README.md) · [Manuell nutzbare Skripte](Template/scripts/README.md) |
+| **prüfen, vergleichen oder migrieren** willst | [Prüfskript](tools/check.py) · [Prüfprotokoll](MODERNISIERUNG.md) · [Architekturbericht V1 → V2](ARCHITEKTURBERICHT-V1-V2.md) · [Migration](Template/docs/MODERNISIERUNG.md) |
 
-Optionale Beispiele und Integrationen sind kein Teil des Pflicht-Setups. Ein kompatibler Chat-Endpunkt ist noch kein Nachweis für Tool Calling oder den Freigabeablauf. Für kleine lokale Modelle scoped arbeiten und die Kombination aus Modell, Provider und Workflow mit dem [Abnahmelabor](Buch/24-labor-und-technische-abnahme.md) prüfen.
+Optionale Beispiele und Integrationen gehören nicht zum Pflicht-Setup. Ein kompatibler Chat-Endpunkt ist noch kein Beleg dafür, dass ein Modell Werkzeuge korrekt aufruft oder den Freigabeablauf einhält. Das Labor prüft genau diese Kombination aus Modell, Provider und Workflow.
 
-## Englische Buchfassung
-
-Die [englische Ausgabe](Book_EN/CONTENTS.md) enthält den [vollständigen Ablauf](Book_EN/20-complete-workflow.md) und das [Abnahmelabor](Book_EN/24-lab-and-technical-acceptance.md) auf Englisch. Sie erklärt dasselbe deutschsprachige Template und behält die tatsächlichen Command- und Dateinamen bei.
+Die [englische Ausgabe](Book_EN/CONTENTS.md) erklärt dasselbe deutschsprachige Template und behält die tatsächlichen Command- und Dateinamen bei. Auch [Durchstich](Book_EN/20-complete-workflow.md) und [Abnahmelabor](Book_EN/24-lab-and-technical-acceptance.md) gibt es auf Englisch.
 
 [MIT-Lizenz](LICENSE)
