@@ -22,3 +22,9 @@ The [reproducible context experiment](../maintainer/design-09-kontext.md) compar
 For the importer in [chapter 8](08-small-steps-spec-plan-step.md), one paragraph is enough: it imports lines, the entry is `importer.py#import_rows`, and the reference is a reproducible three-line test. **Observed:** the test establishes order and warning count for this sample. **Unknown:** it does not tell us whether the real application ignores empty lines for the same reason. In a larger project, provenance and storage might warrant separate modules; navigation should point at files, not synchronized copies of those facts.
 
 Keep a contradiction visible: “An ADR says to filter before persistence; configuration shows filtering on the client.” Link both locations and their revisions rather than assuming a document is correct because of its name. Update the module that describes the finding, not a second architecture fingerprint containing the same material.
+
+## Resuming from the authoritative backlog
+
+If a project has an agreed issue tracker, such as GitHub or GitLab, it is the source of truth for the task, acceptance criteria, status, and blockers. The vision and roadmap provide direction, priorities, and dependencies; ADRs record technical decisions. The local [work record](18-persistent-work-state.md) ties the current step to an issue, branch, and concrete evidence. It is a working aid, not a second backlog. A local project without an external tracker can use its versioned work record as the authoritative source instead.
+
+Start a new session without the previous chat: read the verified issue, relevant project context, and current PR or MR, including its head and tests. Check whether work is already running before delegating again. If the work record says “done” but the tests ran on an earlier commit, the current change is unverified. A comment, document, or chat excerpt is not a substitute for authorized approval.
