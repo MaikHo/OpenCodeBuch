@@ -2,7 +2,7 @@
 
 ![OpenCodeBuch: Lesen. Anwenden. Prüfen. Ein technisches Handbuch führt zum kontrollierten Einstieg im Terminal.](.github/assets/opencodebuch.svg)
 
-**Gib dem Agenten einen klaren Auftrag. Behalte die Entscheidung, was in dein Projekt kommt.** Das OpenCodeBuch erklärt den technischen Hintergrund. Das mitgelieferte Template macht daraus einen Arbeitsablauf für neue und bestehende Git-Projekte, ohne einen Tech-Stack oder Modellanbieter vorzuschreiben.
+**Gib dem Agenten einen klaren Auftrag. Du entscheidest, welche Änderungen ins Projekt kommen.** Das OpenCodeBuch erklärt den technischen Hintergrund. Das mitgelieferte Template macht daraus einen Arbeitsablauf für neue und bestehende Git-Projekte, ohne einen Tech-Stack oder Modellanbieter vorzuschreiben.
 
 [**Buch auf Deutsch lesen**](Buch/INHALT.md) · [**Englische Buchfassung**](Book_EN/CONTENTS.md) · [**Template ausprobieren**](Template/docs/QUICKSTART.md)
 
@@ -12,15 +12,15 @@ Ein Importer soll leere Datensätze überspringen, ohne seine API zu ändern. Da
 
 ![Kontrollierter Schritt: planen, bewusst freigeben, umsetzen, prüfen und danach stoppen.](.github/assets/arbeitsschritt.svg)
 
-## In fünf Minuten orientieren
+## Schnelleinstieg
 
-1. **Vorbereiten.** Git, ein geeignetes Modell und [OpenCode v2.4.4](https://github.com/anomalyco/opencode/releases/tag/v2.4.4) als Testbasis. Mit `opencode --version` prüfen. Build-Werkzeuge und optionale Beispielscripts sind separate Voraussetzungen.
+1. **Vorbereiten.** Du brauchst Git, ein geeignetes Modell und [OpenCode v2.4.4](https://github.com/anomalyco/opencode/releases/tag/v2.4.4) als Testbasis. Prüfe deine Version mit `opencode --version`. Welche Build-Werkzeuge du brauchst, hängt vom Projekt ab. Optionale Beispielscripts haben eigene Voraussetzungen.
 2. **Modell wählen.** Ollama oder LM Studio lokal starten und unter `/models` auswählen. Cloud bei Bedarf bewusst mit `/connect` anbinden. [Provider-Anleitung und V2-Profile](Template/config/README.md). Zugangsdaten gehören nicht ins Repo.
 3. **Template im Wegwerfprojekt erproben.** Dem [Quickstart](Template/docs/QUICKSTART.md) folgen. In einem bestehenden Projekt die Regeln gezielt zusammenführen, statt Dateien ungeprüft zu überschreiben.
 4. **Erst lesen, dann entscheiden.** `/arbeit-status` zeigt den Stand. `/arbeit-plan` entwirft einen Plan, gibt aber nichts frei. `/arbeit-step T-001` zeigt den schon gespeicherten Schritt, seinen Scope und seine Prüfkriterien. Nur wenn das passt, selbst in derselben Session `/arbeit-ausfuehren T-001` eingeben und zulässige Schreibanfragen einzeln bestätigen. Die ID ist ein Beispiel.
-5. **Nachweis ansehen und anhalten.** Diff und tatsächliche Tests prüfen; nach einem Schritt STOP. Eine neue Session orientiert sich an Git und den Projektdateien, nicht am alten Chat. Commit und Merge bleiben menschliche Entscheidungen.
+5. **Änderungen und Testergebnisse prüfen.** Lies den Diff und prüfe, welche Tests tatsächlich gelaufen sind. Nach diesem Schritt hält der Agent an. Beim Neustart liest er den Arbeitsstand aus Git und den Projektdateien. Ob du committest oder mergst, entscheidest du.
 
-## Wenn du …, fang hier an
+## Was möchtest du tun?
 
 | Wenn du … | Fang hier an |
 | --- | --- |

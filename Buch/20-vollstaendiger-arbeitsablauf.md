@@ -1,11 +1,13 @@
 # 20. Vollständiger Arbeitsablauf
 
-## Durchstich: Ein Importer erhält einen kleinen Guard
+<a id="durchstich-ein-importer-erhält-einen-kleinen-guard"></a>
+
+## Praxisbeispiel: Leere Datensätze beim Import überspringen
 
 1. **Orientieren:** Starte OpenCode im Projekt. In einem unbekannten Repository kann `/repo-inventory src` die relevanten Einstiegspunkte lesend ermitteln, ohne einen Build zu behaupten. `/arbeit-status` zeigt den vorhandenen Arbeitsstand. Gleiche die Pfade mit dem Repository und vorhandenen Änderungen ab.
-2. **Planen:** `/arbeit-plan Leere Datensätze sollen gewarnt und übersprungen werden; keine API-Änderung`. Der Entwurf nennt einen gezielten Regressionstest, den Guard und die erlaubten Pfade. Den passenden Plan in `.project/work.md` aufnehmen.
-3. **Freigeben:** `/arbeit-step T-002` aufrufen. Sobald Ziel, Scope und Prüfkriterium lesend angezeigt wurden, selbst in derselben Session `/arbeit-ausfuehren T-002` eingeben. Freigabe des Steps und einzelne Tool-Prompts getrennt betrachten.
-4. **Prüfen:** Der Step-Agent ändert nur den freigegebenen Fach-Scope und hält an. Der Mensch führt den vereinbarten Test aus und übernimmt die tatsächlichen Belege in die Arbeitsakte; die Step-Rolle hat dafür keine Shell oder Schreibrechte. Für `/arbeit-review` den relevanten Diff und die Prüfbelege bereitstellen; die Review-Rolle führt keine Shell aus. Diff selbst anschauen und bei Bedarf den Test unabhängig wiederholen.
+2. **Planen:** `/arbeit-plan Leere Datensätze sollen gewarnt und übersprungen werden; keine API-Änderung`. Der Entwurf nennt einen Regressionstest, die geplante Prüfung auf leere Datensätze (den Guard) und die Dateien, die der Agent ändern darf. Übernimm den passenden Plan in `.project/work.md`.
+3. **Freigeben:** `/arbeit-step T-002` zeigt Ziel, Scope und Prüfkriterium an, ohne etwas zu ändern. Wenn das passt, gib selbst in derselben Session `/arbeit-ausfuehren T-002` ein. Die Freigabe des Steps bestätigt den Auftrag; einzelne Tool-Prompts prüfst und bestätigst du weiterhin getrennt.
+4. **Prüfen:** Der Step-Agent ändert nur, was du für diesen Step freigegeben hast, und hält danach an. Den vereinbarten Test führst du aus und trägst die tatsächlichen Ergebnisse in die Arbeitsakte ein. Die Step-Rolle darf dafür weder die Shell verwenden noch in die Arbeitsakte schreiben. Gib `/arbeit-review` den Diff und die Prüfbelege; die Review-Rolle führt selbst keine Shell-Befehle aus. Lies den Diff auch selbst und wiederhole den Test bei Bedarf.
 5. **Übergeben:** Optional den geprüften Diff selbst committen. Eine neue Session mit `/arbeit-status` starten. Sie soll erklären können, was erledigt ist, wo der Beleg steht und was der nächste *Vorschlag* ist; sie darf diesen nicht ausführen.
 
 ## Was vor der Freigabe wirklich in der Akte steht

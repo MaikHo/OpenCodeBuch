@@ -6,7 +6,7 @@ Context Engineering entscheidet, **welche** Belege ein Modell für den aktuellen
 
 [Natives `/compact`](https://opencode.ai/docs/compaction/) reduziert den Verlauf innerhalb einer Session. Automatische Kompression hängt unter anderem von Modellmetadaten und Einstellungen ab. OpenCode-Zusammenfassungen und optional aktivierte provider-native Kompression sind unterschiedliche Mechanismen. Beides kann Details verdrängen oder zusammenfassen; weder Variante ist eine autoritative Aufgabenakte oder eine Freigabe.
 
-Wenn ein kleines Modell die Vorgaben verwechselt, nicht blind die Fenstergröße erhöhen: Scope, Eingaben, Toolanzahl und Antwortformat reduzieren. Einen schwierigen Step splitten. Eine **neue** Session anhand versionierter Dateien öffnen, wenn der Inhalt des alten Chats nicht mehr benötigt wird.
+Wenn ein kleines Modell die Vorgaben verwechselt, vergrößere nicht einfach das Kontextfenster. Grenze zuerst den Scope ein: Gib dem Modell weniger Eingaben und Werkzeuge und lege das Antwortformat fest. Teile einen zu großen Step in kleinere Schritte auf. Wenn die neue Aufgabe den alten Chat nicht braucht, starte eine neue Session und lass den Agenten den Stand aus den versionierten Projektdateien lesen.
 
 ## Drei verschiedene Probleme
 
