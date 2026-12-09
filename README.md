@@ -24,7 +24,7 @@ Ein Importer soll leere Datensätze überspringen, ohne seine API zu ändern. Da
 
 | Wenn du … | Fang hier an |
 | --- | --- |
-| **den Workflow verstehen** willst | [Deutsches Buch](Buch/INHALT.md) · [Englische Buchfassung](Book_EN/CONTENTS.md) · [Durchstich mit einem Importer](Buch/20-vollstaendiger-arbeitsablauf.md) |
+| **den Workflow verstehen** willst | [Deutsches Buch](Buch/INHALT.md) · [Englische Buchfassung](Book_EN/CONTENTS.md) · [Praxisbeispiel: einen Datenimport absichern](Buch/20-vollstaendiger-arbeitsablauf.md) |
 | **die Vorlage ausprobieren** willst | [Template und Dateien](Template/README.md) · [Quickstart](Template/docs/QUICKSTART.md) · [Provider-Profile](Template/config/README.md) |
 | **Agenten und ihre Rechte** einordnen willst | [Rollenübersicht](Template/docs/AGENTEN-PLAN.md) · [Agenten](Template/.opencode/agents/) · [Commands](Template/.opencode/commands/) · [Skills](Template/.opencode/skills/) · [Permissions](Template/docs/PermissionTools.md) · [V2-Projektpolicy](Template/opencode.json) |
 | **nach einer Unterbrechung weiterarbeiten** willst | [Datei-Referenz](Template/docs/DATEI-REFERENZ.md) · [Spec → Plan → Step](Template/docs/WORKFLOW.md) · [Wiederaufnahme](Template/docs/CONTEXT-RESET.md) |
@@ -33,6 +33,6 @@ Ein Importer soll leere Datensätze überspringen, ohne seine API zu ändern. Da
 
 Optionale Beispiele und Integrationen gehören nicht zum Pflicht-Setup. Ein kompatibler Chat-Endpunkt ist noch kein Beleg dafür, dass ein Modell Werkzeuge korrekt aufruft oder den Freigabeablauf einhält. Das Labor prüft genau diese Kombination aus Modell, Provider und Workflow.
 
-Die [englische Ausgabe](Book_EN/CONTENTS.md) erklärt dasselbe deutschsprachige Template und behält die tatsächlichen Command- und Dateinamen bei. Auch [Durchstich](Book_EN/20-complete-workflow.md) und [Abnahmelabor](Book_EN/24-lab-and-technical-acceptance.md) gibt es auf Englisch.
+Die [englische Ausgabe](Book_EN/CONTENTS.md) erklärt dasselbe deutschsprachige Template und behält die tatsächlichen Command- und Dateinamen bei. Auch [Praxisbeispiel](Book_EN/20-complete-workflow.md) und [Abnahmelabor](Book_EN/24-lab-and-technical-acceptance.md) gibt es auf Englisch.
 
 [MIT-Lizenz](LICENSE)
