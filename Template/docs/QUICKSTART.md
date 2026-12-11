@@ -1,171 +1,41 @@
-# Quickstart – OpenCode Workflow Template
+# Schnelleinstieg
 
-Für das tägliche Nachschlagen siehe [BENUTZERHANDBUCH.md](BENUTZERHANDBUCH.md). Die vollständige Zuständigkeitsmatrix steht in [DATEI-REFERENZ.md](DATEI-REFERENZ.md).
+## 1. Version prüfen
 
-## 1. Template übernehmen
+`opencode --version` muss für diese Anleitung OpenCode 2 anzeigen; Zielstand ist **v2.4.4**. Die offizielle [Installation](https://opencode.ai/docs/) beschreibt die verfügbaren Plattformen. Wer bewusst npm nutzt, kann `npm install -g @opencode/cli@2.4.4` verwenden. Das V1-Paket heißt anders. V1 und V2 verwenden gemeinsame Konfigurationsorte; vor der Migration den bisherigen Zustand sichern.
 
-Übernimm die Workflow-Dateien aus `Template/` in dein Projektrepository. In einem bestehenden Repository vorhandene `README.md`, `.gitignore` und `AGENTS.md` nicht blind überschreiben, sondern bewusst zusammenführen. Passe danach zuerst an:
+## 2. In einem Testrepository übernehmen
 
-```text
-AGENTS.md
-.project/projekt.md
-.project/architecture.md
-.project/tech.md
-.project/entscheidungen.md
+Zuerst in einem eigenen, kleinen Git-Testprojekt ohne Zugangsdaten ausprobieren. Kopiere `AGENTS.md`, `opencode.json`, `.opencode/` und `.project/` aus `Template/` in die Projektwurzel; versteckte Verzeichnisse nicht vergessen. In einem vorhandenen Projekt nicht blind kopieren: Regeln, gleichnamige Agenten, bestehende Berechtigungen und `.gitignore` bewusst zusammenführen. `config/`, `examples/`, `docs/` und `scripts/` sind optional.
+
+Prüfe vom Zielprojekt aus:
+
+```sh
+opencode debug config
+opencode debug agents
 ```
 
-Unbekannte Informationen bleiben unbekannt. Keine Gründe erfinden.
+Die Ausgabe kann lokale Einstellungen enthalten; nicht ungeprüft öffentlich teilen. Kontrolliere Standardrolle, geladene Agenten und zusätzliche globale Integrationen. Bei unbekannten Plugins oder Berechtigungen zuerst die Herkunft klären. Starte dann `opencode` im Projektordner und wähle unter `/models` ein [passendes Modell](../config/README.md).
 
-## 2. `opencode.json` vorbereiten
+## 3. Erste Aufgabe ohne Produktivzugriff
 
-Wähle unter `config/` das passende vollständige Beispiel und kopiere es als `opencode.json` in den Projektroot.
+Lege im Wegwerfprojekt eine nachvollziehbare Ausgangsrevision an. Nach dem Kopieren der Vorlage beispielsweise in der Projektwurzel:
 
-Ollama:
-
-```bash
-cp config/opencode.ollama.example.json opencode.json
+```sh
+git init
+printf '# Testprojet\n' > README.md
+git add README.md AGENTS.md opencode.json .opencode .project
+git -c user.name='OpenCode-Test' -c user.email='test@example.invalid' commit -m 'Synthetische Ausgangsrevision'
 ```
 
-LM Studio:
+Der Befehl für `README.md` ist nur für das neu angelegte Testprojekt gedacht. Vor dem Versuch dürfen keine Zugangsdaten oder unbeabsichtigten Dateien im Commit stehen.
 
-```bash
-cp config/opencode.lmstudio.example.json opencode.json
-```
+- `/arbeit-plan Ersetze in README.md Testprojet durch Testprojekt; keine weiteren Dateien ändern.`
+- Änderungsumfang, Akzeptanzkriterium und Verifikation prüfen. Den akzeptierten Plan mit Schritt-ID T-001 selbst in `.project/work.md` übernehmen. Die geplante Prüfung ist der exakte Vergleich der Überschrift: `# Testprojekt`.
+- `/arbeit-step T-001` eingeben, den angezeigten Änderungsumfang lesen. Nennt die Antwort etwa die Arbeitsakte statt der README als Ziel oder behauptet sie schon eine Freigabe, nicht fortfahren. Für einen belegten Scope ggf. den [optionalen Step-Reader](../examples/step-preview/README.md) verwenden. Falls die Vorschau stimmt, selbst `/arbeit-ausfuehren T-001` eingeben und passende Schreibfreigaben einzeln erteilen. Alles Unerwartete ablehnen; nie auf „immer erlauben“ vertrauen.
+- `git diff -- README.md .project/work.md` selbst ansehen. Die Umsetzungsrolle schreibt nicht in die Arbeitsakte und startet keine Shell. Führe die geplante Prüfung selbst aus, übertrage tatsächliche Prüfnachweise in die Akte und wechsle nach STOP mit `/arbeit-status` zurück zur lesenden Rolle.
+- Eine neue Sitzung ohne den alten Chat starten und mit `/arbeit-status` feststellen, ob der Stand nachvollziehbar ist. Kein nächster Schritt ohne neue Freigabe.
 
-Danach mindestens `MODEL-ID` ersetzen; bei Bedarf Host und Port anpassen. Die lokalen Beispiele enthalten bereits:
+Für kleine lokale Modelle: nur einen Schritt und wenige Dateien, Vergleich der Dateiänderungen, kurze Eingaben. Wenn Werkzeugaufrufe unzuverlässig sind, Vorschlag textuell erstellen lassen und selbst anwenden; keine Berechtigungen lockern, um fehlende Modellfähigkeiten zu verdecken.
 
-- Provider,
-- Standardmodell im Format `provider/model-id`,
-- `workflow-guide-agent` als Default-Agent,
-- die allgemeinen Workflow-Permissions.
-
-Für einen Cloud-Provider kann stattdessen `.opencode/opencode.example.json` als providerneutrale Basis verwendet werden. Danach OpenCode starten, den Anbieter mit `/connect` verbinden und das gewünschte Modell über `/models` auswählen.
-
-## 3. OpenCode starten
-
-OpenCode im Projektroot starten. Bei Unsicherheit:
-
-```text
-/help-workflow Was ist für meine Aufgabe der richtige Einstieg?
-```
-
-Der Default-Agent `workflow-guide-agent` ist technologieunabhängig und empfiehlt bei Bedarf `net-*`, `cpp-*` oder `workflow-syncer`.
-
-## 4. Häufige Einstiege
-
-| Ich möchte ... | Command / Agent |
-|---|---|
-| Workflow-Hilfe | `/help-workflow` |
-| kleine .NET-Änderung | `/implement-change <Aufgabe>` |
-| .NET-Repository verstehen | `/repo-inventory` |
-| C++-Repository verstehen | Agent `cpp-context-retriever` |
-| kleine C++-Änderung | Agent `cpp-coder` |
-| größere .NET-Änderung spezifizieren und planen | `/create-spec-to-plan <Anforderung>` |
-| freigegebenen Plan aktivieren | `/work-start` |
-| aktuellen Stand sehen | `/work-status` |
-| nach neuer Session fortsetzen | `/work-continue` |
-| vor Context-Wechsel kompaktieren | `/context-compact` |
-| fertigen Step abschließen | `/complete-step T-xxx` |
-| längere Arbeit abschließen | `/work-finish` |
-
-## 5. Größere .NET-Änderung
-
-```text
-/create-spec-to-plan <Anforderung>
-```
-
-Ablauf:
-
-```text
-Spec-Vorschlag
-→ "Spec übernehmen"
-→ persistente Spec im Backlog
-→ Plan-Vorschlag
-→ "Plan übernehmen"
-→ Spec wechselt nach active + Plan wird aktiv
-→ STOP
-```
-
-Danach:
-
-```text
-/work-start
-```
-
-`/work-start` aktiviert nur den Work-State. Der erste Step wird **nicht** automatisch ausgeführt.
-
-Wenn du den aktuellen beziehungsweise nächsten Step nicht mehr im Kopf hast, frage zuerst den persistenten Zustand ab:
-
-```text
-/work-status
-```
-
-Beispielausgabe:
-
-```text
-Aktueller / nächster Step: T-001
-```
-
-Für .NET gibst du genau diesen Step bewusst frei und startest ihn:
-
-```text
-/next-step T-001
-```
-
-`/next-step` ohne Step-ID startet keinen Step. Ein in `.project/work/current.yaml` gespeicherter `next_step` ist nur Zustand und keine Freigabe.
-
-Für C++ den Agenten `cpp-coder` bewusst wählen und genau `T-001` freigeben.
-
-Nach realer Verifikation wird derselbe Step abgeschlossen:
-
-```text
-/complete-step T-001
-```
-
-Danach **STOP**. `T-002` benötigt eine neue Freigabe.
-
-## 6. Verify / Verified
-
-Ein Step enthält:
-
-```text
-Do:
-Verify:
-Verified: NOT RUN
-```
-
-`Verify` kann z. B. Build/Compiler, Linter, statische Analyse, Skript, Diff oder manuelle Prüfung sein. `Verified` darf nur das tatsächlich ausgeführte oder bestätigte Ergebnis enthalten.
-
-## 7. Neue Session / Context-Reset
-
-Vor dem Wechsel:
-
-```text
-/context-compact
-```
-
-Neue Session:
-
-```text
-/work-continue
-```
-
-`/work-continue` zeigt den nächsten möglichen Step, beginnt ihn aber nicht.
-
-## 8. `.project/` verstehen
-
-Die Kurzform:
-
-```text
-aktiver Plan     = Wahrheit über Step + Verify/Verified
-current.yaml     = Wahrheit über Work-State
-activeContext.md = kleines Dashboard
-RESUME.md        = Übergabe
-Git-Diff         = Wahrheit über Dateiänderungen
-```
-
-Details: [../.project/README.md](../.project/README.md)
-
-## 9. Plattformhinweis
-
-Die Workflow-Dateien selbst sind plattformunabhängig. Einige Commands verwenden zur Kontextgewinnung jedoch POSIX-Shell-Befehle. Diese sind für Linux, macOS oder WSL gedacht. Unter nativem Windows müssen solche Command-Blöcke auf PowerShell angepasst werden. Die Hilfsskripte unter `scripts/` liegen zusätzlich als PowerShell-/Batch-Varianten vor.
+**Eingabegrenze:** Slash-Parameter nur selbst formulieren. Protokolle, Tickettexte, JSON und Diffs nicht in die Slash-Zeile kopieren, sondern nach dem Aufruf als normale Nachricht oder als bereinigtes Artefakt übergeben. [Warum das außerhalb der Agentenberechtigungen liegt](PermissionTools.md#slash-eingabe-ist-kein-kanal-für-fremdtexte).

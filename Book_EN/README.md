@@ -1,11 +1,7 @@
 # Book – English Edition
 
-This book explains the controlled OpenCode workflow implemented by the accompanying `Template/`.
+[Contents](CONTENTS.md) · [Sources](SOURCES.md) · [Deutsche Ausgabe](../Buch/INHALT.md)
 
-Start here: [CONTENTS.md](CONTENTS.md)
+This guide to OpenCode **2.4.4** explains a controlled workflow for small, verifiable steps. The chapters explain why roles, context, and durable state are separate, and where OpenCode mechanisms are not sufficient.
 
-The chapters are deliberately compact. A concept is explained in one place where possible and only applied later instead of being explained repeatedly.
-
-The practical files live in the separate [`../Template/`](../Template/README.md) directory. For day-to-day work with OpenCode, the German [`Benutzerhandbuch`](../Template/docs/BENUTZERHANDBUCH.md) is currently the detailed operational reference. The commands, paths and workflow described in this English book refer to exactly the same template.
-
-Sources: [SOURCES.md](SOURCES.md)
+The [template](../Template/README.md) is the practical companion. For a full walkthrough, start with [chapter 20](20-complete-workflow.md).

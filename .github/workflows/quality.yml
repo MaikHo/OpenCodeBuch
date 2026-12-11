@@ -1,0 +1,154 @@
+name: Qualitätsprüfungen
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, dot/modernisierung]
+  workflow_dispatch:
+    inputs:
+      native:
+        description: Fest versionierte OpenCode-CLI mit lokalem Testanbieter unter Linux prüfen
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Repository-Prüfungen (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.13.11'
+      - name: Verträge, Dokumentationspfade und Shell-Beispiele prüfen
+        shell: bash
+        run: |
+          python3 tools/check.py
+          python3 tools/test_model_workflow.py
+          python3 Template/examples/task-ledger/test_ledger.py
+          python3 Template/examples/task-admin/test_task_admin.py
+          python3 Template/examples/ticket-intake/test_preview.py
+          python3 Template/examples/step-preview/test_preview.py
+          python3 maintainer/fixtures/context/probe.py katalog-zugriff
+          python3 maintainer/fixtures/context/probe.py mahngebuehr-restart
+
+  windows:
+    name: 'Windows-Skripte: Kurztest'
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: PowerShell- und Batch-Beispiele in temporärem Git-Repository prüfen
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $scripts = Join-Path $PWD 'Template/scripts'
+          $psInventory = Join-Path $scripts 'powershell/Project-Inventory.ps1'
+          $psCheckpoint = Join-Path $scripts 'powershell/Git-Checkpoint.ps1'
+          $batchInventory = Join-Path $scripts 'batch/project_inventory.bat'
+          $batchCheckpoint = Join-Path $scripts 'batch/git_checkpoint.bat'
+          foreach ($script in @($psInventory, $psCheckpoint)) {
+            $tokens = $null
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              $script, [ref]$tokens, [ref]$parseErrors
+            )
+            if ($parseErrors.Count) { throw ($parseErrors -join "`n") }
+          }
+
+          $fixture = Join-Path $env:RUNNER_TEMP ("OpenCode Skripte " + [guid]::NewGuid())
+          [void](New-Item -ItemType Directory -Path $fixture)
+          Set-Content -LiteralPath (Join-Path $fixture 'README.md') -Value '# Testdatei'
+          Set-Content -LiteralPath (Join-Path $fixture 'Text mit Leerzeichen.txt') -Value 'Testinhalt'
+
+          $psOutput = (& $psInventory $fixture) -join "`n"
+          if ($psOutput -notmatch '(?m)^\.md\t1$' -or $psOutput -notmatch '(?m)^\.txt\t1$') {
+            throw "Unerwartete PowerShell-Inventur: $psOutput"
+          }
+
+          $batchOutput = (& $batchInventory $fixture) -join "`n"
+          if ($LASTEXITCODE -ne 0 -or $batchOutput -notmatch 'Dateien gesamt: 2') {
+            throw "Unerwartete Batch-Inventur: $batchOutput"
+          }
+
+          $missing = Join-Path $fixture 'fehlt absichtlich'
+          $missingRejected = $false
+          try { $null = & $psInventory $missing } catch { $missingRejected = $true }
+          if (-not $missingRejected) { throw 'PowerShell-Inventur hat ein fehlendes Verzeichnis akzeptiert' }
+          $null = & $batchInventory $missing 2>&1
+          if ($LASTEXITCODE -ne 1) { throw 'Batch-Inventur hat ein fehlendes Verzeichnis akzeptiert' }
+          # Erwarteten Fehlerstatus vor den folgenden Kurztests zurücksetzen.
+          $global:LASTEXITCODE = 0
+
+          Push-Location $fixture
+          try {
+            git init -q
+            if ($LASTEXITCODE -ne 0) { throw 'Testrepository konnte nicht initialisiert werden' }
+
+            & $psCheckpoint
+            if ($LASTEXITCODE -ne 0) { throw 'PowerShell-Prüfpunkt fehlgeschlagen' }
+
+            & $batchCheckpoint
+            if ($LASTEXITCODE -ne 0) { throw 'Batch-Prüfpunkt fehlgeschlagen' }
+          } finally {
+            Pop-Location
+          }
+
+  native:
+    name: Natives OpenCode 2.4.4 (manuell, Linux x64)
+    if: github.event_name == 'workflow_dispatch' && inputs.native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.13.11'
+      - name: Offizielle Linux-x64-CLI laden und Prüfsumme abgleichen
+        shell: bash
+        env:
+          OPENCODE_SHA256: c70a43cb2fbbf9724aaba2c7fa47124f5af434f382083fab01508e08ed51c93c
+        run: |
+          test "$(uname -m)" = x86_64
+          mkdir -p "$RUNNER_TEMP/opencode-v2.4.4"
+          cd "$RUNNER_TEMP/opencode-v2.4.4"
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            --proto '=https' --proto-redir '=https' \
+            https://github.com/anomalyco/opencode/releases/download/v2.4.4/opencode-linux-x64.tar.gz \
+            --output opencode-linux-x64.tar.gz
+          printf '%s  %s\n' "$OPENCODE_SHA256" opencode-linux-x64.tar.gz | sha256sum --check --strict
+          tar -xzf opencode-linux-x64.tar.gz opencode
+          test -x opencode
+      - name: Native CLI-Prüfungen mit Loopback-Testanbieter ausführen
+        shell: bash
+        run: |
+          binary="$RUNNER_TEMP/opencode-v2.4.4/opencode"
+          python3 tools/check.py --opencode "$binary"
+          python3 tools/command_fixture.py --opencode "$binary"
+          python3 tools/command_semantics_fixture.py --opencode "$binary"
+          python3 tools/review_fixture.py --opencode "$binary"
+          python3 tools/governance_fixture.py --opencode "$binary"
+          python3 tools/skills_fixture.py --opencode "$binary"
+          python3 maintainer/fixtures/context/native_probe.py --opencode "$binary"
+          python3 Template/examples/task-ledger/test_ledger_command.py --opencode "$binary"
+          python3 Template/examples/state-writer/test_state_writer.py --opencode "$binary"
+          python3 Template/examples/task-admin/test_native.py --opencode "$binary"

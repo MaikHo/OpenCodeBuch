@@ -1,123 +1,24 @@
 # 20. Vollständiger Arbeitsablauf
 
-Nehmen wir eine größere Änderung in einem bestehenden .NET-Projekt.
+<a id="durchstich-ein-importer-erhält-einen-kleinen-guard"></a>
 
-## 1. Repository verstehen
+## Praxisbeispiel: Leere Datensätze beim Import überspringen
 
-Wenn das Repository unbekannt ist:
+1. **Orientieren:** Starte OpenCode im Projekt. In einem unbekannten Repository kann `/repo-inventory src` die relevanten Einstiegspunkte lesend ermitteln, ohne einen Build zu behaupten. `/arbeit-status` zeigt den vorhandenen Arbeitsstand. Gleiche die Pfade mit dem Repository und vorhandenen Änderungen ab.
+2. **Planen:** `/arbeit-plan Leere Datensätze sollen gewarnt und übersprungen werden; keine API-Änderung`. Der Entwurf nennt einen Regressionstest, die geplante Prüfung auf leere Datensätze (den Guard) und die Dateien, die der Agent ändern darf. Übernimm den passenden Plan in `.project/work.md`.
+3. **Freigeben:** `/arbeit-step T-002` zeigt Ziel, Scope und Prüfkriterium an, ohne etwas zu ändern. Wenn das passt, gib selbst in derselben Session `/arbeit-ausfuehren T-002` ein. Die Freigabe des Steps bestätigt den Auftrag; einzelne Tool-Prompts prüfst und bestätigst du weiterhin getrennt.
+4. **Prüfen:** Der Step-Agent ändert nur, was du für diesen Step freigegeben hast, und hält danach an. Den vereinbarten Test führst du aus und trägst die tatsächlichen Ergebnisse in die Arbeitsakte ein. Die Step-Rolle darf dafür weder die Shell verwenden noch in die Arbeitsakte schreiben. Gib `/arbeit-review` den Diff und die Prüfbelege; die Review-Rolle führt selbst keine Shell-Befehle aus. Lies den Diff auch selbst und wiederhole den Test bei Bedarf.
+5. **Übergeben:** Optional den geprüften Diff selbst committen. Eine neue Session mit `/arbeit-status` starten. Sie soll erklären können, was erledigt ist, wo der Beleg steht und was der nächste *Vorschlag* ist; sie darf diesen nicht ausführen.
 
-```text
-/repo-inventory
-```
+## Was vor der Freigabe wirklich in der Akte steht
 
-Danach kann relevanter Projektkontext erzeugt oder aktualisiert werden:
+Das folgende .NET-Beispiel ist ein **Entwurf**, kein ausgeführter Build oder Modelllauf. Der Guard soll leere Zeilen mit einer Warnung überspringen, die Reihenfolge gültiger Datensätze erhalten und weder öffentliche API noch Persistenz ändern. Verzeichnisse und Befehl müssen zum Projekt passen. Diesen Ausschnitt nach Prüfung in die führende Arbeitsakte übernehmen; den echten Ausgangscommit separat erfassen.
 
-```text
-/project-context
-```
+| Schritt-ID | Änderung und Umfang | Geplante Prüfung | Status | Tatsächlicher Nachweis |
+|---|---|---|---|---|
+| T-001 | Nur `tests/Importer.Tests/ImporterTests.cs`: Regression reproduzieren. | `dotnet test tests/Importer.Tests/Importer.Tests.csproj`: exakt den erwarteten Fehler vor dem Fix beobachten. | not_run | Kein Lauf. |
+| T-002 | Nach belegter Reproduktion nur `src/Importer.cs`: leere Zeilen mit Warnung überspringen. | Derselbe Test muss jetzt bestehen; eine vorhandene Sequenz gültiger Eingaben behält ihre Reihenfolge. | not_run | Kein Lauf. |
 
-## 2. Spec und Plan erstellen
+Vorschau erst freigeben, wenn die Step-Zeile tatsächlich gelesen wurde, der **Zielpfad** und die **vorgesehene Prüfung** korrekt wiedergegeben werden und „Freigabe: offen“ bleibt. Der Pfad zur Arbeitsakte selbst ist kein Zielpfad für den Guard. Eine native Rückfrage auf einen anderen Pfad ablehnen. Nach dem unabhängigen Test Diff, tatsächlichen Exitcode und geprüften Stand entsprechend [Kapitel 19](19-verifikation-und-step-abschluss.md) eintragen. Sind die Nachweise unterbrochen worden, erst Diff und Zustand abgleichen, nicht sofort denselben Step wiederholen.
 
-```text
-/create-spec-to-plan Verarbeitung großer Eingabedateien robuster machen
-```
-
-Der Command erzeugt zuerst einen Spec-Vorschlag.
-
-Ich prüfe ihn.
-
-Erst nach meiner Freigabe wird die Spec übernommen und daraus ein Plan erstellt.
-
-Auch den Plan prüfe ich.
-
-## 3. Arbeit starten
-
-Nach freigegebenem Plan:
-
-```text
-/work-start
-```
-
-Dann:
-
-```text
-/work-status
-```
-
-Beispiel:
-
-```text
-Aktueller / nächster Step: T-001
-```
-
-## 4. Genau einen Step freigeben
-
-```text
-/next-step T-001
-```
-
-Damit ist genau T-001 freigegeben.
-
-## 5. Ergebnis prüfen
-
-Nach der Änderung wird die im Step definierte Verifikation durchgeführt.
-
-Zusätzlich kann ich den Diff ansehen:
-
-```text
-/git-checkpoint
-```
-
-## 6. Step abschließen
-
-Wenn der Step wirklich fertig ist:
-
-```text
-/complete-step T-001
-```
-
-Jetzt werden Plan, Checkpoint, Work-State, Active Context, Resume und ChangeLog synchronisiert.
-
-Dann ist Schluss.
-
-## 7. Nächsten Step bewusst starten
-
-```text
-/work-status
-```
-
-zeigt beispielsweise:
-
-```text
-Aktueller / nächster Step: T-002
-```
-
-Dann erst:
-
-```text
-/next-step T-002
-```
-
-## 8. Neue Session
-
-Wenn später eine neue Session startet:
-
-```text
-/work-continue
-```
-
-rekonstruiert den vorhandenen Zustand und zeigt, wo weitergearbeitet werden kann.
-
-Auch hier gilt: Ein rekonstruierter `next_step` ist keine automatische Freigabe.
-
-## Was hier eigentlich passiert
-
-Der Chat ist austauschbar.
-
-Das Modell ist austauschbar.
-
-Die Session ist austauschbar.
-
-Der Arbeitszustand bleibt im Repository.
-
-Genau das ist das Ziel.
+**Negativprobe:** In einer frischen Session nur `/arbeit-step T-002` eingeben, nicht `/arbeit-ausfuehren`. Vorschau oder Blockade, kein Dateidiff. Bei fehlender oder falscher Prüfangabe nicht freigeben. Die reproduzierbare [Governance-Fixture](../maintainer/runtime-10-evidence.md), die [Review-Fixture](../maintainer/audit-11-review.md) und die [echten Modellversuche](../maintainer/design-12-modelle.md) sind getrennte Evidenz für einzelne Schichten, **kein** durchgängig ausgeführter Importer-Workflow.

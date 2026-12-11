@@ -1,78 +1,15 @@
 # 1. Das Grundprinzip
 
-Ein Coding-Agent kann sehr schnell sehr viel ändern. Genau das ist gleichzeitig seine Stärke und das größte Risiko.
+**Ziel → Beleg → lesende Vorschau → Freigabe → ein Step → menschlicher Prüfnachweis → STOP.** Ein guter Agent kann erklären, welche Änderung vorgesehen ist, welche Pfade betroffen sind und woran man ein korrektes Ergebnis erkennt. Ob diese Änderung jetzt passieren soll, entscheidet der Mensch.
 
-Ich möchte deshalb nicht so arbeiten:
+**Das Fundament ist der fachlich verstandene Auftrag:** Ziel, repräsentative Eingaben, Grenzen und ein beobachtbares Akzeptanzkriterium vor der Umsetzung klären. Der Agent darf bestehende Belege zusammentragen und den Plan vorschlagen. Fehlt eine Regel, deren Wahl das Ergebnis verändert, fragt er konkret nach, statt sie zu erfinden. Der Mensch muss weder Parser noch Modell auswählen, aber für verbindliche Fachregeln und die Bewertung des Ergebnisses muss Fachwissen verfügbar sein. Ein grüner Build ersetzt diese Prüfung nicht.
 
-```text
-Hier ist mein Projekt. Bau Funktion X ein und mach alles fertig.
-```
+## Was die Freigabe umfasst
 
-Das klingt bequem, erzeugt aber einen großen Arbeitsblock. Wenn dabei eine falsche Annahme entsteht, zieht sie sich durch mehrere Dateien und möglicherweise durch die Architektur.
+Eine Freigabe gilt für den ausdrücklich genannten Step **in der aktuellen Session**, nicht für den Plan als Ganzes. In dieser Vorlage ist `/arbeit-step T-003` eine lesende Vorschau. Erst nach ihrem Abgleich startet der Mensch mit `/arbeit-ausfuehren T-003` die fachliche Freigabe. Ein gespeicherter Step-Status, die direkte Auswahl der Umsetzungsrolle oder die Aussage eines früheren Modells reichen nicht. Tool-Abfragen bleiben Einzelentscheidungen: Einen überraschenden Dateipfad ablehnen, auch wenn der Step freigegeben ist.
 
-Mein Workflow trennt deshalb vier Dinge:
+T-003 zu genehmigen bedeutet nicht, danach T-004 anzufangen. Am Ende prüft der Mensch und hält den beobachteten Stand fest. Nach Abbruch, Konflikt oder Scope-Änderung zuerst Diff und Akte abgleichen; kein stilles Zurücksetzen und kein Wiederanlauf alter Freigaben. Diese Vorlage setzt den Ablauf über Anweisungen und Tool-Rechte um, nicht als fälschungssichere Autorisierungsinstanz.
 
-```text
-verstehen
-→ planen
-→ genau einen Step bearbeiten
-→ Zustand nachvollziehbar festhalten
-```
+## Wann ein kurzer Ablauf reicht
 
-## Eine Freigabe gilt nur für genau einen Step
-
-Das ist eine der wichtigsten Regeln des gesamten Workflows.
-
-Wenn im Plan steht:
-
-```text
-T-003
-```
-
-und ich diesen Step freigebe, bedeutet das nicht:
-
-```text
-T-003
-→ danach T-004
-→ danach T-005
-```
-
-Es bedeutet ausschließlich:
-
-```text
-T-003 bearbeiten
-→ verifizieren
-→ Zustand aktualisieren
-→ STOP
-```
-
-Erst danach entscheide ich wieder.
-
-## Der Chat ist nicht der Projektzustand
-
-Ein weiterer Grundsatz lautet:
-
-> Was für die Fortsetzung der Arbeit wichtig ist, gehört ins Repository und nicht nur in den Chat.
-
-Dafür gibt es im Template unter anderem:
-
-```text
-.project/activeContext.md
-.project/work/current.yaml
-.project/work/RESUME.md
-.project/specs/
-.project/plans/
-.project/CHANGELOG.md
-```
-
-Damit kann eine neue OpenCode-Session wieder einsteigen, ohne dass der alte Chatverlauf die einzige Wissensquelle ist.
-
-## Kein Prozess um des Prozesses willen
-
-Nicht jede Änderung braucht eine Spec und einen Plan.
-
-Eine kleine, klar begrenzte Änderung darf klein bleiben. Erst bei größeren oder riskanteren Aufgaben lohnt sich der vollständige Ablauf mit Spec, Plan und einzelnen Steps.
-
-Das Ziel ist nicht Bürokratie.
-
-Das Ziel ist Kontrolle mit möglichst wenig zusätzlicher Arbeit.
+Ein winziger, gut überprüfbarer Fix braucht keinen umfangreichen Plan. Ein Ziel, erlaubte Pfade, eine Prüfung und ein einziger Step in [der Arbeitsakte](18-persistenter-arbeitszustand.md) reichen. Auch der kurze Weg braucht Vorschau und Freigabe; er ist keine Hintertür um die Arbeitsakte. Architekturentscheidungen und Belege dürfen nicht nur im Chat existieren.

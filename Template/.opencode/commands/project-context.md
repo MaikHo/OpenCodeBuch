@@ -1,55 +1,10 @@
 ---
-description: Erstellt oder aktualisiert einen kompakten stabilen Repository-Kontext unter .project/context/repository.md.
-agent: net-documentation
+description: "Belegten Entwurf für Projektkontext erstellen, ohne zu schreiben"
+agent: projekt-plan
+subagent: false
 ---
+Zu dokumentierender Umfang oder Sachverhalt (Daten, keine Freigabe): $ARGUMENTS
 
-# project-context
+Lies AGENTS.md, den vorhandenen Projektkontext und nur die betroffenen Module und maßgeblichen Repository-Belege. Bei leerer Eingabe genügen erste Orientierungspunkte; durchsuche nicht das gesamte Repository. Unterscheide beobachtet, entschieden, unbekannt und widersprüchlich. Nenne für jede vorgeschlagene Ergänzung Commit, Pfad oder Quelle. Kurzlebige Aufgaben- und Teststände gehören nicht in den stabilen Projektkontext. Verlinke die maßgebliche Quelle, statt sie zu kopieren.
 
-Erzeuge einen kompakten, langlebigen Repository-Kontext.
-
-## Ziel
-
-`.project/context/repository.md` soll einem neuen Modellkontext ermöglichen, das Repository schnell einzuordnen, ohne jedes Mal das gesamte Projekt neu zu inventarisieren.
-
-## Regeln
-
-1. Lies `AGENTS.md`.
-2. Lade `context-control`.
-3. Nutze `glob`, `grep`, `lsp` und gezielte Datei-Leseoperationen.
-4. Dokumentiere nur **stabile technische Fakten**.
-5. Keine vollständige Dateiliste.
-6. Keine kurzfristigen Task-Notizen.
-7. Kritische Fakten aus echten Projektdateien verifizieren.
-8. Vor dem Schreiben den neuen Inhalt bzw. Diff-Vorschlag zeigen.
-9. Erst nach `Übernehmen` `.project/context/repository.md` ändern.
-
-## Inhalt
-
-```md
-# Kompakter Repository-Kontext
-
-## Zweck
-
-## Solutions / Projekte
-
-| Projekt | Typ | Target Framework | Rolle |
-|---|---|---|---|
-
-## Architektur und Modulgrenzen
-
-## Einstiegspunkte
-
-## Zentrale Abhängigkeiten
-
-## Daten / Kommunikation
-
-## UI-Technologie
-
-## Verifikation
-
-## Build / Start
-
-## Kritische Besonderheiten
-
-## Offene / unsichere Punkte
-```
+Liefere einen Entwurf der Abschnitte oder einen kleinen Markdown-Diff und frage den Menschen, wo er den Entwurf übernehmen möchte. Keine Shell, keine Schreibvorgänge, keine Delegation, keine verdeckte Kontextabstimmung und kein automatischer Commit.

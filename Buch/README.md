@@ -1,13 +1,7 @@
 # Buch
 
-Dieses Buch erklärt den kontrollierten OpenCode-Workflow hinter dem beiliegenden `Template/`.
+[Inhaltsverzeichnis](INHALT.md) · [Quellen](QUELLEN.md) · [Englische Buchfassung](../Book_EN/CONTENTS.md)
 
-Start: [INHALT.md](INHALT.md)
+Dieser Leitfaden für OpenCode **2.4.4** erklärt einen kontrollierten Workflow für kleine, überprüfbare Steps. Die Kapitel begründen, warum Rollen, Kontext und dauerhafter Zustand getrennt sind, und wo OpenCode-Mechanismen nicht ausreichen.
 
-Englische Fassung: [../Book_EN/CONTENTS.md](../Book_EN/CONTENTS.md)
-
-Die Kapitel sind bewusst kompakt gehalten. Ein Konzept wird möglichst an einer Stelle erklärt und später nur noch angewendet.
-
-Praktische Dateien liegen im separaten Ordner [`../Template/`](../Template/README.md). Für die tägliche Arbeit mit OpenCode ist besonders das [`Benutzerhandbuch`](../Template/docs/BENUTZERHANDBUCH.md) gedacht.
-
-Quellen: [QUELLEN.md](QUELLEN.md)
+Das [Template](../Template/README.md) ist die praktische Begleitung. Wer den gesamten Ablauf sehen möchte, beginnt mit [Kapitel 20](20-vollstaendiger-arbeitsablauf.md).

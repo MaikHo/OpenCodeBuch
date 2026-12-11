@@ -1,0 +1,465 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "dataset": "CSV-Import und Tageskennzahlen eines fiktiven Projekts",
+  "selected_task": "T-010",
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Fixture: Eingabedateien versionieren",
+      "goal": "Drei synthetische CSV-Dateien und erwartete Zeilenzahlen im Fixture erfassen.",
+      "acceptance": [
+        "Manifest enthält je Datei Format, Zeilenzahl und Prüfsumme; keine realen Daten."
+      ],
+      "depends_on": [],
+      "priority": "P1",
+      "status": "done",
+      "blocker": null,
+      "completion_evidence": "SYN-001: Manifestvergleich, 3/3 Dateien stimmen.",
+      "steps": [
+        {
+          "id": "T-001-S01",
+          "scope": "Drei synthetische CSV-Dateien und erwartete Zeilenzahlen im Fixture erfassen.",
+          "verify": "Manifest enthält je Datei Format, Zeilenzahl und Prüfsumme; keine realen Daten.",
+          "status": "verified",
+          "actual_evidence": "SYN-001: Manifestvergleich, 3/3 Dateien stimmen."
+        }
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "Importformat festlegen",
+      "goal": "Spalten, Zeichencodierung und Fehlerfälle des CSV-Eingangs dokumentieren.",
+      "acceptance": [
+        "Spezifikation enthält Pflichtspalten, Trennzeichen und Beispiele für ungültige Zeilen."
+      ],
+      "depends_on": [
+        "T-001"
+      ],
+      "priority": "P1",
+      "status": "done",
+      "blocker": null,
+      "completion_evidence": "SYN-002: Drei Vertragsbeispiele gegen die Spezifikation geprüft.",
+      "steps": [
+        {
+          "id": "T-002-S01",
+          "scope": "Spalten, Zeichencodierung und Fehlerfälle des CSV-Eingangs dokumentieren.",
+          "verify": "Spezifikation enthält Pflichtspalten, Trennzeichen und Beispiele für ungültige Zeilen.",
+          "status": "verified",
+          "actual_evidence": "SYN-002: Drei Vertragsbeispiele gegen die Spezifikation geprüft."
+        }
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "Kopfzeile vor Import validieren",
+      "goal": "Den Import bei fehlender oder doppelter Pflichtspalte vor Verarbeitung ablehnen.",
+      "acceptance": [
+        "Synthetische Fälle valide, fehlend und doppelt prüfen; ungültige Fälle ändern keine Daten."
+      ],
+      "depends_on": [
+        "T-002"
+      ],
+      "priority": "P1",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-003-S01",
+          "scope": "Den Import bei fehlender oder doppelter Pflichtspalte vor Verarbeitung ablehnen.",
+          "verify": "Synthetische Fälle valide, fehlend und doppelt prüfen; ungültige Fälle ändern keine Daten.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "UTF-8 und Zahlenformate sauber behandeln",
+      "goal": "Den Import für UTF-8 mit und ohne BOM sowie explizit dokumentierte Zahlenformate prüfen.",
+      "acceptance": [
+        "Positivfixture für beide BOM-Fälle und Negativfixture für unzulässige Dezimaltrennung."
+      ],
+      "depends_on": [
+        "T-003"
+      ],
+      "priority": "P1",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-004-S01",
+          "scope": "Den Import für UTF-8 mit und ohne BOM sowie explizit dokumentierte Zahlenformate prüfen.",
+          "verify": "Positivfixture für beide BOM-Fälle und Negativfixture für unzulässige Dezimaltrennung.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "Zeilenfehler ohne Rohdaten ausgeben",
+      "goal": "Fehler als Zeilennummer und Fehlercode melden; Rohinhalt nicht in Diagnose schreiben.",
+      "acceptance": [
+        "Test prüft Ausgabeformat und dass ein synthetischer Marker aus der Eingabe nicht im Log erscheint."
+      ],
+      "depends_on": [
+        "T-003"
+      ],
+      "priority": "P2",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-005-S01",
+          "scope": "Fehler als Zeilennummer und Fehlercode melden; Rohinhalt nicht in Diagnose schreiben.",
+          "verify": "Test prüft Ausgabeformat und dass ein synthetischer Marker aus der Eingabe nicht im Log erscheint.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "Doppelte Datensätze konsistent behandeln",
+      "goal": "Die in der Spec gewählte Behandlung eines wiederholten Schlüssels beim Import umsetzen.",
+      "acceptance": [
+        "Zwei Läufe mit demselben Fixture erzeugen dieselbe Ergebnismenge und erklärte Duplikatzählung."
+      ],
+      "depends_on": [
+        "T-004",
+        "T-005"
+      ],
+      "priority": "P2",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-006-S01",
+          "scope": "Die in der Spec gewählte Behandlung eines wiederholten Schlüssels beim Import umsetzen.",
+          "verify": "Zwei Läufe mit demselben Fixture erzeugen dieselbe Ergebnismenge und erklärte Duplikatzählung.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-007",
+      "title": "Import mit synthetischen Randfällen integrieren",
+      "goal": "Einen vollständigen Import mit validen und ungültigen synthetischen Dateien als Integrationstest vorsehen.",
+      "acceptance": [
+        "Gültiger Import erfolgreich; ungültiger Import führt zu erwarteter Fehlermeldung ohne Teiländerung."
+      ],
+      "depends_on": [
+        "T-006"
+      ],
+      "priority": "P2",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-007-S01",
+          "scope": "Einen vollständigen Import mit validen und ungültigen synthetischen Dateien als Integrationstest vorsehen.",
+          "verify": "Gültiger Import erfolgreich; ungültiger Import führt zu erwarteter Fehlermeldung ohne Teiländerung.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-008",
+      "title": "Betriebsanleitung für Import schreiben",
+      "goal": "Importablauf, Voraussetzungen, typische Fehler und Rollback-Barriere dokumentieren.",
+      "acceptance": [
+        "Dokument nennt Beispiele, klare Voraussetzungen und verweist auf reale Testbefehle."
+      ],
+      "depends_on": [
+        "T-007"
+      ],
+      "priority": "P3",
+      "status": "proposed",
+      "blocker": null,
+      "completion_evidence": null
+    },
+    {
+      "id": "T-009",
+      "title": "Kennzahlen und Antwortschema definieren",
+      "goal": "Eingelesene, verworfene und übrig gebliebene Datensätze als stabile Kennzahlen spezifizieren.",
+      "acceptance": [
+        "Schema und Beispiel ergeben konsistente Summen und dokumentieren den Nullfall."
+      ],
+      "depends_on": [
+        "T-001"
+      ],
+      "priority": "P1",
+      "status": "done",
+      "blocker": null,
+      "completion_evidence": "SYN-009: Antwortbeispiel erfüllt Summenregel und Nullfall.",
+      "steps": [
+        {
+          "id": "T-009-S01",
+          "scope": "Eingelesene, verworfene und übrig gebliebene Datensätze als stabile Kennzahlen spezifizieren.",
+          "verify": "Schema und Beispiel ergeben konsistente Summen und dokumentieren den Nullfall.",
+          "status": "verified",
+          "actual_evidence": "SYN-009: Antwortbeispiel erfüllt Summenregel und Nullfall."
+        }
+      ]
+    },
+    {
+      "id": "T-010",
+      "title": "Reinen Kennzahlenrechner ergänzen",
+      "goal": "Aus normalisierten Importereignissen ohne I/O drei definierte Summen berechnen.",
+      "acceptance": [
+        "Tests für leere Eingabe, ausschließlich verworfene Zeilen und gemischte Eingabe bestehen."
+      ],
+      "depends_on": [
+        "T-009"
+      ],
+      "priority": "P1",
+      "status": "in_progress",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-010-S01",
+          "scope": "Synthetische Eingabe-/Ausgabepaare für die drei Kennzahlen notieren; nur Testdaten.",
+          "verify": "Summen der Paare per manueller Rechnung gegen Vertrag prüfen.",
+          "status": "verified",
+          "actual_evidence": "SYN-010-S01: drei Testpaare manuell nachgerechnet."
+        },
+        {
+          "id": "T-010-S02",
+          "scope": "Reinen Kennzahlenrechner und Tests für die drei Paare schreiben; kein I/O.",
+          "verify": "Nur die Kennzahlen-Tests ausführen; alle drei Fälle müssen grün sein.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-011",
+      "title": "Kennzahlen in CLI ausgeben",
+      "goal": "Die freigegebenen Summen in einem stabilen, maschinenlesbaren CLI-Format ausgeben.",
+      "acceptance": [
+        "Snapshot bestätigt dokumentierten Feldnamen und gleichbleibende Reihenfolge im Beispiel."
+      ],
+      "depends_on": [
+        "T-010"
+      ],
+      "priority": "P2",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-011-S01",
+          "scope": "Die freigegebenen Summen in einem stabilen, maschinenlesbaren CLI-Format ausgeben.",
+          "verify": "Snapshot bestätigt dokumentierten Feldnamen und gleichbleibende Reihenfolge im Beispiel.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-012",
+      "title": "Zeitfenster für Berichte fachlich klären",
+      "goal": "Entscheiden, welcher Zeitbezug für Tagesberichte bei Randzeiten gilt.",
+      "acceptance": [
+        "Eine geprüfte Entscheidung nennt Zeitzone, Tagesgrenze und zwei Randbeispiele."
+      ],
+      "depends_on": [
+        "T-009"
+      ],
+      "priority": "P1",
+      "status": "blocked",
+      "blocker": "Fachliche Entscheidung zur Tagesgrenze fehlt; keine eigene Annahme verwenden.",
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-012-S01",
+          "scope": "Entscheiden, welcher Zeitbezug für Tagesberichte bei Randzeiten gilt.",
+          "verify": "Eine geprüfte Entscheidung nennt Zeitzone, Tagesgrenze und zwei Randbeispiele.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-013",
+      "title": "Tagesbericht mit Zeitfenster aggregieren",
+      "goal": "Kennzahlen innerhalb des fachlich bestätigten Zeitfensters zusammenfassen.",
+      "acceptance": [
+        "Fixture für Zeitpunkte unmittelbar vor, an und nach der Grenze liefert erwartete Gruppen."
+      ],
+      "depends_on": [
+        "T-010",
+        "T-012"
+      ],
+      "priority": "P2",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-013-S01",
+          "scope": "Kennzahlen innerhalb des fachlich bestätigten Zeitfensters zusammenfassen.",
+          "verify": "Fixture für Zeitpunkte unmittelbar vor, an und nach der Grenze liefert erwartete Gruppen.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-014",
+      "title": "Leeren Tagesbericht unterscheiden",
+      "goal": "Einen leeren zulässigen Bericht von einer nicht verfügbaren Datenquelle unterscheiden.",
+      "acceptance": [
+        "Negativ- und Nullfall besitzen unterscheidbare Ausgabestatus mit dokumentierter Bedeutung."
+      ],
+      "depends_on": [
+        "T-013"
+      ],
+      "priority": "P2",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-014-S01",
+          "scope": "Einen leeren zulässigen Bericht von einer nicht verfügbaren Datenquelle unterscheiden.",
+          "verify": "Negativ- und Nullfall besitzen unterscheidbare Ausgabestatus mit dokumentierter Bedeutung.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-015",
+      "title": "Schema- und Beispielreferenz veröffentlichen",
+      "goal": "CLI-Vertrag und Tagesbericht mit Beispielen in der Entwicklerdoku beschreiben.",
+      "acceptance": [
+        "Dokumentierte Felder passen zu gespeicherten synthetischen Snapshot-Artefakten."
+      ],
+      "depends_on": [
+        "T-011",
+        "T-014"
+      ],
+      "priority": "P3",
+      "status": "proposed",
+      "blocker": null,
+      "completion_evidence": null
+    },
+    {
+      "id": "T-016",
+      "title": "Validen Standardimport am Einstieg prüfen",
+      "goal": "Import und CLI-Summenausgabe in einem reproduzierbaren End-to-End-Fall verbinden.",
+      "acceptance": [
+        "Ein temporäres Projektverzeichnis liefert erwartete drei Zähler und einen passenden Exitcode."
+      ],
+      "depends_on": [
+        "T-007",
+        "T-011"
+      ],
+      "priority": "P2",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-016-S01",
+          "scope": "Import und CLI-Summenausgabe in einem reproduzierbaren End-to-End-Fall verbinden.",
+          "verify": "Ein temporäres Projektverzeichnis liefert erwartete drei Zähler und einen passenden Exitcode.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-017",
+      "title": "Fehlerpfad und Diagnose integrieren",
+      "goal": "Den Umgang des CLI-Einstiegs mit einer ungültigen Eingabe ohne Teiländerung prüfen.",
+      "acceptance": [
+        "Exitcode und Fehlercode stimmen; Fixtures und Diagnosen enthalten keine sensiblen Inhalte."
+      ],
+      "depends_on": [
+        "T-007",
+        "T-011"
+      ],
+      "priority": "P2",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-017-S01",
+          "scope": "Den Umgang des CLI-Einstiegs mit einer ungültigen Eingabe ohne Teiländerung prüfen.",
+          "verify": "Exitcode und Fehlercode stimmen; Fixtures und Diagnosen enthalten keine sensiblen Inhalte.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-018",
+      "title": "Leistungsvergleich mit Testdaten vorbereiten",
+      "goal": "Ein reproduzierbares kleines und großes synthetisches Eingabeset für Messungen definieren.",
+      "acceptance": [
+        "Generator ist deterministisch; Bericht nennt Größen und Laufumgebung statt pauschaler Werte."
+      ],
+      "depends_on": [
+        "T-016"
+      ],
+      "priority": "P3",
+      "status": "proposed",
+      "blocker": null,
+      "completion_evidence": null
+    },
+    {
+      "id": "T-019",
+      "title": "Release-Abnahmecheckliste entwerfen",
+      "goal": "Import, Ergebnisformat, Tagesbericht und Dokumentation gegen den Release-Scope abnehmen.",
+      "acceptance": [
+        "Jedes Kriterium verweist auf ein bestätigtes Artefakt oder ist ausdrücklich als offen markiert."
+      ],
+      "depends_on": [
+        "T-008",
+        "T-015",
+        "T-016",
+        "T-017"
+      ],
+      "priority": "P1",
+      "status": "planned",
+      "blocker": null,
+      "completion_evidence": null,
+      "steps": [
+        {
+          "id": "T-019-S01",
+          "scope": "Import, Ergebnisformat, Tagesbericht und Dokumentation gegen den Release-Scope abnehmen.",
+          "verify": "Jedes Kriterium verweist auf ein bestätigtes Artefakt oder ist ausdrücklich als offen markiert.",
+          "status": "planned",
+          "actual_evidence": null
+        }
+      ]
+    },
+    {
+      "id": "T-020",
+      "title": "Neustart ohne vorherigen Chat durchspielen",
+      "goal": "Für die Beispielaufgabe einen kontrollierten Wiedereinstieg aus Git und Task-Datei erproben.",
+      "acceptance": [
+        "Neue Session findet Scope und Evidence; kein Folgeschritt startet ohne neue Bestätigung."
+      ],
+      "depends_on": [
+        "T-016"
+      ],
+      "priority": "P3",
+      "status": "proposed",
+      "blocker": null,
+      "completion_evidence": null
+    }
+  ]
+}

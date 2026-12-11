@@ -1,10 +1,10 @@
 $ErrorActionPreference = "Stop"
 
-Write-Host "== Git status =="
+Write-Host "== Git-Status =="
 git status --short
 
-Write-Host "`n== Diff check =="
+Write-Host "`n== Diff-Pruefung =="
 git diff --check
 
-Write-Host "`n== Diff stat =="
+Write-Host "`n== Diff-Statistik =="
 git diff --stat

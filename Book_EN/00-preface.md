@@ -1,41 +1,13 @@
 # Preface
 
-I like using AI while programming. But I still want to know what is happening in my project.
+I like using AI while programming. I still want to see why a change is needed, what the agent actually changed, and when I can stop. That is the purpose of this workflow: **AI takes work off my hands, not control of the work.** I often choose local models; cloud providers remain an option, not a requirement.
 
-That is exactly how this workflow came about.
+## What changes in the second edition
 
-I am not interested in letting an agent loose on a repository and hoping afterwards that everything will somehow be fine. I want small, understandable work steps. I want to see why something is being changed. And I want to be able to stop at any time.
+Examples target **OpenCode 2.4.4**. The [template](../Template/README.md) uses native configuration, roles and commands with distinct responsibilities. Specifications, plans, and evidence still belong in the repository; the old stack of synchronization files is no longer necessary. The German edition describes the same flow and paths. Test labs and optional extensions are not hidden defaults.
 
-The whole workflow was built around OpenCode. The model can run locally or through a cloud provider. I often prefer a local model because it lets me work independently and I know where my data is processed. But that is a preference, not a requirement for this workflow.
+If you maintain an existing repository, this book takes you from a discovered issue to a small, traceable diff. If you are new to OpenCode, use a disposable project. Decide separately which model helps, what permissions you will grant, and which check actually demonstrates the result.
 
-## What this book is meant to show
+To try OpenCode first, start with [chapter 3](03-setting-up-opencode.md). To adopt it in an existing project, read [chapter 4](04-setting-up-project-and-template.md). For the complete workflow, skip to [chapter 20](20-complete-workflow.md).
 
-This book does not only explain which files are in the template. What matters more to me is the **why** behind them:
-
-- Why `AGENTS.md` should stay small.
-- Why project knowledge must not disappear inside a chat.
-- Why I split large tasks into small steps.
-- Why the next step always has to be approved deliberately.
-- Why agents have different permissions.
-- Why scripts should handle work that an LLM does not need to do itself.
-- Why a completed step must leave a traceable state in the repository.
-
-The central idea is pretty simple:
-
-> AI should take work off my hands, but it should not take control of the work away from me.
-
-## Book and template
-
-This repository deliberately has two main parts:
-
-```text
-Buch/
-Book_EN/
-Template/
-```
-
-The **German book** and the **English book** explain the structure and the decisions behind it.
-
-The **Template** is the practical implementation. If you want to use the workflow, you work with the files from `Template/` inside your own repository.
-
-Both book versions therefore describe the same state that the template actually implements. Examples are just examples and never hidden project defaults.
+**Reading rule:** Documented behavior, project conventions, and actually executed tests are different things. Validate installation- and model-dependent features in small experiments first.

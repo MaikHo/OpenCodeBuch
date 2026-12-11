@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "selected_task": null,
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "CSV-Kopf prüfen",
+      "goal": "Fehlende und doppelte Pflichtspalten vor dem Schreiben zurückweisen.",
+      "acceptance": ["Fehlende und doppelte Pflichtspalten werden vor dem Speichern abgewiesen."],
+      "depends_on": [],
+      "priority": "P1",
+      "status": "proposed",
+      "blocker": null,
+      "completion_evidence": null
+    }
+  ]
+}

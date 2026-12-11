@@ -1,70 +1,26 @@
 # 13. Analyzing Existing Projects
 
-For an existing project, my first question to AI is not:
+Plan against the repository **as it is**. Start with evidenced entry points, modules, build systems, and dependencies. Trace one relevant path, for example UI handler → application layer → persistence. Infer conventions from a few representative files, not from an idealized architecture.
 
-```text
-How would you rebuild this today?
-```
+## A useful analysis report
 
-It is:
+| Question | Example |
+|---|---|
+| Where is the evidence? | Build file and the actual included project path. |
+| How narrow is the inference? | “Windows target,” not “the build works on Linux.” |
+| Where does scope end? | No side-effect migration of UI, runtime, or build system. |
+| What can I verify? | Name a reproducible test in the affected layer; report unavailable platforms separately. |
 
-```text
-How does this project actually work?
-```
+Use `unknown` for missing rationale and cite the observation. If an architecture decision changes, document the alternatives, the downside of the choice, and a verifiable way to reconsider it.
 
-That is a big difference.
+## Two Exploration Paths Instead of a Full Scan
 
-## Observe first
+`/repo-inventory` is for an unfamiliar repository: entry points, actual build/dependency files, responsibility boundaries, testable checks and evidenced open questions. Treat architecture diagrams as hypotheses until the affected path is examined. A compact overview may suffice in a small repository; in a larger one, select one domain and follow only its relevant links.
 
-I first want to know:
+`/bug-dataflow` starts from the actual symptom. Trace one input through the first observed transitions to the output or side-effect boundary. For example, a CSV record disappears between parsing and filtering. Check whether the parser emits it first, then inspect the filter's scope. Report the first evidenced mismatch; a missing runtime observation remains a hypothesis. A proposed reproduction is not an executed test.
 
-- Where does the application start?
-- Which modules exist?
-- Which dependencies exist?
-- Which conventions are visible?
-- Which boundaries are documented?
-- Which parts are even relevant to the current task?
+## Separate Observations, Inferences, and Platforms
 
-For example, the workflow provides:
+`/project-context` produces a **read-only** draft of durable project knowledge for a bounded topic. Mark each claim as `observed` (from code or build files), `decided` (documented decision), `unknown` (missing rationale), or `conflict` (sources disagree). Example: an ADR mentions a cache, but the observed code path reads the store directly. Cite both locations and the revision; a diagram on its own establishes neither the historical intent nor the active call path. The human adopts the draft if needed; no command saves it automatically.
 
-```text
-/repo-inventory
-/project-context
-```
-
-plus technology-specific context retrievers.
-
-## No wishful architecture
-
-A static helper does not automatically become a Repository Pattern, Unit of Work, CQRS and a new project structure just because a model considers that architecture prettier.
-
-For existing software, the rule is:
-
-> Plan against the repository as it is, not as the agent thinks it should be.
-
-Architecture changes are separate decisions and require separate approval.
-
-## Windows code on Linux
-
-Source code can often be analyzed perfectly well on Linux even if the application ultimately runs on Windows.
-
-But analysis, buildability and executability are different things.
-
-A Windows-specific framework, native dependencies or operating-system APIs can mean that the code can be read and understood on Linux but cannot be built or executed completely there.
-
-Then the result should say exactly that.
-
-Not:
-
-```text
-The project is broken.
-```
-
-but, for example:
-
-```text
-Static analysis is possible.
-A complete build requires the Windows target environment.
-```
-
-That distinction matters.
+When reading a Windows project on Linux, a target entry such as `net8.0-windows` identifies a target, not proof it will run there. State the actual result: “Entry point and call path identified statically; Windows-target build and UI run not performed here.” Cross-build feasibility depends on the framework, SDK, and build configuration. Reading the source, building the target when possible, and proving runtime behavior on that target are three independent claims.

@@ -17,3 +17,9 @@ examples/**/temp/*
 !examples/**/temp/.gitkeep
 examples/**/work/*
 !examples/**/work/.gitkeep
+
+# Lokale optionale KI-Aufgabenakte
+/.project/tasks.sqlite
+/.project/tasks.sqlite-journal
+/.project/tasks.sqlite-wal
+/.project/tasks.sqlite-shm
