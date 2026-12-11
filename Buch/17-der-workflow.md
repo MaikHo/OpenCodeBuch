@@ -9,6 +9,47 @@ Der normale Ablauf ist: **lesen → planen → ausdrückliche Freigabe → ein S
 
 Wenn eine Aufgabe nicht in ein kleines Ziel mit einem prüfbaren Ergebnis passt, ist Zerlegen sinnvoller als ein immer komplexerer Command.
 
+## Freigabe und Werkzeugzugriff im Ablauf
+
+```mermaid
+flowchart TD
+    A["Lesen und genau einen Schritt anzeigen"] --> B{"Mensch stimmt diesem Schritt zu?"}
+    B -->|Nein| X["Lesend bleiben und Vorschlag klären"]
+    B -->|Ja| C["Mensch startet die Umsetzungsrolle bewusst"]
+    C --> D{"Werkzeuganfrage passt und ist einzeln erlaubt?"}
+    D -->|Nein| X
+    D -->|Ja| E["Genau diesen Schritt bearbeiten"]
+    E --> F{"Vereinbarte Prüfung belegt?"}
+    F -->|Nein oder fehlgeschlagen| G["Offen lassen oder Blocker festhalten"]
+    F -->|Ja| H["Ergebnis und Nachweis durch den Menschen festhalten"]
+    G --> I["STOP: kein automatischer Folgeschritt"]
+    H --> I
+```
+
+Die Einwilligung in den Schritt und die native Werkzeugfreigabe sind getrennte Entscheidungen. Die Tabelle darunter beschreibt denselben Ablauf auch ohne Grafik.
+
+## Wiederanlauf in einer neuen Sitzung
+
+```mermaid
+sequenceDiagram
+    participant M as Mensch
+    participant L as Lesende Rolle
+    participant G as Git
+    participant A as Führende Arbeitsakte
+    M->>L: Neue Sitzung mit Statusabfrage beginnen
+    L->>G: Ist-Stand prüfen
+    L->>A: Letzten Schritt und Prüfnachweis lesen
+    L-->>M: Abweichungen und nächsten Vorschlag anzeigen
+    alt Nachweis fehlt, Prüfung rot oder Wirkung unklar
+        M->>M: Erst prüfen oder Blocker klären
+    else Prüfnachweis und Scope passen
+        M->>M: Genau einen nächsten Schritt neu entscheiden
+    end
+    Note over M,L: Kein automatischer Start
+```
+
+Kurzform: Mit `/arbeit-status` beginnen, Git und führende Arbeitsakte abgleichen, fehlenden Nachweis oder unklare Wirkung zuerst klären, danach genau einen Schritt neu entscheiden. Im Kernworkflow führt `.project/work.md`; beim optionalen SQLite-Ledger ist die Markdown-Akte nur eine Projektion.
+
 ## Die getrennten Zustände im Durchlauf
 
 | Zustand | Führender Beleg | Nächster menschlicher Entscheid |

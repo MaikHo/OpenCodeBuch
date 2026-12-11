@@ -5,6 +5,25 @@ Auftrag → Befund → angenommene Spezifikation und Plan → genau ein freigege
        → tatsächliche Verifikation → Ergebnis im Arbeitsstand → STOP
 ```
 
+## Freigaben und Stopp
+
+```mermaid
+flowchart TD
+    A["Lesen und genau einen Schritt anzeigen"] --> B{"Mensch stimmt diesem Schritt zu?"}
+    B -->|Nein| X["Lesend bleiben und Vorschlag klären"]
+    B -->|Ja| C["Mensch startet die Umsetzungsrolle bewusst"]
+    C --> D{"Werkzeuganfrage passt und ist einzeln erlaubt?"}
+    D -->|Nein| X
+    D -->|Ja| E["Genau diesen Schritt bearbeiten"]
+    E --> F{"Vereinbarte Prüfung belegt?"}
+    F -->|Nein oder fehlgeschlagen| G["Offen lassen oder Blocker festhalten"]
+    F -->|Ja| H["Ergebnis und Nachweis durch den Menschen festhalten"]
+    G --> I["STOP: kein automatischer Folgeschritt"]
+    H --> I
+```
+
+Die Abschnitte Planen, Ausführen und Abschließen sind die Textalternative. Das Diagramm beschreibt den vorhandenen Ablauf und keine technische Beschränkung, die der Command selbst durchsetzt.
+
 ## Planen
 
 Eine kleine Korrektur braucht keine separate Spezifikationsdatei. Ziel, Nicht-Ziel, erlaubte Pfade, Akzeptanz und Prüfung gehören in `.project/work.md`. Bei einem größeren Vorhaben erst die Spezifikation annehmen, dann den Plan mit Risiken und überprüfbaren Schritten separat entscheiden. `/arbeit-plan` liefert einen Vorschlag; der Mensch übernimmt die angenommenen Inhalte in die Arbeitsakte. Nimm jeweils nur einen Schritt in Arbeit.

@@ -6,6 +6,28 @@ Für einen **Neustart ohne vorherigen Chat**: Git-Stand prüfen, `AGENTS.md`, `.
 
 Mit dem [optionalen SQLite-Overlay](../examples/task-admin/README.md) starte stattdessen für die administrative Wiederaufnahme bewusst `projekt-aufgaben-fortsetzen`: Die Rolle liest den nächsten Vorschlag aus der Akte und startet nichts. Eine vorhandene Markdown-Projektion ist keine zweite führende Akte und keine neue Freigabe.
 
+## Wiederanlauf als Sequenz
+
+```mermaid
+sequenceDiagram
+    participant M as Mensch
+    participant L as Lesende Rolle
+    participant G as Git
+    participant A as Führende Arbeitsakte
+    M->>L: Neue Sitzung mit Statusabfrage beginnen
+    L->>G: Ist-Stand prüfen
+    L->>A: Letzten Schritt und Prüfnachweis lesen
+    L-->>M: Abweichungen und nächsten Vorschlag anzeigen
+    alt Nachweis fehlt, Prüfung rot oder Wirkung unklar
+        M->>M: Erst prüfen oder Blocker klären
+    else Prüfnachweis und Scope passen
+        M->>M: Genau einen nächsten Schritt neu entscheiden
+    end
+    Note over M,L: Kein automatischer Start
+```
+
+Die beiden Absätze oben beschreiben denselben Ablauf ohne Diagramm. Die führende Arbeitsakte ist je nach Setup `.project/work.md` oder das optionale Ledger, nie beides zugleich.
+
 [Offizielle Compaction-Dokumentation im Ziel-Tag](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/compaction.mdx).
 
 ## Optional: mehrere Fachbereiche

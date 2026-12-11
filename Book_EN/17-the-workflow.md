@@ -9,6 +9,47 @@ The normal flow is **read → plan → explicit approval → one step → verify
 
 If a task does not fit a small goal with a verifiable result, split the task rather than making the command more complex.
 
+## Step approval and tool access
+
+```mermaid
+flowchart TD
+    A["Read and preview one step"] --> B{"Does the person approve this step?"}
+    B -->|No| X["Stay read-only and clarify the proposal"]
+    B -->|Yes| C["Person deliberately selects the execution role"]
+    C --> D{"Does the tool request fit and have separate approval?"}
+    D -->|No| X
+    D -->|Yes| E["Work on this step only"]
+    E --> F{"Is the agreed check evidenced?"}
+    F -->|No or failed| G["Keep open or record the blocker"]
+    F -->|Yes| H["Person records the result and evidence"]
+    G --> I["STOP: no automatic next step"]
+    H --> I
+```
+
+Approving a step and approving a native tool request are separate decisions. The table below describes the same flow without the diagram.
+
+## Resuming in a new session
+
+```mermaid
+sequenceDiagram
+    participant M as Person
+    participant L as Read-only role
+    participant G as Git
+    participant A as Authoritative work record
+    M->>L: Start a new session with a status check
+    L->>G: Check the actual state
+    L->>A: Read the last step and verification evidence
+    L-->>M: Show differences and propose the next step
+    alt Evidence missing, check failed, or effect unclear
+        M->>M: Verify or resolve the blocker first
+    else Evidence and scope match
+        M->>M: Make a fresh decision on one next step
+    end
+    Note over M,L: Nothing starts automatically
+```
+
+In brief: start with `/arbeit-status`, reconcile Git with the authoritative work record, resolve missing evidence or an uncertain effect first, then make a fresh decision for one step. The core workflow uses `.project/work.md`; with the optional SQLite ledger, Markdown is a projection only.
+
 ## Separate States Along the Workflow
 
 | State | Authoritative evidence | Next human decision |
