@@ -29,6 +29,12 @@ Both support an optional JSON Schema. The [version-pinned upstream guide](https:
 
 **During practical testing:** The template does not enable these flags. In a disposable project, first check `execute` and one bounded read-only call, then a controlled failure case. With a local model, compare completed checks, manual nudges, latency and invalid outputs against the existing workflow. This is a proposed test, not an executed model test. The source confirms the features, not that they make Qwen4-27B reliably complete long tasks. Durable task state, crash recovery and human acceptance remain separate requirements. The [v2.4.6 release notes](https://github.com/anomalyco/opencode/releases/tag/v2.4.6) show further interpreter changes, so tie findings to the version actually in use.
 
+### Counterchecks for Code Mode and automation
+
+[Tristan Behrens: Code Mode](https://de.linkedin.com/posts/dr-tristan-behrens-734967a2_code-mode-activity-7536759909150031872-ahI1), accompanying PDF of 10 December 2026, pp. 8, 11 and 22–25. For a later check on **v2.5.1**: denying `execute` can expose its former tools directly in the catalog. A tool the agent must not use needs its own permission rule in both modes. Check what the agent sees **and** what it can actually call. [Pinned tools documentation](https://github.com/anomalyco/opencode/blob/v2.5.1/services/site/src/docs/content/tools.mdx#L229-L245).
+
+Suspending is not undoing. The [VM contract](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/codemode/README.md#L151-L225) distinguishes blocking, idempotent and durable host calls. If a call might already have taken effect, check the target state before retrying. [Scheduled automation](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/automation/code.ts#L226-L262) is also separate from an interactive `execute` run: the agent API is unavailable on that path. These are source checks, not model test results or changes to the 2.4.4 practice baseline. [Further reading in the AI KnowledgeBase (German)](https://maikho.github.io/AI-KnowledgeBase/wissen/opencode/einstieg/).
+
 ## Enable MCP deliberately
 
 V2 configures named servers under `mcp.servers`. Local servers start a process over stdio; remote servers use Streamable HTTP. This is a deliberately **disabled** reference, not a working endpoint:
