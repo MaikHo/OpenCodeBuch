@@ -47,3 +47,7 @@ scripts/sh/git_checkpoint.sh
 scripts/powershell/Git-Checkpoint.ps1
 scripts/batch/git_checkpoint.bat
 ```
+
+## Verhältnis zum V2-Kern
+
+Alle Skripte hier sind optionale, manuell aufgerufene Hilfen. Der Standard-Workflow erfordert sie nicht und kein Slash-Command startet sie. Eingaben und Ausgabe prüfen; Logs können sensible Informationen enthalten. Shell- und Python-Pfade lassen sich auf Linux prüfen; PowerShell-/Batch-Beispiele brauchen eine eigene Windows- bzw. PowerShell-Abnahme.

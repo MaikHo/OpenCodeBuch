@@ -1,135 +1,41 @@
-# Arbeitsweise mit dem OpenCode-Template
-
-## Grundidee
-
-Das Template trennt kleine One-shot-Aufgaben von größeren persistenten Arbeiten. Der Repository-Zustand trägt die Arbeit über Sessions hinweg; der Chat ist nur temporärer Kontext.
-
-## 1. Kleine Aufgabe
-
-Für eine kleine .NET-Änderung:
+# Workflow: nachvollziehbar statt autonom
 
 ```text
-/implement-change <Aufgabe>
+Auftrag → Befund → angenommene Spezifikation und Plan → genau ein freigegebener Schritt
+       → tatsächliche Verifikation → Ergebnis im Arbeitsstand → STOP
 ```
 
-Klein bedeutet: überschaubarer Scope, kleiner Diff, keine neue Architekturentscheidung, kein erwarteter Context-Wechsel.
+## Freigaben und Stopp
 
-Für C++ kann direkt `cpp-coder` gewählt werden.
-
-## 2. Größere Änderung: Spec → Plan
-
-```text
-/create-spec-to-plan <Anforderung>
+```mermaid
+flowchart TD
+    A["Lesen und genau einen Schritt anzeigen"] --> B{"Mensch stimmt diesem Schritt zu?"}
+    B -->|Nein| X["Lesend bleiben und Vorschlag klären"]
+    B -->|Ja| C["Mensch startet die Umsetzungsrolle bewusst"]
+    C --> D{"Werkzeuganfrage passt und ist einzeln erlaubt?"}
+    D -->|Nein| X
+    D -->|Ja| E["Genau diesen Schritt bearbeiten"]
+    E --> F{"Vereinbarte Prüfung belegt?"}
+    F -->|Nein oder fehlgeschlagen| G["Offen lassen oder Blocker festhalten"]
+    F -->|Ja| H["Ergebnis und Nachweis durch den Menschen festhalten"]
+    G --> I["STOP: kein automatischer Folgeschritt"]
+    H --> I
 ```
 
-Der Ablauf enthält zwei Stop-Punkte:
+Die Abschnitte Planen, Ausführen und Abschließen sind die Textalternative. Das Diagramm beschreibt den vorhandenen Ablauf und keine technische Beschränkung, die der Command selbst durchsetzt.
 
-```text
-Spec-Vorschlag
-→ Benutzer prüft
-→ Spec übernehmen
-→ Plan-Vorschlag
-→ Benutzer prüft
-→ Plan übernehmen
-→ STOP
-```
+## Planen
 
-Die Spec beschreibt **Was und Warum**. Der Plan beschreibt **Wie** in kleinen Steps. Planung autorisiert keine Implementierung.
+Eine kleine Korrektur braucht keine separate Spezifikationsdatei. Ziel, Nicht-Ziel, erlaubte Pfade, Akzeptanz und Prüfung gehören in `.project/work.md`. Bei einem größeren Vorhaben erst die Spezifikation annehmen, dann den Plan mit Risiken und überprüfbaren Schritten separat entscheiden. `/arbeit-plan` liefert einen Vorschlag; der Mensch übernimmt die angenommenen Inhalte in die Arbeitsakte. Nimm jeweils nur einen Schritt in Arbeit.
 
-## 3. Work-State aktivieren
+## Ausführen
 
-```text
-/work-start
-```
+`/arbeit-step <ID>` verwendet die lesende Rolle und zeigt Auftrag, Pfade, Nicht-Ziele und Prüfplan. Vergleiche die Vorschau selbst mit Git. Nur wenn ID, Änderungsumfang und Prüfkriterium stimmen, den getrennten Befehl `/arbeit-ausfuehren <ID>` in dieser Sitzung bewusst eingeben. Er wechselt zur Umsetzungsrolle. Werkzeuganfragen danach einzeln und nur für sichtbare, passende Pfade freigeben. Der Befehl erzeugt keine technische Pfadbeschränkung für den einzelnen Schritt. Bei Abweichung ablehnen und mit `/arbeit-status` zur lesenden Rolle zurück.
 
-`workflow-syncer` verbindet aktive Spec und aktiven Plan mit dem persistenten Work-State:
+## Abschließen
 
-- `current.yaml`,
-- `activeContext.md`,
-- `RESUME.md`.
+Die Umsetzungsrolle hat keine Shell und kann die Arbeitsakte nicht bearbeiten. Der Mensch führt das vereinbarte Kommando aus oder liefert belastbaren Nachweis und dokumentiert Prüfmethode, Ergebnis und ggf. Exitcode in der Akte. Nicht ausgeführt heißt `not_run`, nicht „vermutlich grün“. `/arbeit-review` vergleicht Anforderungen, Änderungen und Nachweise. Die lesende Rolle darf keine Reparatur ausführen. Der Mensch entscheidet über Commit, Push und Integration. Bei Konflikten oder Testfehlern Blocker dokumentieren und **STOP**.
 
-Der erste Step wird nur als nächster möglicher Step eingetragen. Er startet nicht automatisch.
+## Wo liegt die Wahrheit?
 
-## 4. Genau einen Step bearbeiten
-
-Für .NET gibt der Benutzer exakt einen Step über den Command frei:
-
-```text
-/next-step T-003
-```
-
-Der Command wechselt auf `net-coder` und bearbeitet nur diesen Step. Für C++ wird `cpp-coder` bewusst ausgewählt und genau ein Step freigegeben.
-
-Ein Step enthält im aktiven Plan:
-
-```text
-Do:
-Verify:
-Verified: NOT RUN
-```
-
-`Verified` wird erst nach realer Verifikation geändert.
-
-## 5. Step abschließen
-
-```text
-/complete-step T-003
-```
-
-Synchronisationsreihenfolge:
-
-```text
-aktiver Plan
-→ Checkpoint
-→ current.yaml
-→ activeContext.md
-→ RESUME.md
-→ CHANGELOG.md
-→ STOP
-```
-
-Der nächste Step wird nicht begonnen.
-
-## 6. Fortsetzen nach neuer Session
-
-Vor Context-Wechsel:
-
-```text
-/context-compact
-```
-
-Neue Session:
-
-```text
-/work-continue
-```
-
-Der Command rekonstruiert den Zustand und zeigt nur den nächsten möglichen Step. Danach wartet er auf eine neue Freigabe.
-
-## 7. Source of Truth
-
-Siehe `.project/README.md`.
-
-Kurz:
-
-```text
-aktiver Plan = Step-Inhalt + Verify/Verified
-current.yaml = Work-State
-activeContext.md = Dashboard
-RESUME.md = Übergabe
-Git-Diff = Dateiänderungen
-```
-
-## 8. Review
-
-Review und Umsetzung bleiben getrennt. Für .NET steht `net-reviewer`, für C++ `cpp-reviewer` bereit. Reviewer ändern keine Dateien.
-
-## 9. Abschluss
-
-```text
-/work-finish
-```
-
-Der Command prüft zuerst, ob offene Steps/Verifikationen/Risiken bestehen. Erst nach `Abschließen` synchronisiert `workflow-syncer` den Abschluss und archiviert Plan/Spec kontrolliert.
-
-Commit und Push bleiben Benutzerentscheidungen.
+Git zeigt den tatsächlichen Code-Stand. `.project/context.md` hält nur stabile Regeln und Quellen fest. Im Kernworkflow ist `.project/work.md` die führende Arbeitsakte. Wer die [optionale SQLite-Aufgabenverwaltung](../examples/task-admin/README.md) nutzt, führt Aufgabenstatus, Nachweise und Abnahme dort; eine erzeugte work.md ist nur eine Ableitung für die Kernbefehle. Ein Chat, eine Aufgabenliste oder eine Zusammenfassung durch Kontextkompression kann Kontext liefern, ist aber keine Freigabe oder dauerhafte Zustandsquelle.

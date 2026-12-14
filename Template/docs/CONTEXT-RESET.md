@@ -1,53 +1,35 @@
-# Context-Reset und Fortsetzen
+# Neustart mit kleinem Kontext
 
-## Grundsatz
+`/compact` fasst älteren Gesprächskontext zusammen. Es ist verlustbehaftet, räumt den gespeicherten Verlauf nicht weg und verkleinert feste Anweisungen oder Werkzeugschemata nicht. Bei kleinen Modellen helfen meist wenige Tools, knappe Dateiausschnitte und ein fest umrissener Schritt mehr als ein weiteres Zusammenfassen.
 
-Nicht den Chat retten. Den Arbeitszustand retten.
+Für einen **Neustart ohne vorherigen Chat**: Git-Stand prüfen, `AGENTS.md`, `.project/context.md` und `.project/work.md` lesen, mit `/arbeit-status` abgleichen. Beim nächsten Schritt eine aktuelle Freigabe einholen. Ein gespeicherter Timeout oder offener Schritt ist kein Auftrag zum Wiederholen. Bei einem möglicherweise bereits ausgeführten Seiteneffekt erst prüfen, bevor man neu startet.
 
-## Vor einem Context-Reset
+Mit dem [optionalen SQLite-Overlay](../examples/task-admin/README.md) starte stattdessen für die administrative Wiederaufnahme bewusst `projekt-aufgaben-fortsetzen`: Die Rolle liest den nächsten Vorschlag aus der Akte und startet nichts. Eine vorhandene Markdown-Projektion ist keine zweite führende Akte und keine neue Freigabe.
 
-```text
-/context-compact
+## Wiederanlauf als Sequenz
+
+```mermaid
+sequenceDiagram
+    participant M as Mensch
+    participant L as Lesende Rolle
+    participant G as Git
+    participant A as Führende Arbeitsakte
+    M->>L: Neue Sitzung mit Statusabfrage beginnen
+    L->>G: Ist-Stand prüfen
+    L->>A: Letzten Schritt und Prüfnachweis lesen
+    L-->>M: Abweichungen und nächsten Vorschlag anzeigen
+    alt Nachweis fehlt, Prüfung rot oder Wirkung unklar
+        M->>M: Erst prüfen oder Blocker klären
+    else Prüfnachweis und Scope passen
+        M->>M: Genau einen nächsten Schritt neu entscheiden
+    end
+    Note over M,L: Kein automatischer Start
 ```
 
-Der Command liest nur:
+Die beiden Absätze oben beschreiben denselben Ablauf ohne Diagramm. Die führende Arbeitsakte ist je nach Setup `.project/work.md` oder das optionale Ledger, nie beides zugleich.
 
-1. `AGENTS.md`,
-2. `activeContext.md`,
-3. `current.yaml`,
-4. aktiven Plan,
-5. letzten Checkpoint,
-6. nur zusätzlich nötige Dateien.
+[Offizielle Compaction-Dokumentation im Ziel-Tag](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/compaction.mdx).
 
-Er zeigt einen `RESUME.md`-Vorschlag und schreibt ihn erst nach `Übernehmen`.
+## Optional: mehrere Fachbereiche
 
-## Neue Session
-
-```text
-/work-continue
-```
-
-Startreihenfolge:
-
-```text
-AGENTS.md
-→ activeContext.md
-→ current.yaml
-→ aktiver Plan
-→ letzter Checkpoint
-→ RESUME.md
-```
-
-Danach wird der nächste mögliche Step angezeigt und **gestoppt**. Eine neue Benutzerfreigabe ist erforderlich.
-
-## Was nicht gespeichert wird
-
-- Chatverlauf,
-- verworfene Gedanken,
-- vollständige Tool-Ausgaben,
-- große Codekopien,
-- triviale Informationen, die aus dem Repository direkt ableitbar sind.
-
-## Konflikte
-
-Wenn Resume, Dashboard, Plan und Repository nicht zusammenpassen, gilt die Source-of-Truth-Hierarchie aus `.project/README.md`. Bei Dateiänderungen ist Git-Diff die technische Wahrheit. Nicht raten.
+Wenn die stabile Kontextdatei regelmäßig mit sachfremdem Inhalt belastet, kann sie als kurzer Index auf gezielt zu lesende Fachmodule verweisen. Die aktive Arbeitsakte bleibt separat. [Migrationsbeispiel, messbare Dateiauswahl und nativer Wiederanlauf](../../maintainer/design-09-kontext.md): als optionaler Pfad, nicht als weiterer Pflichtordner für kleine Projekte.

@@ -1,43 +1,18 @@
 # 5. AGENTS.md – die Spielregeln
 
-`AGENTS.md` ist für mich die Verfassung des Projekts.
+In `AGENTS.md` stehen stabile Arbeitsregeln: Wo der Zustand liegt, welche Belege erforderlich sind, wann eine Freigabe nötig ist und wann angehalten werden muss. Die Datei ist eine kurze Orientierung, kein Wissensdump und keine Sandbox. [OpenCode Instructions](https://opencode.ai/docs/instructions/) beschreibt, wann Instruktionsdateien in den Kontext gelangen.
 
-Sie soll wichtig sein, aber nicht groß.
+| Inhalt | Ort |
+|---|---|
+| „Beim Wechsel des Scopes vorher anhalten.“ | `AGENTS.md` |
+| „Die Anwendung hat einen PostgreSQL-Adapter; der Port gehört zum Anwendungskern.“ | `.project/context.md`, mit Beleg |
+| „T-002 betrifft den Importer, Test X wurde ausgeführt.“ | `.project/work.md` |
+| „Der Plan-Agent darf nicht schreiben.“ | OpenCode-Permissions, zusätzlich dokumentiert |
 
-## Was hinein gehört
+Beim Zusammenführen mit einem existierenden Projekt keine lokalen Coding-Konventionen leise verwerfen. Ein widersprüchlicher Regeltext ist ein Anlass zur Klärung, nicht zum Aussuchen der bequemeren Aussage.
 
-Zum Beispiel:
+## Lokale Regeln ohne doppeltes Handbuch
 
-```markdown
-# Arbeitsweise
+Beispiel: Die Wurzel-Regeln nennen die Step-Grenze. Eine `packages/importer/AGENTS.md` ergänzt eine Eigenheit des Importers, etwa dass sein Parser-Test mit der Standardbibliothek läuft. Nutze das Repo-weit gültige Dokument nicht für Angaben, die nur ein Paket betreffen. Laut [Instructions im V2-Release-Tag](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/instructions.mdx) erkundet OpenCode lokale Instruktionen auch beim Lesen unterhalb des Workspace. Der Startordner und die erkundeten Pfade sind deshalb Teil eines reproduzierbaren Versuchs.
 
-- Vor Änderungen zuerst bestehenden Code und Projektregeln prüfen.
-- Funktionierenden Code nicht nur aus Stilgründen umbauen.
-- Eine Freigabe gilt nur für den ausdrücklich genannten Arbeitsschritt.
-- Nach einem abgeschlossenen Step nicht automatisch weitermachen.
-- Destruktive Aktionen benötigen eine ausdrückliche Freigabe.
-```
-
-Das sind Regeln, die bei fast jeder Aufgabe gelten.
-
-## Was nicht hinein gehört
-
-Nicht hinein gehören zwanzig Seiten Architektur, alte Fehlerberichte, komplette Tasks oder jedes Detail einer laufenden Änderung.
-
-Dafür gibt es `.project/`.
-
-Wenn `AGENTS.md` zu groß wird, zahlen wir den Context-Preis bei jeder Session, obwohl ein Großteil der Informationen gerade gar nicht gebraucht wird.
-
-## Regel oder Wissen?
-
-Eine einfache Unterscheidung hilft:
-
-```text
-Wie soll gearbeitet werden?
-→ AGENTS.md
-
-Was wissen wir über dieses Projekt?
-→ .project/
-```
-
-Damit bleibt `AGENTS.md` stabil und der Projektkontext kann unabhängig davon wachsen und gepflegt werden.
+Ein kurzer Gegencheck: Gib den beiden harmlosen Dateien verschiedene Stichworte. Bitte in einem Wegwerfprojekt zuerst nur um die Wurzelregel; danach gezielt um eine Datei unter `packages/importer/`. Erfasse, welche Quelle die Antwort anführt. Das ist ein vorgeschlagener Instruktionstest, kein Beweis, dass Regeln eingehalten oder mächtigere Tool-Rechte technisch gesperrt wurden.

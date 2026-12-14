@@ -1,41 +1,13 @@
 # Vorwort
 
-Ich nutze KI beim Programmieren gern. Aber ich möchte trotzdem wissen, was in meinem Projekt passiert.
+Ich nutze KI gern beim Programmieren. Trotzdem möchte ich sehen, warum etwas geändert wird, was der Agent tatsächlich verändert hat und wann ich stoppen kann. Genau dafür ist dieser Workflow gedacht: **Die KI nimmt Arbeit ab, aber nicht die Kontrolle über die Arbeit.** Ich bevorzuge häufig lokale Modelle; Cloud-Anbieter bleiben eine Option, keine Voraussetzung.
 
-Genau daraus ist dieser Workflow entstanden.
+## Was sich in der zweiten Ausgabe ändert
 
-Mir geht es nicht darum, einen Agenten auf ein Repository loszulassen und später zu hoffen, dass schon alles passen wird. Ich möchte kleine, nachvollziehbare Arbeitsschritte. Ich möchte sehen, warum etwas geändert wird. Und ich möchte jederzeit stoppen können.
+Die Beispiele zielen auf **OpenCode 2.4.4**. Das [Template](../Template/README.md) nutzt native Konfiguration, Rollen und Commands mit getrennten Zuständigkeiten. Spezifikation, Plan und Ergebnis gehören weiterhin ins Repository; die vielen früheren Dateien zum Synchronisieren des Arbeitsstands sind nicht mehr nötig. Die englische Fassung beschreibt dieselben Abläufe und Pfade. Prüflabore und optionale Erweiterungen sind keine versteckten Standardeinstellungen.
 
-Das Ganze ist mit OpenCode entstanden. Als Modell kann dabei lokal oder über einen Cloud-Anbieter gearbeitet werden. Ich selbst bevorzuge oft ein lokales Modell, weil ich damit unabhängig arbeiten kann und genau weiß, wo meine Daten verarbeitet werden. Das ist aber eine Präferenz und keine Voraussetzung für diesen Workflow.
+Wenn du ein bestehendes Repository pflegst, ist das Buch ein Weg vom gefundenen Problem zum kleinen, nachvollziehbaren Diff. Wenn du OpenCode neu kennenlernst, nimm ein Wegwerfprojekt. Entscheide dort separat, welches Modell hilfreich ist, welche Rechte du erlauben willst und welcher Test ein Ergebnis wirklich beweist.
 
-## Was dieses Buch zeigen soll
+Wer OpenCode zuerst ausprobieren will, beginnt mit [Kapitel 3](03-opencode-einrichten.md). Wer schon ein Projekt hat, beginnt mit [Kapitel 4](04-projekt-und-template-einrichten.md). Wer nur den vollständigen Ablauf sehen will, springt zu [Kapitel 20](20-vollstaendiger-arbeitsablauf.md).
 
-Das Buch erklärt nicht nur, welche Dateien im Template liegen. Wichtiger ist mir das **Warum** dahinter:
-
-- Warum `AGENTS.md` klein bleiben sollte.
-- Warum Projektwissen nicht im Chat verschwinden darf.
-- Warum ich große Aufgaben in kleine Steps zerlege.
-- Warum der nächste Step immer wieder bewusst freigegeben wird.
-- Warum Agenten unterschiedliche Rechte haben.
-- Warum Skripte Aufgaben übernehmen sollen, die ein LLM nicht selbst erledigen muss.
-- Warum ein abgeschlossener Step einen nachvollziehbaren Zustand im Repository hinterlassen muss.
-
-Der zentrale Gedanke ist dabei ziemlich einfach:
-
-> Die KI soll mir Arbeit abnehmen, aber nicht die Kontrolle über die Arbeit übernehmen.
-
-## Buch und Template
-
-Dieses Repository enthält das Buch in zwei Sprachen und das praktische Template:
-
-```text
-Buch/       # deutsche Fassung
-Book_EN/    # englische Fassung
-Template/   # praktische Umsetzung
-```
-
-Die beiden **Buchfassungen** erklären denselben Aufbau und dieselben Entscheidungen.
-
-Das **Template** ist die praktische Umsetzung. Wer den Workflow verwenden möchte, arbeitet später mit den Dateien aus `Template/` im eigenen Repository.
-
-Das Buch beschreibt daher immer denselben Stand, den das Template tatsächlich umsetzt. Eigene Beispiele sind nur Beispiele und keine versteckten Projektvorgaben.
+**Leseregel:** Dokumentiertes Verhalten, Projektkonvention und tatsächlich ausgeführte Tests sind verschiedene Dinge. Modell- und installationsabhängige Funktionen zuerst klein prüfen.

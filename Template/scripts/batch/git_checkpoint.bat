@@ -1,16 +1,16 @@
 @echo off
 setlocal
 
-echo == Git status ==
+echo == Git-Status ==
 git status --short
 if errorlevel 1 exit /b %errorlevel%
 
 echo.
-echo == Diff check ==
+echo == Diff-Pruefung ==
 git diff --check
 if errorlevel 1 exit /b %errorlevel%
 
 echo.
-echo == Diff stat ==
+echo == Diff-Statistik ==
 git diff --stat
 exit /b %errorlevel%

@@ -1,0 +1,207 @@
+Pfad	Prüfbereich und Sprachausrichtung
+.github/workflows/quality.yml	Technischer Vertrag; Text geprüft
+.gitignore	Technischer Vertrag; Text geprüft
+Book_EN/00-preface.md	Englische Buchfassung
+Book_EN/01-core-principle.md	Englische Buchfassung
+Book_EN/02-models-and-providers.md	Englische Buchfassung
+Book_EN/03-setting-up-opencode.md	Englische Buchfassung
+Book_EN/04-setting-up-project-and-template.md	Englische Buchfassung
+Book_EN/05-agents-md.md	Englische Buchfassung
+Book_EN/06-stable-project-context.md	Englische Buchfassung
+Book_EN/07-keeping-context-small.md	Englische Buchfassung
+Book_EN/08-small-steps-spec-plan-step.md	Englische Buchfassung
+Book_EN/09-commands.md	Englische Buchfassung
+Book_EN/10-agents.md	Englische Buchfassung
+Book_EN/11-skills.md	Englische Buchfassung
+Book_EN/12-scripts-and-chunks.md	Englische Buchfassung
+Book_EN/13-analyzing-existing-projects.md	Englische Buchfassung
+Book_EN/14-lsp-compiler-build.md	Englische Buchfassung
+Book_EN/15-governance-and-permissions.md	Englische Buchfassung
+Book_EN/16-git-as-control-mechanism.md	Englische Buchfassung
+Book_EN/17-the-workflow.md	Englische Buchfassung
+Book_EN/18-persistent-work-state.md	Englische Buchfassung
+Book_EN/19-verification-and-step-completion.md	Englische Buchfassung
+Book_EN/20-complete-workflow.md	Englische Buchfassung
+Book_EN/21-working-with-knowledge-sources.md	Englische Buchfassung
+Book_EN/22-featherspec.md	Englische Buchfassung
+Book_EN/23-tools-mcp-plugins.md	Englische Buchfassung
+Book_EN/24-lab-and-technical-acceptance.md	Englische Buchfassung
+Book_EN/CONTENTS.md	Englische Buchfassung
+Book_EN/README.md	Englische Buchfassung
+Book_EN/SOURCES.md	Englische Buchfassung
+Buch/00-vorwort.md	Deutsche Buchfassung
+Buch/01-grundprinzip.md	Deutsche Buchfassung
+Buch/02-modelle-und-provider.md	Deutsche Buchfassung
+Buch/03-opencode-einrichten.md	Deutsche Buchfassung
+Buch/04-projekt-und-template-einrichten.md	Deutsche Buchfassung
+Buch/05-agents-md.md	Deutsche Buchfassung
+Buch/06-stabiler-projektkontext.md	Deutsche Buchfassung
+Buch/07-context-klein-halten.md	Deutsche Buchfassung
+Buch/08-kleine-schritte-spec-plan-step.md	Deutsche Buchfassung
+Buch/09-commands.md	Deutsche Buchfassung
+Buch/10-agenten.md	Deutsche Buchfassung
+Buch/11-skills.md	Deutsche Buchfassung
+Buch/12-skripte-und-chunks.md	Deutsche Buchfassung
+Buch/13-bestehende-projekte.md	Deutsche Buchfassung
+Buch/14-lsp-compiler-build.md	Deutsche Buchfassung
+Buch/15-governance-und-permissions.md	Deutsche Buchfassung
+Buch/16-git-als-kontrollmechanismus.md	Deutsche Buchfassung
+Buch/17-der-workflow.md	Deutsche Buchfassung
+Buch/18-persistenter-arbeitszustand.md	Deutsche Buchfassung
+Buch/19-verifikation-und-step-abschluss.md	Deutsche Buchfassung
+Buch/20-vollstaendiger-arbeitsablauf.md	Deutsche Buchfassung
+Buch/21-wissensquellen.md	Deutsche Buchfassung
+Buch/22-featherspec.md	Deutsche Buchfassung
+Buch/23-tools-mcp-plugins.md	Deutsche Buchfassung
+Buch/24-labor-und-technische-abnahme.md	Deutsche Buchfassung
+Buch/INHALT.md	Deutsche Buchfassung
+Buch/QUELLEN.md	Deutsche Buchfassung
+Buch/README.md	Deutsche Buchfassung
+LICENSE	Original-Lizenztext unverändert
+MODERNISIERUNG.md	Deutsch; notwendige Originalbelege zulässig
+README.md	Deutsch; notwendige Originalbelege zulässig
+Template/.gitignore	Technischer Vertrag; Text geprüft
+Template/.opencode/.gitignore	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/agents/projekt-plan.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/agents/projekt-review.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/agents/projekt-step.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/analyze.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/arbeit-abschluss.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/arbeit-ausfuehren.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/arbeit-plan.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/arbeit-review.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/arbeit-status.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/arbeit-step.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/bug-dataflow.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/git-checkpoint.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/project-context.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/readme-draft.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/commands/repo-inventory.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/skills/review-evidence/SKILL.md	Deutsche Kernvorlage; stabile IDs
+Template/.opencode/skills/step-workflow/SKILL.md	Deutsche Kernvorlage; stabile IDs
+Template/.project/context.md	Deutsche Kernvorlage; stabile IDs
+Template/.project/work.md	Deutsche Kernvorlage; stabile IDs
+Template/AGENTS.md	Deutsch; notwendige Originalbelege zulässig
+Template/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/config/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/config/opencode.lmstudio.example.json	Technischer Vertrag; Text geprüft
+Template/config/opencode.ollama.example.json	Technischer Vertrag; Text geprüft
+Template/docs/AGENTEN-PLAN.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/BENUTZERHANDBUCH.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/CONTEXT-RESET.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/DATEI-REFERENZ.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/FAQ.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/MODELL-UND-AGENT.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/MODERNISIERUNG.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/PermissionTools.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/QUICKSTART.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/SKILLS.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/WORKFLOW-CHECKPOINTS.md	Deutsch; notwendige Originalbelege zulässig
+Template/docs/WORKFLOW.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/chunked-processing/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/chunked-processing/full-example/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/chunked-processing/full-example/archive/.gitkeep	Leerer Platzhalter
+Template/examples/chunked-processing/full-example/input/.gitkeep	Leerer Platzhalter
+Template/examples/chunked-processing/full-example/prompts/extract_presentation.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/chunked-processing/full-example/prompts/finalize_extraction.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/chunked-processing/full-example/scripts/archive-source.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/chunked-processing/full-example/scripts/build-chunks.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/chunked-processing/full-example/scripts/check-tools.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/chunked-processing/full-example/scripts/new-extraction.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/chunked-processing/full-example/scripts/ocr-page.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/chunked-processing/full-example/scripts/prepare-presentation.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/chunked-processing/full-example/scripts/render-page.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/chunked-processing/full-example/scripts/validate-result.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/chunked-processing/full-example/temp/.gitkeep	Leerer Platzhalter
+Template/examples/chunked-processing/input/.gitkeep	Leerer Platzhalter
+Template/examples/chunked-processing/output/.gitkeep	Leerer Platzhalter
+Template/examples/chunked-processing/prompts/finalize.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/chunked-processing/prompts/process-chunk.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/chunked-processing/scripts/prepare.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/chunked-processing/scripts/validate.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/chunked-processing/work/.gitkeep	Leerer Platzhalter
+Template/examples/knowledge-synthesis-workflow/.opencode/skills/source-finalization/SKILL.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/knowledge-synthesis-workflow/.opencode/skills/source-intake/SKILL.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/knowledge-synthesis-workflow/.opencode/skills/topic-synthesis/SKILL.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/knowledge-synthesis-workflow/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/knowledge-synthesis-workflow/scripts/extract-range.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/specialist-skills/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/specialist-skills/skills/architecture-evidence/SKILL.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/specialist-skills/skills/cpp-change-review/SKILL.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/specialist-skills/skills/documentation-sync/SKILL.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/specialist-skills/skills/dotnet-change-review/SKILL.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/specialist-skills/skills/tool-design/SKILL.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/specialist-skills/skills/verify-change/SKILL.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/state-writer/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/state-writer/projekt-statuspflege.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/state-writer/test_state_writer.py	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/step-preview/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/step-preview/preview.py	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/step-preview/test_preview.py	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/task-ledger/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/task-ledger/arbeit-ledger.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/task-ledger/ledger.py	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/task-ledger/test_ledger.py	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/task-ledger/test_ledger_command.py	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/ticket-intake/.opencode/skills/ticket-intake/SKILL.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/ticket-intake/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/ticket-intake/fixtures/anforderung.md	Deutsch; notwendige Originalbelege zulässig
+Template/examples/ticket-intake/fixtures/candidates.json	Technischer Vertrag; Text geprüft
+Template/examples/ticket-intake/fixtures/ledger.json	Technischer Vertrag; Text geprüft
+Template/examples/ticket-intake/fixtures/links.json	Technischer Vertrag; Text geprüft
+Template/examples/ticket-intake/preview.py	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/examples/ticket-intake/test_preview.py	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/opencode.json	Technischer Vertrag; Text geprüft
+Template/scripts/README.md	Deutsch; notwendige Originalbelege zulässig
+Template/scripts/batch/git_checkpoint.bat	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/scripts/batch/project_inventory.bat	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/scripts/powershell/Git-Checkpoint.ps1	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/scripts/powershell/Project-Inventory.ps1	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/scripts/python/summarize_log.py	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/scripts/sh/git_checkpoint.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+Template/scripts/sh/project_inventory.sh	Werkzeug oder Testdatei; Text und Literale geprüft
+maintainer/ARBEITSSTAND.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/audit-03-agenten.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/audit-06-commands.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/audit-07-skills.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/audit-08-buch.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/audit-10-governance.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/audit-11-review.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/audit-14-sprache.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/book-review-00-08.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/book-review-09-16.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/book-review-17-24.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/command-06-fixture-results.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/design-04-tasks.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/design-05-ticketing.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/design-09-kontext.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/design-12-modelle.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/design-13-ci.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/evidence/acl-entscheidung.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/evidence/ledger-vertrag.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/evidence/recovery-notiz.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/evidence/search-config.txt	Werkzeug oder Testdatei; Text und Literale geprüft
+maintainer/fixtures/context/large/index.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/modules/abrechnung.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/modules/ausleihe.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/modules/betrieb.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/modules/identitaet.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/modules/oberflaeche.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/modules/suche.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/large/routes.json	Technischer Vertrag; Text geprüft
+maintainer/fixtures/context/large/work.json	Technischer Vertrag; Text geprüft
+maintainer/fixtures/context/native_probe.py	Werkzeug oder Testdatei; Text und Literale geprüft
+maintainer/fixtures/context/probe.py	Werkzeug oder Testdatei; Text und Literale geprüft
+maintainer/fixtures/context/small/context.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/fixtures/context/small/work.json	Technischer Vertrag; Text geprüft
+maintainer/fixtures/tasks-20.json	Technischer Vertrag; Text geprüft
+maintainer/runtime-10-evidence.md	Deutsch; notwendige Originalbelege zulässig
+maintainer/sprachinventar-14.tsv	Technischer Vertrag; Text geprüft
+tools/check.py	Werkzeug oder Testdatei; Text und Literale geprüft
+tools/command_fixture.py	Werkzeug oder Testdatei; Text und Literale geprüft
+tools/command_semantics_fixture.py	Werkzeug oder Testdatei; Text und Literale geprüft
+tools/governance_fixture.py	Werkzeug oder Testdatei; Text und Literale geprüft
+tools/model_lab.py	Werkzeug oder Testdatei; Text und Literale geprüft
+tools/review_fixture.py	Werkzeug oder Testdatei; Text und Literale geprüft
+tools/skills_fixture.py	Werkzeug oder Testdatei; Text und Literale geprüft

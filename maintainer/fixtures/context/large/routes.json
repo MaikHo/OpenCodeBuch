@@ -1,0 +1,12 @@
+{
+  "katalog-zugriff": {
+    "question": "Kann das Katalogteam pro Mandant gefilterte Treffer nachweisen?",
+    "modules": ["suche.md", "identitaet.md"],
+    "evidence": ["acl-entscheidung.md", "search-config.txt"]
+  },
+  "mahngebuehr-restart": {
+    "question": "Was ist bei der Wiederaufnahme der Mahngebühr anhand der Dateien bekannt?",
+    "modules": ["abrechnung.md", "betrieb.md"],
+    "evidence": ["ledger-vertrag.md", "recovery-notiz.md"]
+  }
+}

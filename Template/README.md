@@ -1,132 +1,38 @@
-# OpenCode Workflow Template
+# OpenCode-Template: kontrollierte Kleinschritte
 
-Dieser Ordner ist die praktisch verwendbare Umsetzung des im Buch beschriebenen kontrollierten Workflows.
+Für **OpenCode v2.4.4**. Der Kern regelt die Zusammenarbeit, ohne Buildsystem, Modell, Plugins oder MCP-Server vorzuschreiben. Die Projektkonfiguration deaktiviert die eingebauten OpenCode-Werkzeuge für Worktrees und die Projektautomatisierungen. Installation und Test des Modells sind getrennte Schritte.
 
-## Schnellstart
+## Neues Projekt
 
-1. Die Workflow-Dateien dieses Ordners in den Root des eigenen Projektrepositories übernehmen. Bei einem bestehenden Repository vorhandene `README.md`, `.gitignore` und `AGENTS.md` nicht blind überschreiben, sondern bewusst zusammenführen.
-2. `AGENTS.md` und die `.project/`-Grundlagen an das echte Projekt anpassen. Unbekanntes bleibt unbekannt.
-3. Passende OpenCode-Konfiguration aus `config/` als `opencode.json` in den Projektroot kopieren.
-4. In `opencode.json` mindestens `MODEL-ID` und bei Bedarf Host/Port anpassen.
-5. OpenCode im Projektroot starten.
-6. Mit `/help-workflow` prüfen, ob der Projekt-Workflow geladen wurde.
+- Ein leeres oder synthetisches Git-Repository als erste Arbeitskopie anlegen und die vier Kernbausteine unten übernehmen.
+- `AGENTS.md` und `.project/context.md` an die wirklichen Regeln des Projekts anpassen. Hinweis: Der Platzhalter in der Arbeitsakte ist keine Freigabe.
+- [Provider wählen](config/README.md), `opencode debug config` und `opencode debug agents` im Projektordner ausführen, dann OpenCode starten und `/arbeit-status` versuchen.
 
-Beispiel für Ollama:
+## Bestehendes Projekt
 
-```bash
-cp config/opencode.ollama.example.json opencode.json
-```
+- Den aktuellen Zustand sichern oder auf einem eigenen Versuchszweig beginnen. **Keine** vorhandene `README.md`, `AGENTS.md`, `.gitignore` oder OpenCode-Konfiguration ungeprüft überschreiben.
+- Bei gleichnamigen Agenten, Skills und Slash-Befehlen Inhalt und Rechte vergleichen, bestehende Architektur- und Build-Regeln behalten. Effektive OpenCode-Konfiguration inklusive globaler und verwalteter Regeln prüfen.
+- Ältere OpenCodeBuch-Vorlage? [Migrationsübersicht](docs/MODERNISIERUNG.md) zuerst lesen und aktive Aufgaben samt Belegen bewusst übertragen. Anbieterbeispiele sind Fragmente, keine Ersatzdateien für die Projektregeln.
 
-Danach `MODEL-ID` ersetzen und OpenCode starten.
+## Dateien und Funktionen
 
-> `opencode.json` ist absichtlich keine fertige Universaldatei. Modell und Provider müssen zum eigenen System passen. Die Dateien unter `config/` enthalten vollständige Beispiele für Ollama und LM Studio sowie den Default-Agenten und die Workflow-Permissions. Cloud-Provider können stattdessen über die normale OpenCode-Provider-Konfiguration bzw. `/connect` angebunden werden.
+| Datei / Ordner | Übernehmen? | Verantwortlich für |
+|---|---|---|
+| [`AGENTS.md`](AGENTS.md) | Kern, mit vorhandenen Regeln zusammenführen | Freigabe, Änderungsumfang und Nachweis |
+| [`opencode.json`](opencode.json) | Kern, V2-Regeln prüfen | Standardrolle und Projektberechtigungen; keine erzwungene Modellauswahl |
+| [`.opencode/`](.opencode/) | Kern | [Agenten](.opencode/agents/), [Slash-Befehle](.opencode/commands/) und [Skills](.opencode/skills/) |
+| [`.project/`](.project/) | Kern | [Kontext](.project/context.md) und [aktive Arbeitsakte](.project/work.md) |
+| [`.gitignore`](.gitignore) | Optional zusammenführen | Generierte und lokale Dateien aus Git halten |
+| [`config/`](config/README.md) | Nur bei Bedarf | Ollama-/LM-Studio-Fragmente und Cloud-Einstieg |
+| [`docs/`](docs/DATEI-REFERENZ.md) | Lesen, nicht für den Betrieb nötig | Datei-Funktion, Bedienung und Migration |
+| [`examples/`](examples/README.md) · [`scripts/`](scripts/README.md) | Optional | Kontrolliertes Chunking, Quellenarbeit und manuelle Hilfen mit eigenen Voraussetzungen |
 
-Wichtige Referenzen:
+Kein aktiver Auftrag nötig: `/repo-inventory` für einen ersten Repo-Überblick und `/readme-draft` für einen belegten Entwurf. Beides bleibt lesend.
 
-- [Benutzerhandbuch](docs/BENUTZERHANDBUCH.md)
-- [Datei-Referenz](docs/DATEI-REFERENZ.md)
-- [Quickstart](docs/QUICKSTART.md)
-- [Workflow](docs/WORKFLOW.md)
-- [.project-Vertrag](.project/README.md)
+Für umfangreiche Aufgabenlisten gibt es eine bewusst aktivierbare [KI-Aufgabenverwaltung](examples/task-admin/README.md). Sie verwaltet Status und Nachweise selbst, ohne Umsetzung oder Abnahme zu übernehmen.
 
-## Struktur
+## Im Alltag
 
-```text
-Template/
-├── AGENTS.md
-├── .opencode/
-│   ├── agents/
-│   ├── commands/
-│   └── skills/
-├── .project/
-│   ├── README.md
-│   ├── activeContext.md
-│   ├── context/
-│   ├── specs/
-│   ├── plans/
-│   └── work/
-├── docs/
-├── scripts/
-├── config/
-├── bausteine/
-└── examples/
-```
+Status lesen → Spezifikation und Plan vorschlagen → beide separat annehmen und festhalten → mit `/arbeit-step` einen Schritt lesend anzeigen → mit `/arbeit-ausfuehren` bewusst freigeben → passende Dateioperationen einzeln bestätigen → Ergebnis und tatsächliche Prüfnachweise prüfen → **STOP**. `/arbeit-review` dient der lesenden Prüfung vorhandener Nachweise; keine Shell-Tests aus der Prüfrolle erwarten. Die Arbeitsakte merkt sich, **was passiert ist**, nicht, **was als Nächstes automatisch erlaubt ist**.
 
-## Agentenfamilien
-
-Der **Workflow-Kern** ist technologieunabhängig:
-
-- `workflow-guide-agent`
-- `workflow-syncer`
-
-Technologiespezifische Agenten sind am Namen erkennbar:
-
-```text
-net-*  → C#/.NET
-cpp-*  → C++
-```
-
-Dadurch vermischt das Template allgemeine Governance nicht mit technologiespezifischen Coding-Regeln.
-
-## Kleine Änderung
-
-Für die mitgelieferte .NET-Variante:
-
-```text
-/implement-change <Aufgabe>
-→ analysieren
-→ Vorschlag
-→ Freigabe
-→ genau diese Änderung
-→ verifizieren
-→ Ergebnis
-→ STOP
-```
-
-Für C++ kann direkt `cpp-coder` verwendet werden.
-
-## Größere .NET-Änderung
-
-```text
-/create-spec-to-plan <Anforderung>
-→ Spec-Vorschlag
-→ Spec freigeben
-→ Plan-Vorschlag
-→ Plan freigeben
-→ STOP
-→ /work-start
-→ /work-status zeigt aktuellen / nächsten Step
-→ /next-step T-xxx gibt genau diesen .NET-Step bewusst frei
-→ genau diesen Step implementieren
-→ Verify / Verified
-→ /complete-step T-xxx schließt genau diesen Step ab
-→ Zustand synchronisieren
-→ STOP
-```
-
-`/next-step` ohne Step-ID startet keinen Step. Ein in `.project/work/current.yaml` gespeicherter `next_step` ist nur Arbeitszustand und keine Freigabe. Der nächste Step beginnt niemals automatisch.
-
-## `.project/`
-
-`.project/README.md` definiert verbindlich, welche Datei für welchen Zustand führend ist. Besonders wichtig:
-
-```text
-aktiver Plan = Step-Inhalt und Verify/Verified
-current.yaml = Work-State
-activeContext.md = kleines Dashboard
-RESUME.md = Übergabe
-Git-Diff = tatsächliche Dateiänderungen
-```
-
-## Plattformhinweis
-
-Das Template enthält Hilfsskripte für Shell, PowerShell, Batch und Python. Einige mitgelieferte OpenCode-Commands verwenden jedoch POSIX-Shell-Kommandos. Für diese Commands ist Linux, macOS oder WSL der erwartete Ausführungskontext. Unter nativem Windows müssen die betreffenden Shell-Kommandos projektspezifisch angepasst werden.
-
-## Nicht enthalten
-
-- kein autonomes Abarbeiten kompletter Pläne
-- keine ungefragten Architekturumbauten
-- keine firmenspezifischen Inhalte
-- keine installierten `node_modules`
-
-Verifikation bleibt projektspezifisch und kann über Build, Compiler/Linter, Skripte, Diff oder manuelle Prüfung erfolgen.
+[Schnelleinstieg](docs/QUICKSTART.md) · [Workflow](docs/WORKFLOW.md) · [Berechtigungen](docs/PermissionTools.md) · [Wiederaufnahme](docs/CONTEXT-RESET.md) · [Verifizierte Repo-Tests und Grenzen](../MODERNISIERUNG.md)

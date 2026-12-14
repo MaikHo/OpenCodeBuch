@@ -1,37 +1,23 @@
 # 22. FeatherSpec als Ideengeber
 
-Mein OpenCode-Workflow ist nicht FeatherSpec und soll es auch nicht werden.
+[FeatherSpec von Gregor Biswanger](https://github.com/GregorBiswanger/featherspec) war ein Ideengeber: kleiner aktiver Kontext, persistenter Plan und nachvollziehbare Abnahme. Danke für die Inspiration. Dieses Projekt ist keine FeatherSpec-Implementierung und übernimmt nicht automatisch dessen Regeln oder Dateistruktur.
 
-Der bestehende Aufbau mit `AGENTS.md`, Agenten, Skills, Commands, Projektkontext, kleinen freigegebenen Steps und kontrollierter Arbeit war bereits da.
+## Was aus dem Vergleich folgt
 
-Beim Blick auf FeatherSpec sind aber ein paar Ideen aufgefallen, die diesen Ansatz sinnvoll geschärft haben.
+Dieses Buch behält vor allem die bewusste Freigabe zwischen Steps und reduziert doppelte Zustände. OpenCode dient als Harness. Für das Management umfangreicher Spezifikationen kann ein spezialisierter Ablauf sinnvoll sein, sofern sich der Zusatzaufwand in überprüfbaren Artefakten niederschlägt.
 
-Dazu gehören vor allem:
+Die Zuordnung beschreibt Entscheidungen **dieses** Buchs. Sie behauptet nicht, dass die Begriffe im anderen Projekt dieselbe Architektur oder dieselbe Zustandsmaschine bezeichnen.
 
-- ein bewusst kleiner Active Context,
-- persistente Pläne statt Planwissen nur im Chat,
-- ein klarer Nachweis pro Step,
-- ein kompakter Architektur-Fingerprint,
-- die saubere Trennung von beobachtetem, entschiedenem, unbekanntem und widersprüchlichem Architekturwissen.
+| Impuls aus der ursprünglichen Fassung | Heutige Ausgestaltung |
+|---|---|
+| Kleiner Active Context | Kurzer Einstieg mit gezielt nachgeladenem Bereich; kein zweites automatisch gepflegtes Dashboard. Siehe [Projektkontext](06-stabiler-projektkontext.md). |
+| Persistenter Plan | Daten in versionierter Arbeitsakte bzw. optional im Ledger, nicht im Chat. Vor dem Schreiben menschliche Entscheidung; kein dauerhafter Freigabestatus. |
+| Nachweis pro Step | Scope, tatsächlicher Diff, Prüfmethode, Ergebnis und offene Grenzen. Plan und Nachweis getrennt lesen. |
+| Architektur-Fingerprint | Tatsächlich belegte Einstiegspunkte, technische Grenzen und Quellen knapp notieren. Bei Bedarf modular ergänzen; keine erfundene Architekturabsicht. |
+| Evidenzstufen | `observed`, `decided`, `unknown`, `conflict` getrennt nennen. Der Plan darf unbekannte Gründe nicht zu Entscheidungen oder einen Konflikt zu Gewissheit umdeuten. |
 
-Diese Konzepte wurden nicht 1:1 übernommen. Sie wurden an den bestehenden OpenCode-Workflow angepasst.
+Die entscheidende Trennung bleibt: **Step bearbeiten → verifizieren → belegten Zustand übernehmen → STOP → nächste Freigabe abwarten.** Die Historie zeigt, woher die Ideen stammen ([ursprüngliches Kapitel](https://github.com/MaikHo/OpenCodeBuch/blob/4350e6f370383551d1faf61fc902e8fcce98a698/Buch/22-featherspec.md)); sie belegt keine Kompatibilität, Integration oder Testausführung für FeatherSpec.
 
-Der wichtigste Unterschied bleibt für mich die bewusste Kontrolle zwischen den Steps:
+[Aiders Repository-Map-Dokumentation](https://aider.chat/docs/repomap.html) ist ein anderer Vergleichspunkt: Sein Repository-Map-Ansatz priorisiert für den aktuellen Kontext relevante Symbole. Das ist etwas anderes als dauerhafter Arbeitszustand. Für kleine lokale Modelle zuerst konkrete Pfade und kurze Leserollen verwenden; automatische Repository-Abbilder erst einführen, wenn ihnen ein beobachtbares Problem gegenübersteht.
 
-```text
-Step bearbeiten
-→ verifizieren
-→ Zustand synchronisieren
-→ STOP
-→ nächste Freigabe abwarten
-```
-
-## Danke
-
-Ein ausdrücklicher Dank geht an **Gregor Biswanger** für FeatherSpec.
-
-Der Blick auf FeatherSpec hat mir geholfen, einige Gedanken meines eigenen OpenCode-Workflows weiter zu schärfen – besonders bei persistenten Plänen, kompaktem Arbeitskontext, überprüfbaren Arbeitsschritten und beim ehrlichen Umgang mit Architekturwissen.
-
-FeatherSpec wurde hier nicht übernommen. Die für diesen Workflow passenden Ideen wurden bewusst ausgewählt, vereinfacht und an den bereits bestehenden OpenCode-Ansatz angepasst.
-
-**Danke für die Inspiration, Gregor.**
+Vergleichskriterium: Wer entscheidet über Änderungen, welche Belege sind unabhängig überprüfbar, und wie wird ohne Chat fortgesetzt? Feature-Anzahl allein sagt wenig.

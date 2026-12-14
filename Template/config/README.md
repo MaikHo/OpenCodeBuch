@@ -1,42 +1,15 @@
-# OpenCode-Konfigurationsbeispiele
+# Provider wählen, Workflow behalten
 
-Die beiden Dateien sind **vollständige Projektbeispiele** für den mitgelieferten Workflow:
+**Keine der `*.example.json`-Dateien wird automatisch geladen.** Falls nötig, nur den `providers`-Abschnitt in die persönliche oder bewusst gepflegte Projektkonfiguration übernehmen. **Nicht** `Template/opencode.json` mit einem Fragment ersetzen: sonst gehen Rollen- und Permission-Einstellungen verloren. Keine API-Schlüssel in Git.
 
-- `opencode.ollama.example.json` – Ollama + Workflow-Permissions + `workflow-guide-agent` als Default.
-- `opencode.lmstudio.example.json` – LM Studio + Workflow-Permissions + `workflow-guide-agent` als Default.
+| Provider | Erster Check | OpenCode |
+|---|---|---|
+| Ollama | Server starten, gewünschtes Modell installieren; `curl --fail http://127.0.0.1:11434/api/tags` | Zuerst native Erkennung versuchen, unter `/models` Modell wählen; [Fragment](opencode.ollama.example.json) nur für explizite Endpoint-Konfiguration verwenden. |
+| LM Studio | Server starten und Modell bereitstellen; `curl --fail http://127.0.0.1:1234/api/v1/models` | Native Erkennung nutzt den LM-Studio-Endpunkt; ein erfolgreiches `/v1/models` allein belegt dessen Verfügbarkeit nicht. [Fragment](opencode.lmstudio.example.json). |
+| Cloud | Anbieter, Modell, Datenübertragung und Kosten vorher bewusst wählen | `/connect`, dann `/models`; Zugangsdaten über die offiziellen Authentifizierungswege, nicht in der Projektdatei. |
 
-## Verwendung
+Bei einer anderen Hostadresse zuerst Zugriff und Datenschutz prüfen. Loopback ist absichtlich Standard. Lokale Modellinferenz allein bedeutet nicht, dass OpenCode, andere Provider, Erweiterungen oder Infrastruktur keinen Netzwerkverkehr erzeugen.
 
-Kopiere die passende Datei in den **Projektroot** und nenne sie `opencode.json`:
+Für einen generischen OpenAI-kompatiblen Dienst: V2-`providers.<id>.package` mit `@opencode/ai/providers/openai-compatible`, dazu `settings.baseURL` und eine passende `models`-Map. Das ist eine eigene Provider-Konfiguration statt ein Alias für native Discovery. Prüfe danach einfachen Text, einen erlaubten harmlosen Tool Call und getrennt den Schreibweg mit Human Gate. Gleiche Endpunkte garantieren keine gleichen Fähigkeiten.
 
-```bash
-cp Template/config/opencode.ollama.example.json opencode.json
-```
-
-oder:
-
-```bash
-cp Template/config/opencode.lmstudio.example.json opencode.json
-```
-
-Danach mindestens `MODEL-ID` an die tatsächlich bereitgestellte Modell-ID anpassen. Bei abweichendem Host oder Port zusätzlich `options.baseURL` ändern.
-
-OpenCode erwartet die Modellangabe im Format `provider/model-id`. Deshalb steht im Beispiel zusätzlich:
-
-```json
-"model": "ollama/MODEL-ID"
-```
-
-bzw.:
-
-```json
-"model": "lmstudio/MODEL-ID"
-```
-
-`.opencode/opencode.example.json` enthält dieselben allgemeinen Workflow-Permissions **ohne Provider**. Diese Datei ist nur dann gedacht, wenn bereits eine eigene Provider-Konfiguration vorhanden ist und die Workflow-Einstellungen gezielt übernommen werden sollen.
-
-## Cloud-Provider
-
-Der Workflow ist nicht an Ollama oder LM Studio gebunden. Für einen Cloud-Provider kann `.opencode/opencode.example.json` als providerneutrale `opencode.json`-Basis verwendet werden. Danach den Anbieter über OpenCode `/connect` authentifizieren und das gewünschte Modell über `/models` auswählen.
-
-Die Provider-Anmeldung und das Modell dürfen wechseln; Agenten, Commands, Skills und `.project/` bleiben davon unabhängig.
+Quellen: [OpenCode Providers](https://opencode.ai/docs/providers/), [Ollama-Discovery im Ziel-Tag](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/plugin/provider/ollama.ts), [LM-Studio-Discovery im Ziel-Tag](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/plugin/provider/lmstudio.ts).

@@ -1,85 +1,29 @@
 # 2. Models and Providers: Local or Cloud
 
-The workflow is not tied to one specific model.
+OpenCode is the client that selects models, assembles context, and controls tools. **Ollama and LM Studio** provide inference, not the workflow. A compatible chat endpoint does not imply identical tool calls or input limits.
 
-OpenCode can use local models, but it can also use cloud providers. That matters because the right model depends on the task and on the environment.
+| Option | Check first | Limitation |
+|---|---|---|
+| Ollama | Start the server and select an installed chat model in `/models`. The usual loopback endpoint is `127.0.0.1:11434`. | Native discovery queries Ollama through `/api/tags` and model metadata through `/api/show`. An arbitrary OpenAI-compatible proxy is not interchangeable. |
+| LM Studio | Start the local API server, make a chat model available, and select it in `/models`. The usual loopback endpoint is `127.0.0.1:1234`. | Native discovery uses `/api/v1/models`, not merely the OpenAI-compatible model catalog. |
+| Cloud | Connect a supported provider with `/connect`, then use `/models`. | Check data transit, telemetry, retention, and billing beforehand; never commit credentials. |
 
-## My preferred local setup
+For alternate URLs, see [provider examples](../Template/config/README.md). Native V2 uses `providers.<id>.settings`; a custom OpenAI-compatible adapter also declares a `package` and models. Choose the host and model ID deliberately; the template core does not force a provider.
 
-I like working with **Qwen3.8:27b**, and I deliberately assign only **64k context** to the model in my setup.
+## How I weigh local and cloud options
 
-That is my configuration, not a requirement of the template.
+The previous edition described Qwen3.8:27b with 64k as a personal configuration. It was neither a template requirement nor a benchmark. First ask what data may leave your environment, whether the model and runtime context fit available memory, and how reliably that particular model reads files and supplies tool arguments. A local model server does not automatically make the client, provider selection, and extensions offline. When switching to a stronger or hosted provider, the work record remains the same; past behavior is no substitute for checking the new configuration.
 
-Why not simply configure the largest context window possible? Because my workflow is designed to avoid unnecessarily large context in the first place. Project knowledge lives in the repository, skills are loaded when needed, large inputs are preprocessed, and work is split into small steps.
+Source at v2.4.4: [Ollama integration](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/plugin/provider/ollama.ts) · [LM Studio integration](https://github.com/anomalyco/opencode/blob/v2.4.4/packages/core/src/plugin/provider/lmstudio.ts).
 
-So for me the more useful question is not:
+## Select a small model systematically
 
-```text
-How full can the context window get?
-```
+Use synthetic data and separate three checks: (1) a short text response, (2) a harmless read-tool call with valid arguments, and (3) `/arbeit-status` in a fresh session. Text generation does not establish tool support. On failure, record the client version, model, server, and specific failed check. Prefer small linear tasks over large contexts or automatic agent swarms.
 
-but:
+[OpenCode providers](https://opencode.ai/docs/providers/) · [Ollama API](https://docs.ollama.com/api/introduction) · [LM Studio API](https://lmstudio.ai/docs/developer)
 
-```text
-Why should I load this information into the context right now?
-```
+## Measure Behavior Rather Than Inferring It From Model Size
 
-## Ollama
+The [reproducible CPU lab](../maintainer/design-12-modelle.md) found that **Qwen3 0.6B and 1.7B** both reported general tool support through Ollama. With the same narrow prompt, the 0.6B model passed one out of two runs, while the 1.7B model passed both. This checked a native file read and quotation of the current evidence in a fresh session, not code quality. In a separate trial, the 1.7B model interpreted a compact 20-task projection without turning selection into approval.
 
-Ollama is especially practical for me when I want models to be available reproducibly on a local machine or on my own server.
-
-A typical local endpoint is:
-
-```text
-http://localhost:11434/v1
-```
-
-OpenCode can connect to Ollama through its OpenAI-compatible endpoint.
-
-## LM Studio
-
-LM Studio is convenient on a workstation when I want to load models through a graphical interface, try them out, and expose them through a local API server.
-
-A typical endpoint is:
-
-```text
-http://127.0.0.1:1234/v1
-```
-
-Here as well, OpenCode communicates with an OpenAI-compatible API afterwards.
-
-## Cloud providers
-
-Local is my preferred operating mode, but it is not a belief system.
-
-OpenCode supports many providers. That includes OpenAI and therefore Codex/OpenAI models. In OpenCode, the connection is typically created with:
-
-```text
-/connect
-```
-
-Available models can then be selected with:
-
-```text
-/models
-```
-
-For OpenAI, OpenCode currently supports authentication through ChatGPT Plus/Pro or through an API key.
-
-That means the same project workflow can start with a local Qwen model and later continue with a cloud model. The work state still remains in the repository.
-
-That is exactly why I try to keep as little model-specific knowledge as possible hidden inside prompts.
-
-## So which option is right?
-
-There is no single answer.
-
-I would decide based on questions like these:
-
-- Are the project data allowed to leave the local environment?
-- Is the local hardware sufficient for the model I want to use?
-- How important are speed and tool-calling quality?
-- Do I want to work independently of a cloud service?
-- Would a stronger cloud model make sense for a difficult task?
-
-The workflow stays the same either way.
+Passing a short test does not imply passing a longer command: the first native step preview with a more detailed prompt hit its time limit. Before allowing a model to edit, test preview, scope, refusal, one-shot approval, intended diff, STOP and restart separately. Begin with reproducible synthetic inputs and record elapsed time, model ID/quantization, runtime context, observed tool calls and human interventions. A provider **advertising** tool calling, a tool **being executed**, and an answer **using the results correctly** are three different observations.

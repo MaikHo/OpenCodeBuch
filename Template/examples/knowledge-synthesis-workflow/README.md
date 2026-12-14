@@ -1,4 +1,4 @@
-# Knowledge Synthesis Workflow
+# Kontrollierte Wissenssynthese
 
 Neutrale Vorlage für die kontrollierte Einarbeitung vieler Quellen in eine thematisch organisierte Dokumentation.
 

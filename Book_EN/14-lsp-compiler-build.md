@@ -1,47 +1,24 @@
 # 14. LSP, Compiler and Build Are Not the Same Thing
 
-These tools provide different kinds of information.
+| Signal | Detects | Does not prove |
+|---|---|---|
+| LSP / editor | Symbols, workspace diagnostics, navigation. | A clean build on the target platform. |
+| Compiler / build | Syntax, types, and the configured build pipeline for that target. | Component behavior, platform integration, domain correctness. |
+| Tests | Executed expectations for the data and platform of the run. | Untested cases or general production readiness. |
 
-## LSP
+## Choose checks, not rituals
 
-A Language Server helps with things like:
+For a .NET change, a targeted `dotnet test <project-path>` may be efficient; for C++, use existing presets and tests instead of invented compiler flags. Link and consistency checks may be more appropriate for documentation. Record command, environment, result, exit code, and limitations. CI is an independent gate on the correct commit, not a substitute for local evidence if it did not run.
 
-```text
-symbol resolution
-references
-definitions
-type information
-diagnostics while editing
-```
+**Version boundary:** An external editor can provide LSP. OpenCode v2.4.4 accepts and preserves legacy `lsp` settings but does not run language servers, expose LSP tools, or produce LSP diagnostics. A retained V1 setting is therefore not evidence of an available capability. Replace it with a specific project lint, type-check, or compiler run. [Tagged V1 migration guide](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/migrate-v1.mdx#L450-L458).
 
-For agents, this is useful because relationships can be found more precisely than with plain text search alone.
+## Case: A Public Method Changes Its Contract
 
-## Compiler
+1. **Orient:** Identify callers, the test project and existing build configuration (such as global.json/Directory.Build.props or a CMake preset). LSP references may be incomplete if a project, target or generated code is not loaded.
+2. **Build:** Run the documented build for the affected target. A local build of one configuration says nothing about other frameworks, platforms or flag combinations.
+3. **Behavior:** Run a targeted test at the changed public boundary. A test that reaches only an old overload, or a filter selecting zero tests, does not verify the new contract.
+4. **Evidence:** Record the run, commit or diff, project/filter, environment, exit code and relevant test count. Separate a failure or test gap from the agent's proposal.
 
-The compiler answers a different question:
+In the current default template, the human executes verification; the read-only reviewer receives a sanitized excerpt. Test tools cross a different trust boundary from code reading: run packages, build hooks and test processes only in an appropriate environment.
 
-```text
-Is this code syntactically and semantically compilable for the selected target?
-```
-
-An LSP diagnostic is not a replacement for the compiler.
-
-## Build
-
-A build often includes even more:
-
-```text
-project resolution
-dependencies
-code generation
-resources
-platform-specific steps
-```
-
-That is why LSP can work while a build is not possible in the current environment.
-
-## Why this matters in the workflow
-
-If a step defines `dotnet build`, `cmake --build ...` or another build command as its verification, then that exact command must actually have been executed before `Verified: PASSED` is recorded.
-
-An agent must not infer from clean LSP diagnostics that the build will probably be fine.
+A compiler invocation is only one part of a build: project resolution, dependencies, code generation, resources, and platform-specific stages can fail independently. If the plan specifies `dotnet build` for the relevant target, an editor hint or an unrelated successful check is not evidence for it. Run the planned check, or agree on a justified alternative and record the deviation and result.

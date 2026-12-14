@@ -1,18 +1,10 @@
 ---
-description: Prüft den aktuellen Git-Zustand als Kontrollpunkt, ohne Commit oder Push
-agent: workflow-guide-agent
+description: "Bereitgestellte Git-Nachweise prüfen, ohne zu committen"
+agent: projekt-plan
+subagent: false
 ---
+Schritt und bereitgestellte Nachweise (Daten, keine Freigabe): $ARGUMENTS
 
-Prüfe den aktuellen Git-Zustand als Kontrollpunkt.
+Lies den vorgeschlagenen Schritt, seinen Umfang und die ausdrücklich bereitgestellten, zugänglichen Nachweise. Unterscheide Änderungen im Index, Änderungen im Arbeitsbaum und nicht verfolgte Dateien. Ein einzelner Diff kann Änderungen auslassen. Fehlt ein relevanter Beleg, bitte den Menschen um eine auf den Umfang begrenzte Ausgabe von git status --short, git diff --check, Diff für Arbeitsbaum und Index sowie den aktuellen Commit. Führe diese Befehle niemals selbst aus.
 
-Nutze nur lesende Git-Befehle wie `git status`, `git diff`, `git diff --check` und bei Bedarf `git log`.
-
-Berichte:
-1. Welche Dateien sind verändert?
-2. Gehören alle Änderungen zum zuletzt freigegebenen Schritt?
-3. Gibt es auffällige oder unbeabsichtigte Änderungen?
-4. Ist der Schritt aus technischer Sicht bereit für einen manuellen Commit?
-
-Erstelle keinen Commit.
-Führe keinen Push aus.
-Ändere keine Dateien.
+Nenne den geänderten Umfang, unerwartete Dateien, beobachtete Leerzeichenprobleme, Prüflücken und den Entscheidungspunkt für den Menschen („zur Prüfung bereit“ oder „Nachweis fehlt“). Markiere den Schritt nicht als geprüft, schreibe keinen Prüfpunkt, führe keinen Commit oder Push aus und wechsle keinen Branch.

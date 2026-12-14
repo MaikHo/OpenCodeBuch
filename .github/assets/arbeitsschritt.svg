@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="264" viewBox="0 0 720 264" role="img" aria-labelledby="title description">
+  <title id="title">Ein kontrollierter Schritt mit OpenCode</title>
+  <desc id="description">Vom Entwurf über die bewusste Freigabe und Durchführung zur Prüfung. Danach stoppen und den Arbeitsstand in Projektdateien festhalten.</desc>
+  <rect x="1" y="1" width="718" height="262" rx="16" fill="#1a2030" stroke="#555474" stroke-width="2"/>
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0L6 3L0 6Z" fill="#c6bed7"/></marker></defs>
+  <text x="30" y="44" font-family="DejaVu Sans Mono,monospace" font-size="18" font-weight="700" letter-spacing="2" fill="#c6bed7">EIN SCHRITT / VIER KLARE PHASEN</text>
+  <path d="M30 59H690" stroke="#555474"/>
+  <g font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#f3f0fa">
+    <rect x="30" y="81" width="138" height="67" rx="9" fill="#292d44" stroke="#696480"/><text x="99" y="122">Planen</text>
+    <rect x="204" y="81" width="138" height="67" rx="9" fill="#3f302c" stroke="#a27957"/><text x="273" y="122" fill="#ffc985">Freigeben</text>
+    <rect x="378" y="81" width="138" height="67" rx="9" fill="#292d44" stroke="#696480"/><text x="447" y="122">Umsetzen</text>
+    <rect x="552" y="81" width="138" height="67" rx="9" fill="#233a3c" stroke="#5d9188"/><text x="621" y="122" fill="#8fdacb">Prüfen</text>
+  </g>
+  <path d="M172 115H197" stroke="#c6bed7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M346 115H371" stroke="#c6bed7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M520 115H545" stroke="#c6bed7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M621 148V177" stroke="#c6bed7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="30" y="184" width="660" height="49" rx="9" fill="#101620" stroke="#555474"/>
+  <text x="50" y="215" font-family="DejaVu Sans Mono,monospace" font-size="21" fill="#ffc985" font-weight="700">STOP</text>
+  <text x="123" y="215" font-family="DejaVu Sans,sans-serif" font-size="21" fill="#f3f0fa">Arbeitsstand und Belege festhalten</text>
+</svg>

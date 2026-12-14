@@ -1,43 +1,27 @@
 # Sources
 
-Last checked: **2026-09-03**
+**Review date: December 4, 2026. Target: OpenCode 2.4.4.** Live documentation can evolve; use the release tag and pinned source tree for reproducible decisions. A documentation citation is not an executed test of a provider/model combination.
 
-Where possible, technical statements are based on the primary documentation of the respective projects.
-
-## OpenCode
-
-- Documentation: https://opencode.ai/docs/
-- Providers: https://opencode.ai/docs/providers/
-- Models: https://opencode.ai/docs/models/
-- Configuration: https://opencode.ai/docs/config/
-- Rules / `AGENTS.md`: https://opencode.ai/docs/rules
-- Agents: https://opencode.ai/docs/agents
-- Skills: https://opencode.ai/docs/skills
-- Commands: https://opencode.ai/docs/commands/
-- Permissions: https://opencode.ai/docs/permissions/
-- Tools / LSP: https://opencode.ai/docs/tools
-
-OpenCode supports local models and many cloud providers. OpenAI can currently be connected through `/connect` using ChatGPT Plus/Pro or an API key; models can then be selected through `/models`.
-
-## Ollama
-
-- Quickstart: https://docs.ollama.com/quickstart
-- Linux: https://docs.ollama.com/linux
-- API: https://docs.ollama.com/api/introduction
-- OpenAI compatibility: https://docs.ollama.com/api/openai-compatibility
-
-## LM Studio
-
-- Developer documentation: https://lmstudio.ai/docs/developer
-- Local server: https://lmstudio.ai/docs/developer/core/server
-- OpenAI-compatible API: https://lmstudio.ai/docs/developer/openai-compat
-
-## FeatherSpec
-
-- Repository by Gregor Biswanger: https://github.com/GregorBiswanger/featherspec
-
-FeatherSpec was used as a source of ideas for selected concepts. The workflow described here is not a FeatherSpec implementation.
-
-## Note
-
-Providers, models and OpenCode configuration syntax can change. Before a production rollout, check the current primary documentation again.
+- [OpenCode v2.4.4](https://github.com/anomalyco/opencode/releases/tag/v2.4.4)
+- [OpenCode source / Quellcode v2.4.4](https://github.com/anomalyco/opencode/tree/v2.4.4)
+- [V1 → V2](https://opencode.ai/docs/migrate-v1/)
+- [Configuration](https://opencode.ai/docs/config/)
+- [Instructions](https://opencode.ai/docs/instructions/)
+- [Agents](https://opencode.ai/docs/agents/)
+- [Commands](https://opencode.ai/docs/commands/)
+- [Skills](https://opencode.ai/docs/skills/)
+- [Permissions](https://opencode.ai/docs/permissions/)
+- [Policies](https://opencode.ai/docs/policies/)
+- [Providers](https://opencode.ai/docs/providers/)
+- [Models](https://opencode.ai/docs/models/)
+- [Compaction](https://opencode.ai/docs/compaction/)
+- [Built-in tools](https://opencode.ai/docs/tools/)
+- [MCP servers](https://opencode.ai/docs/mcp-servers/)
+- [Plugins](https://opencode.ai/docs/plugins/)
+- [Server plugins / custom tools](https://opencode.ai/docs/build/plugins/server/)
+- [Ollama API](https://docs.ollama.com/api/introduction)
+- [LM Studio Developer Docs](https://lmstudio.ai/docs/developer)
+- [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
+- [FeatherSpec](https://github.com/GregorBiswanger/featherspec)
+- [Aider repository map](https://aider.chat/docs/repomap.html)
+- [Agentic AI Engineering – Das technische Handbuch](https://github.com/MaikHo/Agentic-AI-Engineering-Technisches-Handbuch)

@@ -1,76 +1,29 @@
 # 7. Context klein halten
 
-Ich möchte mich beim Arbeiten nicht ständig fragen, ob das Context-Fenster jetzt halb, zu zwei Dritteln oder fast voll ist.
+Context Engineering entscheidet, **welche** Belege ein Modell für den aktuellen Schritt braucht. Erst `AGENTS.md`, dann `.project/context.md`, `.project/work.md` und nur die fachlich nötigen Ausschnitte lesen. Fehlerlogs auf Fehlermeldung, Stack und Befehl reduzieren; die Originalquelle referenzierbar lassen. Ein großes Fenster macht ungezielte Suche nicht zuverlässig.
 
-Der Workflow soll das Problem vorher lösen.
+## Kompression ist kein Checkpoint
 
-## Die Grundidee
+[Natives `/compact`](https://opencode.ai/docs/compaction/) reduziert den Verlauf innerhalb einer Session. Automatische Kompression hängt unter anderem von Modellmetadaten und Einstellungen ab. OpenCode-Zusammenfassungen und optional aktivierte provider-native Kompression sind unterschiedliche Mechanismen. Beides kann Details verdrängen oder zusammenfassen; weder Variante ist eine autoritative Aufgabenakte oder eine Freigabe.
 
-Nicht alles laden und später versuchen zu komprimieren, sondern von Anfang an nur das laden, was für den aktuellen Step gebraucht wird.
+Wenn ein kleines Modell die Vorgaben verwechselt, vergrößere nicht einfach das Kontextfenster. Grenze zuerst den Scope ein: Gib dem Modell weniger Eingaben und Werkzeuge und lege das Antwortformat fest. Teile einen zu großen Step in kleinere Schritte auf. Wenn die neue Aufgabe den alten Chat nicht braucht, starte eine neue Session und lass den Agenten den Stand aus den versionierten Projektdateien lesen.
 
-Der normale Einstieg ist deshalb ungefähr:
+## Drei verschiedene Probleme
 
-```text
-AGENTS.md
-↓
-.project/activeContext.md
-↓
-.project/work/current.yaml
-↓
-aktive Spec / aktiver Plan, falls vorhanden
-↓
-benötigter Projektkontext
-↓
-relevante Dateien
-```
+| Symptom | Maßnahme | Gegenprobe |
+|---|---|---|
+| Ein großer Log verdrängt die eigentliche Frage. | Relevante Zeilen deterministisch auswählen und Originalpfad bewahren. | Fehlt der eigentliche Fehler, Filter ändern, nicht den Rest behaupten. |
+| Feste Anweisungen oder Tool-Schemas verbrauchen fast das ganze Fenster. | Kernprompt kürzen, Skill und Tools nur bei belegtem Bedarf laden. | Compaction kann unveränderliche Tool- und Regelkosten nicht beseitigen. |
+| Der komplette Projektkontext enthält viele unabhängige Domänen. | Bei Bedarf Index mit Fachmodulen; im kleinen Projekt eine Datei behalten. | [Kontextprobe](../maintainer/design-09-kontext.md) gegen gezieltes Zeilenlesen einer Einzeldokument-Alternative interpretieren, nicht nur gegen extremes Volltextladen. |
 
-Nicht:
+Verkleinerung der gewählten Dateibytes, gemeldete Eingabetokens und Qualität sind drei Messgrößen. Je Provider denselben Modellstand, Toolumfang, Wiederholungen und gleiche Frage verwenden. Eine klar definierte Antwort mit einem Beleg ist für ein kleines Modell ein sinnvoller erster Test; eine erfolgreiche Tool-Anfrage garantiert nicht, dass die Antwort den Beleg korrekt nutzt.
 
-```text
-Lies bitte das komplette Repository und alle Dokumente.
-```
+## Einstellung und Grenzen in v2.4.4
 
-## Sechs Dinge halten den Context klein
+Die offizielle [Compaction-Dokumentation im Release-Tag](https://github.com/anomalyco/opencode/blob/v2.4.4/services/site/src/docs/content/compaction.mdx) beschreibt `compaction.auto`, `compaction.background`, `compaction.keep.tokens` und `buffer`. `keep.tokens` ist der ungefähre Umfang des jüngsten Gesprächs, der **zusätzlich** zur Zusammenfassung erhalten bleibt. Der Buffer reserviert Platz; er ist nicht die Länge der Zusammenfassung. Beim kleinen Modell den tatsächlichen Runtime-Kontext und die fixen Tools prüfen, ehe man die Werte verändert. Alte V1-Vorlagen mit `prune` oder Tail-Turn-Regeln sind keine native V2-Referenz.
 
-1. `AGENTS.md` bleibt kurz.
-2. Stabiler Projektkontext liegt in `.project/`.
-3. `activeContext.md` enthält nur den aktuellen Überblick.
-4. Skills werden nur bei Bedarf geladen.
-5. Skripte filtern große Datenmengen vor.
-6. Ein Step behandelt nur ein überschaubares Problem.
+Ein komprimierter Chat kann frühere Aussagen weiterhin gespeichert halten. Weder Löschung von vertraulichem Material noch eine Freigabe aus der Kompaktierung ableiten. Vor einer neuen Session die relevanten, freigabefreien Arbeitsdaten im Repo überprüfen.
 
-## `activeContext.md` ist kein Log
+## Eine Frage, zwei kleinere Eingaben
 
-Die Datei soll klein bleiben.
-
-Zum Beispiel:
-
-```markdown
-# Active Context
-
-## Aktueller Fokus
-Importverarbeitung anpassen.
-
-## Aktive Spezifikation
-.project/specs/active/0012-import.md
-
-## Aktueller Plan
-.project/plans/active/0012-import.plan.md
-
-## Aktueller Step
-T-003
-
-## Blocker
-Keine.
-```
-
-Unter „Zuletzt geändert“ werden alte Punkte ersetzt statt endlos angehängt.
-
-## Was ist mit 64k oder 128k?
-
-Natürlich muss das konfigurierte Modell genügend Context für die Aufgabe haben.
-
-Ich selbst nutze Qwen3.8:27b bevorzugt mit 64k. Aber ich plane den Workflow nicht danach, diese 64k möglichst gut vollzubekommen.
-
-Das Ziel ist genau andersherum: möglichst wenig irrelevanten Context erzeugen.
-
+Für „Warum wird eine Leerzeile importiert?“ genügen zunächst der bekannte Eingang `importer.py#import_rows`, die drei synthetischen Testzeilen und der tatsächlich beobachtete Fehler. Vorab nur das minimale, reproduzierbare Fixture aus [Kapitel 8](08-kleine-schritte-spec-plan-step.md) ausführen. Erst wenn der Befund in die Persistenz weist, die betreffende Schicht nachladen. Skills bei Bedarf, nicht als komplettes Handbuch im Systemprompt; eine lange Logdatei zunächst deterministisch nach relevanten Zeilen und ihrem Kontext filtern, ohne die Originalstelle zu verlieren. So lässt sich der heutige Fokus aktualisieren, ohne die Arbeitsakte zum Journal jeder einzelnen Modellantwort zu machen.

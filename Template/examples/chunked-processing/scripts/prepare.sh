@@ -1,18 +1,15 @@
 #!/usr/bin/env sh
 set -eu
 
-INPUT="${1:-input/source.txt}"
-LINES_PER_CHUNK="${LINES_PER_CHUNK:-80}"
-
-mkdir -p work/chunks work/results output
-rm -f work/chunks/chunk-* 2>/dev/null || true
-
-if [ ! -f "$INPUT" ]; then
-  echo "Eingabedatei fehlt: $INPUT" >&2
-  exit 1
-fi
-
-split -d -a 3 -l "$LINES_PER_CHUNK" "$INPUT" work/chunks/chunk-
-
-echo "Chunks erstellt:"
-find work/chunks -type f -maxdepth 1 -print | sort
+input=${1:-input/source.txt}
+lines=${LINES_PER_CHUNK:-80}
+work=${WORK_DIR:-work/run}
+case "$lines" in ''|*[!0-9]*) echo "LINES_PER_CHUNK muss positiv sein." >&2; exit 1 ;; esac
+[ "$lines" -gt 0 ] || { echo "LINES_PER_CHUNK muss positiv sein." >&2; exit 1; }
+[ -f "$input" ] && [ -s "$input" ] || { echo "Eingabe fehlt oder ist leer: $input" >&2; exit 1; }
+[ ! -e "$work" ] || { echo "Lauf existiert schon: $work. Neuen WORK_DIR wählen." >&2; exit 1; }
+mkdir -p "$(dirname "$work")"
+mkdir "$work"
+mkdir "$work/chunks" "$work/results"
+split -l "$lines" -a 5 - "$work/chunks/chunk-" <"$input"
+printf 'Chunks: %s/chunks\nErgebnisse: %s/results\n' "$work" "$work"
