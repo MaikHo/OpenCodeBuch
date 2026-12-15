@@ -1,5 +1,7 @@
 # Contents
 
+**OpenCode 2.4.4:** [Full template, downloads, and German documentation](../Volltemplate/README.md). The chapters below describe the existing book edition.
+
 0. [Preface](00-preface.md)
 1. [The Core Principle](01-core-principle.md)
 2. [Models and Providers: Local or Cloud](02-models-and-providers.md)

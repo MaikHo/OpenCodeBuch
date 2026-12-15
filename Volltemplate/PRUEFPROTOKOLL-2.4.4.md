@@ -1,0 +1,8 @@
+# Prüfprotokoll · OpenCode-Volltemplate 2.4.4
+
+**15.12.2026.** Auftrag: Begleitdokumentation an das bereits geprüfte Volltemplate angleichen, Dokumentations-ZIP separat bereitstellen, anschließend beide Archive und die Projektdateien veröffentlichen.
+
+- Funktionale Referenz: ursprüngliches Prüf-ZIP mit SHA-256 `3fe004237e726d217b58d96dd0dcc145d15bb0886b4112299c1d80892cde5a37`. 123 Dateien im Volltemplate; 22 Begleitdokumente geändert. 94 Nicht-Dokumentationsdateien im ZIP nach Inhalt und Dateimodus unverändert. `AGENTS.md`, alle aktiven und optionalen Agenten, Commands, Skills, Plugins, Konfigurationen, Engine und Tests bleiben unverändert.
+- Archivabgleich: 29 Dokumentations-/Lizenzdateien bytegleich in beiden ZIPs; 73 relative Verweise und Fragmente innerhalb des Dokumentationsarchivs überprüft. Mermaid-Diagrammquellen und Textalternativen liegen in den betroffenen Markdown-Dateien.
+- Direkt aus dem ursprünglichen Volltemplate geprüft: 15 SQLite-Engine-, 5 Step-Vorschau- und 8 Ticket-Aufnahmetests bestanden. Beim ungeänderten JSON-Ledger-Test fehlen für drei von sechs Tests die Daten aus dem vollständigen Quell-Checkout; vier weitere Startversuche benötigen Repository-Hilfsmodule. [Testmatrix und früherer nativer Paketnachweis](2.4.4/PRUEFUNG.md). Kein neuer nativer OpenCode-Lauf und kein Nachweis zur Qualität realer Modelle.
+- GitHub Pages war für dieses Repository zum Prüfzeitpunkt nicht eingerichtet. Die Freigabe verwendet die vorhandene GitHub-Navigation: [Repository-Einstieg](../README.md), deutsches und englisches Inhaltsverzeichnis und [Volltemplate-Übersicht](README.md) mit direkten Downloadlinks. Es wird keine neue Pages-Infrastruktur eingerichtet.

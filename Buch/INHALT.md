@@ -1,5 +1,7 @@
 # Inhalt
 
+**OpenCode 2.4.4:** [Volltemplate, Dokumentation und Downloads](../Volltemplate/README.md). Die Kapitel unten erklären den bisherigen Buchstand.
+
 0. [Vorwort](00-vorwort.md)
 1. [Das Grundprinzip](01-grundprinzip.md)
 2. [Modelle und Provider: lokal oder Cloud](02-modelle-und-provider.md)
