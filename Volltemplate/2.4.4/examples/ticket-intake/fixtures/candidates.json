@@ -1,0 +1,38 @@
+[
+  {
+    "key": "D-HEADER",
+    "title": "  CSV-Kopf   prüfen ",
+    "goal": "Fehlende und doppelte Pflichtspalten vor dem Schreiben zurückweisen.",
+    "scope": ["Validierung am CSV-Eingang"],
+    "non_goals": ["Dateiformat ändern", "Datenbankmigration"],
+    "acceptance": ["Fehlende und doppelte Pflichtspalten werden vor dem Speichern abgewiesen."],
+    "depends_on": [],
+    "verification_plan": "Isolierte Eingangsfixture ohne Seiteneffekt prüfen.",
+    "sources": ["REQ-CSV-004#header"],
+    "priority": "P1"
+  },
+  {
+    "key": "D-DIAG",
+    "title": "Importdiagnose begrenzen",
+    "goal": "Zeilennummer und Fehlercode ohne Rohinhalt melden.",
+    "scope": ["CSV-Importdiagnose"],
+    "non_goals": ["Neue Dienste", "Umstellung des Logging-Backends"],
+    "acceptance": ["Die Diagnose enthält Zeilennummer und Fehlercode, aber nicht den synthetischen Eingabemarker."],
+    "depends_on": ["D-HEADER"],
+    "verification_plan": "Fehlerhafte Fixture aufnehmen und Ausgabe gegen den Marker prüfen.",
+    "sources": ["REQ-CSV-004#diagnostics"],
+    "priority": "P1"
+  },
+  {
+    "key": "D-REGRESSION",
+    "title": "Importgrenze regressionssicher prüfen",
+    "goal": "Gültige, fehlende und doppelte Spalten gegen isolierten Speicher prüfen.",
+    "scope": ["CSV-Regressionsfixture", "Stub-Speicher"],
+    "non_goals": ["Neuer Produktionsspeicher", "API-Änderung"],
+    "acceptance": ["Nur gültige Eingabe verändert den Stub-Speicher; Fehlermeldungen enthalten keine Rohdaten."],
+    "depends_on": ["D-DIAG"],
+    "verification_plan": "Drei synthetische Varianten ausführen und Stub-Schreibvorgänge zählen.",
+    "sources": ["REQ-CSV-004#regression"],
+    "priority": "P2"
+  }
+]

@@ -24,7 +24,11 @@ Einstieg: [Buch/INHALT.md](Buch/INHALT.md)
 
 Start here: [Book_EN/CONTENTS.md](Book_EN/CONTENTS.md)
 
-## Template
+## OpenCode-Volltemplate 2.4.4
+
+[Version, Anleitung und Downloads](Volltemplate/README.md) für OpenCode **2.4.4**: bereits integrierte SQLite-Aufgabenverwaltung, unveränderter Markdown-Kern, getrennte Dokumentation und vollständiges ZIP. Die bestehende Vorlage unter `Template/` bleibt für die bisherigen Buchkapitel erhalten.
+
+## Bisherige Vorlage zum Buch
 
 `Template/` ist die praktisch verwendbare Umsetzung des Workflows. Der Ordner kann als Ausgangspunkt für ein eigenes Projekt verwendet und angepasst werden.
 

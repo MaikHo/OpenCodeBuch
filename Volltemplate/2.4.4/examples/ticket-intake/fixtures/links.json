@@ -1,0 +1,7 @@
+{
+  "T-001": {
+    "scope": ["Validierung am CSV-Eingang"],
+    "sources": ["REQ-CSV-004#header"],
+    "external_url": "https://github.com/example-org/example-repo/issues/17"
+  }
+}
